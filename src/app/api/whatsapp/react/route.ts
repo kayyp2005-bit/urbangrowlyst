@@ -13,6 +13,11 @@ import {
   removeBusinessReaction,
   setBusinessReaction,
 } from '@/lib/inbox/business-reaction';
+import { isAccountBlocked } from '@/lib/agency/billing';
+import {
+  ACCOUNT_SUSPENDED_CODE,
+  ACCOUNT_SUSPENDED_MESSAGE,
+} from '@/lib/agency/constants';
 
 const t = getT('Api');
 
@@ -36,6 +41,14 @@ export async function POST(request: Request) {
     const limit = checkRateLimit(`react:${userId}`, RATE_LIMITS.react);
     if (!limit.success) {
       return rateLimitResponse(limit);
+    }
+
+    // Reactions are outbound messages to Meta — blocked while suspended.
+    if (await isAccountBlocked(supabase, accountId)) {
+      return NextResponse.json(
+        { error: ACCOUNT_SUSPENDED_MESSAGE, code: ACCOUNT_SUSPENDED_CODE },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();

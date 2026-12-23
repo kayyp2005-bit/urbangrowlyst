@@ -60,9 +60,12 @@ export function PresenceHeartbeat() {
         p_status: currentStatus(),
       });
       if (error && !cancelled) {
-        // Non-fatal: presence is best-effort. Log once per failure so a
-        // misconfigured RPC is visible without spamming.
-        console.error("[PresenceHeartbeat] touch_presence failed:", error.message);
+        // Non-fatal: presence is best-effort. A transport failure while the
+        // browser is offline is expected; the online listener retries as soon
+        // as the connection returns. Only log real RPC/configuration errors.
+        if (typeof navigator !== "undefined" && navigator.onLine) {
+          console.error("[PresenceHeartbeat] touch_presence failed:", error.message);
+        }
       }
     };
 
@@ -86,6 +89,10 @@ export function PresenceHeartbeat() {
     };
     document.addEventListener("visibilitychange", onReturn);
     window.addEventListener("focus", onReturn);
+    // A dropped connection can make touch_presence fail with "Failed to
+    // fetch". Beat immediately when it comes back instead of waiting up to
+    // HEARTBEAT_MS for the next interval.
+    window.addEventListener("online", onReturn);
 
     void beat();
     const interval = setInterval(() => void beat(), HEARTBEAT_MS);
@@ -98,6 +105,7 @@ export function PresenceHeartbeat() {
       );
       document.removeEventListener("visibilitychange", onReturn);
       window.removeEventListener("focus", onReturn);
+      window.removeEventListener("online", onReturn);
     };
   }, [accountId]);
 

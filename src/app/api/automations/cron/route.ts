@@ -8,6 +8,7 @@ import {
   resumePendingExecution,
 } from '@/lib/automations/engine'
 import type { AutomationContext } from '@/lib/automations/engine'
+import { isAccountBlocked } from '@/lib/agency/billing'
 
 /**
  * Drain due `automation_pending_executions` rows. Meant to be hit
@@ -54,7 +55,23 @@ export async function GET(request: Request) {
   if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued })
 
   let processed = 0
+  let skipped = 0
+  const blockedAccounts = new Map<string, boolean>()
   for (const row of due) {
+    const rowAccountId = row.account_id as string
+    let blocked = blockedAccounts.get(rowAccountId)
+    if (blocked === undefined) {
+      blocked = await isAccountBlocked(admin, rowAccountId)
+      blockedAccounts.set(rowAccountId, blocked)
+    }
+    // Suspended workspaces keep their pending executions parked (not
+    // claimed, not failed) so nothing is lost — once the workspace is
+    // reactivated the next sweep picks them up.
+    if (blocked) {
+      skipped++
+      continue
+    }
+
     if (!(await claimPendingExecution(row.id as string))) continue
 
     await resumePendingExecution({
@@ -75,5 +92,5 @@ export async function GET(request: Request) {
     processed++
   }
 
-  return NextResponse.json({ processed, expired, requeued })
+  return NextResponse.json({ processed, expired, requeued, skipped })
 }

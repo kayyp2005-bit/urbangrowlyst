@@ -77,6 +77,9 @@ const nextConfig: NextConfig = {
   // Docker image can run without node_modules or the Next CLI.
   // Harmless outside Docker: `next start` keeps working as before.
   output: "standalone",
+  // Don't advertise the framework in every response (`X-Powered-By:
+  // Next.js`); ZAP flagged it as low-severity information disclosure.
+  poweredByHeader: false,
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
     cpus: 4,

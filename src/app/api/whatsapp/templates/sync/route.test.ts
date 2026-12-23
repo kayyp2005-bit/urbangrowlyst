@@ -146,4 +146,36 @@ describe('POST /api/whatsapp/templates/sync', () => {
     expect(body).toMatchObject({ success: true, updated: 1, errors: [] })
     expect(templateUpdates[0].id).toBe('newest')
   })
+
+  it('clears stale rejection metadata when Meta reports a non-rejected status', async () => {
+    localTemplates = [{ id: 'local-1' }]
+
+    const res = await POST()
+    expect(res.status).toBe(200)
+    expect(templateUpdates[0].patch).toMatchObject({
+      status: 'APPROVED',
+      rejection_reason: null,
+      submission_error: null,
+    })
+  })
+
+  it('leaves a rejection reason untouched when Meta still reports REJECTED', async () => {
+    localTemplates = [{ id: 'local-1' }]
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ data: [{ ...META_TEMPLATE, status: 'REJECTED' }] }), {
+          status: 200,
+        }),
+      ),
+    )
+
+    const res = await POST()
+    expect(res.status).toBe(200)
+    expect(templateUpdates[0].patch).toMatchObject({
+      status: 'REJECTED',
+      submission_error: null,
+    })
+    expect(templateUpdates[0].patch).not.toHaveProperty('rejection_reason')
+  })
 })

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getSessionUser, resolveProfileAccountId } from '@/lib/auth/session-user'
 import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
+import { isMetaMediaId } from '@/lib/whatsapp/media-url'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
@@ -18,6 +19,12 @@ export async function GET(
     if (!mediaId) {
       return NextResponse.json(
         { error: t('media.idRequired') },
+        { status: 400 }
+      )
+    }
+    if (!isMetaMediaId(mediaId)) {
+      return NextResponse.json(
+        { error: t('media.invalidId') },
         { status: 400 }
       )
     }

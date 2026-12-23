@@ -49,6 +49,11 @@ import {
   templateContentText,
   templateHeaderMediaUrl,
 } from '@/lib/whatsapp/template-body';
+import { getAccountBillingState } from '@/lib/agency/billing';
+import {
+  ACCOUNT_SUSPENDED_CODE,
+  ACCOUNT_SUSPENDED_MESSAGE,
+} from '@/lib/agency/constants';
 
 export const MEDIA_KINDS = ['image', 'video', 'document', 'audio'] as const;
 export const VALID_MESSAGE_TYPES = [
@@ -221,6 +226,19 @@ export async function sendMessageToConversation(
     templateName,
     interactivePayload,
   });
+
+  // Billing gate. Checked after payload validation so a malformed
+  // request still 400s with the useful validation message, and before
+  // any conversation/config read so a suspended workspace never reaches
+  // Meta. The lookup fails open (missing row / query error → unbilled).
+  const billing = await getAccountBillingState(db, accountId);
+  if (billing.blocked) {
+    throw new SendMessageError(
+      ACCOUNT_SUSPENDED_CODE,
+      ACCOUNT_SUSPENDED_MESSAGE,
+      403
+    );
+  }
 
   const isMediaKind = (MEDIA_KINDS as readonly string[]).includes(messageType);
 

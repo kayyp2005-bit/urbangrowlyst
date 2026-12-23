@@ -147,7 +147,7 @@ function LoginPageInner() {
               {/* Below the input so Tab goes email -> password -> link. */}
               <Link
                 href="/forgot-password"
-                className="self-end text-sm text-primary hover:text-primary/80"
+                className="self-end text-sm text-primary-text underline-offset-4 hover:underline"
               >
                 {t('forgotPassword')}
               </Link>
@@ -170,7 +170,7 @@ function LoginPageInner() {
                   ? `/signup?invite=${encodeURIComponent(inviteToken)}`
                   : "/signup"
               }
-              className="text-primary hover:text-primary/80"
+              className="text-primary-text underline underline-offset-4 hover:text-primary-text/80"
             >
               {t('createAccount')}
             </Link>

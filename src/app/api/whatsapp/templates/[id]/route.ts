@@ -17,6 +17,7 @@ import {
   isTemplatesDryRun as isDryRun,
   readTemplatePayload,
   requireTemplateAdmin,
+  retryLocalWriteOnce,
   templatePayloadColumns,
 } from '@/lib/whatsapp/template-route-helpers'
 import { getT } from '@/lib/i18n/translate'
@@ -192,20 +193,24 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
     }
 
     // Meta accepted the edit — status flips back to PENDING for review.
-    const { data: row, error: updErr } = await supabase
-      .from('message_templates')
-      .update({
-        category: payload.category,
-        ...templatePayloadColumns(payload),
-        status: 'PENDING',
-        submission_error: null,
-        rejection_reason: null,
-        last_submitted_at: new Date().toISOString(),
-      })
-      .eq('id', id)
-      .eq('account_id', accountId)
-      .select()
-      .single()
+    // Retry once so a transient local write error does not leave the row
+    // stale after the Meta edit already landed.
+    const { data: row, error: updErr } = await retryLocalWriteOnce(() =>
+      supabase
+        .from('message_templates')
+        .update({
+          category: payload.category,
+          ...templatePayloadColumns(payload),
+          status: 'PENDING',
+          submission_error: null,
+          rejection_reason: null,
+          last_submitted_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+        .eq('account_id', accountId)
+        .select()
+        .single(),
+    )
 
     if (updErr) {
       return NextResponse.json(
@@ -282,11 +287,16 @@ export async function DELETE(_request: Request, context: TemplateIdContext) {
       }
     }
 
-    const { error: delErr } = await supabase
-      .from('message_templates')
-      .delete()
-      .eq('id', id)
-      .eq('account_id', accountId)
+    // Retry once so a transient local delete error does not strand the row
+    // after the Meta delete already landed (a later retry cannot rely on
+    // Meta returning success for an already-deleted template).
+    const { error: delErr } = await retryLocalWriteOnce(() =>
+      supabase
+        .from('message_templates')
+        .delete()
+        .eq('id', id)
+        .eq('account_id', accountId),
+    )
     if (delErr) {
       return NextResponse.json(
         {

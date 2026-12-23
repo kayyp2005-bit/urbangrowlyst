@@ -11,6 +11,7 @@ import { logAiUsage } from '@/lib/ai/usage'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { AiError } from '@/lib/ai/types'
 import { getT } from '@/lib/i18n/translate'
+import { suspendedResponse } from '@/lib/agency/http'
 
 const t = getT('Api')
 
@@ -35,6 +36,10 @@ export async function POST(request: Request) {
       RATE_LIMITS.aiDraftAccount,
     )
     if (!accountLimit.success) return rateLimitResponse(accountLimit)
+
+    // Suspended workspaces cannot use AI.
+    const suspended = await suspendedResponse(supabase, accountId)
+    if (suspended) return suspended
 
     const body = await request.json().catch(() => null)
     const conversationId =
@@ -107,7 +112,11 @@ export async function POST(request: Request) {
       knowledge,
     })
 
-    const { text, usage } = await generateReply({ config, systemPrompt, messages })
+    const { text, usage, fallbackModel } = await generateReply({
+      config,
+      systemPrompt,
+      messages,
+    })
 
     // Record spend on the account's BYO key. Best-effort + via the
     // service role (the log has no `authenticated` INSERT policy). This
@@ -122,7 +131,7 @@ export async function POST(request: Request) {
         conversationId,
         mode: 'draft',
         provider: config.provider,
-        model: config.model,
+        model: fallbackModel ?? config.model,
         usage,
       })
     } catch (logErr) {

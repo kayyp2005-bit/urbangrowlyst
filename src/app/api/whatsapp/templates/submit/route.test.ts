@@ -8,6 +8,7 @@ type Write = {
 
 const writes: Write[] = []
 let existingTemplate: Record<string, unknown> | null = null
+let templateWriteError: string | null = null
 
 function makeSupabaseMock() {
   function builder(table: string) {
@@ -21,6 +22,9 @@ function makeSupabaseMock() {
         case 'whatsapp_config':
           return { data: { waba_id: 'waba-1', access_token: 'enc' }, error: null }
         case 'message_templates':
+          if (write && templateWriteError) {
+            return { data: null, error: { message: templateWriteError } }
+          }
           return write
             ? { data: { id: 'tpl-1', ...write.row }, error: null }
             : { data: existingTemplate, error: null }
@@ -63,9 +67,11 @@ vi.mock('@/lib/supabase/server', () => ({
 }))
 
 const submitMessageTemplate = vi.fn()
+const deleteMessageTemplate = vi.fn()
 
 vi.mock('@/lib/whatsapp/meta-api', () => ({
   submitMessageTemplate: (...args: unknown[]) => submitMessageTemplate(...args),
+  deleteMessageTemplate: (...args: unknown[]) => deleteMessageTemplate(...args),
 }))
 
 vi.mock('@/lib/whatsapp/encryption', () => ({
@@ -94,7 +100,9 @@ beforeEach(() => {
   __resetRateLimitForTests()
   writes.length = 0
   existingTemplate = null
+  templateWriteError = null
   submitMessageTemplate.mockReset()
+  deleteMessageTemplate.mockReset()
   supabaseMock = makeSupabaseMock()
   vi.stubEnv('WHATSAPP_TEMPLATES_DRY_RUN', 'true')
 })
@@ -188,5 +196,44 @@ describe('POST /api/whatsapp/templates/submit', () => {
     expect(writes).toHaveLength(1)
     expect(writes[0].kind).toBe('insert')
     expect(writes[0].row).toMatchObject({ status: 'DRAFT', user_id: 'user-1' })
+  })
+
+  it('rolls back the Meta submission when the local save fails after Meta accepted', async () => {
+    vi.stubEnv('WHATSAPP_TEMPLATES_DRY_RUN', 'false')
+    submitMessageTemplate.mockResolvedValue({ id: 'meta-1', status: 'PENDING' })
+    deleteMessageTemplate.mockResolvedValue(undefined)
+    templateWriteError = 'db down'
+
+    const res = await submit()
+
+    expect(res.status).toBe(500)
+    const body = await res.json()
+    expect(body.error).toContain('rolled back')
+    expect(body).not.toHaveProperty('meta_template_id')
+    expect(deleteMessageTemplate).toHaveBeenCalledWith({
+      wabaId: 'waba-1',
+      accessToken: 'token',
+      name: 'order_update',
+      metaTemplateId: 'meta-1',
+    })
+    // Initial save + one retry before compensating on Meta.
+    expect(writes).toHaveLength(2)
+  })
+
+  it('keeps the recovery meta_template_id when the Meta rollback also fails', async () => {
+    vi.stubEnv('WHATSAPP_TEMPLATES_DRY_RUN', 'false')
+    submitMessageTemplate.mockResolvedValue({ id: 'meta-1', status: 'PENDING' })
+    deleteMessageTemplate.mockRejectedValue(new Error('rollback failed'))
+    templateWriteError = 'db down'
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    try {
+      const res = await submit()
+      expect(res.status).toBe(500)
+      const body = await res.json()
+      expect(body.meta_template_id).toBe('meta-1')
+    } finally {
+      error.mockRestore()
+    }
   })
 })

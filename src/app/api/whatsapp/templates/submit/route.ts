@@ -5,7 +5,7 @@ import {
   UnauthorizedError,
   toErrorResponse,
 } from '@/lib/auth/account'
-import { submitMessageTemplate } from '@/lib/whatsapp/meta-api'
+import { deleteMessageTemplate, submitMessageTemplate } from '@/lib/whatsapp/meta-api'
 import {
   validateTemplatePayload,
   type TemplatePayload,
@@ -18,6 +18,7 @@ import {
   loadWabaCredentials,
   readTemplatePayload,
   requireTemplateAdmin,
+  retryLocalWriteOnce,
   templatePayloadColumns,
 } from '@/lib/whatsapp/template-route-helpers'
 import { getT } from '@/lib/i18n/translate'
@@ -169,6 +170,7 @@ export async function POST(request: Request) {
 
     let metaTemplateId: string
     let metaStatus: string
+    let submittedMeta: { wabaId: string; accessToken: string } | null = null
 
     if (dryRun) {
       metaTemplateId = `dry-run-${crypto.randomUUID()}`
@@ -201,20 +203,30 @@ export async function POST(request: Request) {
         })
         metaTemplateId = meta.id
         metaStatus = meta.status
+        submittedMeta = { wabaId, accessToken }
       } catch (e) {
         const message = e instanceof Error ? e.message : t('templates.metaSubmitFailed')
         // Persist the failure so the user can retry; row stays DRAFT
-        // until they fix and re-submit.
-        await saveTemplateRow(
-          supabase,
-          existingDraftId,
-          userId,
-          buildTemplateRow(accountId, payload, {
-            status: 'DRAFT',
-            metaTemplateId: null,
-            submissionError: message,
-          }),
+        // until they fix and re-submit. A failed error-row write must not
+        // mask the Meta rejection that is about to be returned.
+        const { error: failureSaveErr } = await retryLocalWriteOnce(() =>
+          saveTemplateRow(
+            supabase,
+            existingDraftId,
+            userId,
+            buildTemplateRow(accountId, payload, {
+              status: 'DRAFT',
+              metaTemplateId: null,
+              submissionError: message,
+            }),
+          ),
         )
+        if (failureSaveErr) {
+          console.error(
+            'Failed to record template submission error locally:',
+            failureSaveErr,
+          )
+        }
         const isRateLimit = /\b429\b/.test(message)
         return NextResponse.json(
           {
@@ -227,21 +239,50 @@ export async function POST(request: Request) {
       }
     }
 
-    const { data: row, error: saveErr } = await saveTemplateRow(
-      supabase,
-      existingDraftId,
-      userId,
-      buildTemplateRow(accountId, payload, {
-        status: normalizeStatus(metaStatus),
-        metaTemplateId,
-        submissionError: null,
-      }),
+    const { data: row, error: saveErr } = await retryLocalWriteOnce(() =>
+      saveTemplateRow(
+        supabase,
+        existingDraftId,
+        userId,
+        buildTemplateRow(accountId, payload, {
+          status: normalizeStatus(metaStatus),
+          metaTemplateId,
+          submissionError: null,
+        }),
+      ),
     )
 
     if (saveErr) {
       // The submit succeeded on Meta's side but we failed to persist
-      // locally. That's a data-drift state — surface the meta_template_id
-      // so the user can recover via "Sync from Meta".
+      // locally. Roll back the Meta submission when we can so a retry
+      // cannot create a duplicate template; the local row is still the
+      // unsubmitted draft (or absent), so retrying is safe.
+      if (submittedMeta) {
+        try {
+          await deleteMessageTemplate({
+            wabaId: submittedMeta.wabaId,
+            accessToken: submittedMeta.accessToken,
+            name: payload.name,
+            metaTemplateId,
+          })
+          return NextResponse.json(
+            {
+              error: t('templates.submittedRolledBack', {
+                message: saveErr.message,
+              }),
+            },
+            { status: 500 },
+          )
+        } catch (rollbackError) {
+          console.error(
+            'Failed to roll back Meta template after local save failure:',
+            rollbackError,
+          )
+        }
+      }
+
+      // Rollback unavailable: surface the meta_template_id so the user
+      // can recover via "Sync from Meta".
       return NextResponse.json(
         {
           error: t('templates.submittedSaveFailed', { message: saveErr.message }),

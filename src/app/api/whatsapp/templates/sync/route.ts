@@ -197,7 +197,8 @@ export async function POST() {
           ? headerFormat.toLowerCase()
           : null
 
-      const row = {
+      const normalizedStatus = normalizeStatus(t.status)
+      const row: Record<string, unknown> = {
         // Account tenancy. account_id is NOT NULL on message_templates
         // post-017, so an INSERT without it errors.
         account_id: accountId,
@@ -211,11 +212,15 @@ export async function POST() {
         footer_text: footer?.text ?? null,
         buttons: parsedButtons.length ? parsedButtons : null,
         sample_values: sampleValues,
-        status: normalizeStatus(t.status),
+        status: normalizedStatus,
         meta_template_id: t.id,
         quality_score: normalizeQualityScore(t.quality_score),
+        // A successful sync clears the local submission error, and clears a
+        // stale rejection reason once Meta no longer reports REJECTED.
+        submission_error: null,
         updated_at: new Date().toISOString(),
       }
+      if (normalizedStatus !== 'REJECTED') row.rejection_reason = null
 
       const { data: matches, error: lookupErr } = await supabase
         .from('message_templates')

@@ -130,4 +130,10 @@ describe('GET /api/whatsapp/media/[mediaId]', () => {
     const res = await call()
     expect(res.status).toBe(403)
   })
+
+  it('rejects a malformed media id before calling Meta', async () => {
+    const res = await call('../secret')
+    expect(res.status).toBe(400)
+    expect(await res.text()).toContain('Invalid media ID')
+  })
 })

@@ -11,6 +11,12 @@ export interface RecipientStatusFailure {
 }
 
 export interface RecipientStatusEvent {
+  /**
+   * Account resolved from the webhook's `phone_number_id`. Required because
+   * the webhook handler writes with the service-role client, which bypasses
+   * RLS; the lookup below is the tenancy check.
+   */
+  accountId: string;
   whatsappMessageId: string;
   status: string;
   occurredAt: string;
@@ -18,6 +24,11 @@ export interface RecipientStatusEvent {
 }
 
 export type RecipientStatusOutcome = 'updated' | 'skipped' | 'error';
+
+interface ScopedRecipient {
+  id: string;
+  broadcast_id: string;
+}
 
 function failureMessage(failure: RecipientStatusFailure): string {
   return (
@@ -30,9 +41,30 @@ export async function applyBroadcastRecipientStatus(
   db: SupabaseClient,
   event: RecipientStatusEvent
 ): Promise<RecipientStatusOutcome> {
+  // Fail closed: without a resolved account there is no safe way to bind the
+  // service-role write to a tenant.
+  if (!event.accountId) return 'skipped';
   if (!isRecipientStatus(event.status)) return 'skipped';
   const predecessors = allowedPredecessors(event.status);
   if (predecessors.length === 0) return 'skipped';
+
+  // Resolve the recipient through its parent broadcast so a wamid from another
+  // tenant can never match. The service-role client bypasses the
+  // broadcast_recipients RLS policy, so this join is the authorization check.
+  const { data: rows, error: lookupError } = await db
+    .from('broadcast_recipients')
+    .select('id, broadcast_id, status, broadcasts!inner(account_id)')
+    .eq('whatsapp_message_id', event.whatsappMessageId)
+    .eq('broadcasts.account_id', event.accountId)
+    .in('status', predecessors)
+    .limit(1);
+
+  if (lookupError) {
+    console.error('Error looking up broadcast recipient status:', lookupError);
+    return 'error';
+  }
+  const recipient = (rows?.[0] ?? null) as ScopedRecipient | null;
+  if (!recipient) return 'skipped';
 
   const update: Record<string, unknown> = { status: event.status };
   if (event.status === 'sent') update.sent_at = event.occurredAt;
@@ -43,7 +75,8 @@ export async function applyBroadcastRecipientStatus(
   const { data, error } = await db
     .from('broadcast_recipients')
     .update(update)
-    .eq('whatsapp_message_id', event.whatsappMessageId)
+    .eq('id', recipient.id)
+    .eq('broadcast_id', recipient.broadcast_id)
     .in('status', predecessors)
     .select('id');
 

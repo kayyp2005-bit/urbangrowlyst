@@ -17,6 +17,7 @@ import {
 } from '@/lib/whatsapp/engine-send'
 import { supabaseAdmin } from './admin-client'
 import { getT } from '@/lib/i18n/translate'
+import { assertAccountCanSend } from '@/lib/agency/guard'
 
 const t = getT('LibErrors')
 
@@ -66,6 +67,9 @@ async function engineSendBase(
   },
 ): Promise<{ whatsapp_message_id: string }> {
   const db = supabaseAdmin()
+
+  // Suspended workspaces keep reading their data but cannot send.
+  await assertAccountCanSend(db, args.accountId)
 
   const recipient = await resolveEngineRecipient(db, args)
 

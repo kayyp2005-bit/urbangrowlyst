@@ -38,6 +38,11 @@ import {
   RATE_LIMITS,
 } from '@/lib/rate-limit';
 import { getT } from '@/lib/i18n/translate';
+import { isAccountBlocked } from '@/lib/agency/billing';
+import {
+  ACCOUNT_SUSPENDED_CODE,
+  ACCOUNT_SUSPENDED_MESSAGE,
+} from '@/lib/agency/constants';
 
 const t = getT('Api');
 
@@ -61,6 +66,14 @@ export async function POST(
       RATE_LIMITS.broadcast
     );
     if (!limit.success) return rateLimitResponse(limit);
+
+    // Suspended workspaces cannot resume or retry campaigns.
+    if (await isAccountBlocked(supabase, accountId)) {
+      return NextResponse.json(
+        { error: ACCOUNT_SUSPENDED_MESSAGE, code: ACCOUNT_SUSPENDED_CODE },
+        { status: 403 }
+      );
+    }
 
     const { id } = await params;
     const body = await request.json().catch(() => ({}));

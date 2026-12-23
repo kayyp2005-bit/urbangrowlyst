@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { AiConfig } from './types'
+import { AiError, type AiConfig } from './types'
 
 // Shared, hoisted mock state so the module mocks can close over it.
 const h = vi.hoisted(() => ({
@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   buildConversationContext: vi.fn(),
   retrieveKnowledge: vi.fn(),
   generateReply: vi.fn(),
+  matchCannedResponse: vi.fn(),
   engineSendText: vi.fn(),
   loadAccountMetaCredentials: vi.fn(),
   sendTypingIndicator: vi.fn(),
@@ -25,6 +26,9 @@ vi.mock('./config', () => ({ loadAiConfig: h.loadAiConfig }))
 vi.mock('./context', () => ({ buildConversationContext: h.buildConversationContext }))
 vi.mock('./knowledge', () => ({ retrieveKnowledge: h.retrieveKnowledge }))
 vi.mock('./generate', () => ({ generateReply: h.generateReply }))
+vi.mock('./canned-responses', () => ({
+  matchCannedResponse: h.matchCannedResponse,
+}))
 vi.mock('@/lib/flows/meta-send', () => ({
   engineSendText: h.engineSendText,
   loadAccountMetaCredentials: h.loadAccountMetaCredentials,
@@ -128,6 +132,7 @@ beforeEach(() => {
   h.buildConversationContext.mockResolvedValue([{ role: 'user', content: 'hi' }])
   h.retrieveKnowledge.mockResolvedValue([])
   h.generateReply.mockResolvedValue({ text: 'Hello!', handoff: false })
+  h.matchCannedResponse.mockReturnValue('Pre-written reply')
   h.engineSendText.mockResolvedValue({ whatsapp_message_id: 'm1' })
   h.loadAccountMetaCredentials.mockResolvedValue({
     phoneNumberId: 'pn-1',
@@ -346,5 +351,54 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(pause?.isNull).toEqual([])
     expect(assign?.payload).toEqual({ assigned_agent_id: 'agent-7' })
     expect(assign?.isNull).toEqual(['assigned_agent_id'])
+  })
+})
+
+describe('dispatchInboundToAiReply — pre-written fallback', () => {
+  it('sends a canned reply matched to the customer message when all models fail', async () => {
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
+    h.generateReply.mockRejectedValue(
+      new AiError('both failed', { code: 'all_models_failed' }),
+    )
+
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.matchCannedResponse).toHaveBeenCalledWith('hi')
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        conversationId: 'conv-1',
+        contactId: 'contact-1',
+        text: 'Pre-written reply',
+        aiGenerated: true,
+      }),
+    )
+    // A canned reply is still a reply — no handoff / pause.
+    expect(h.state.updatePayload).toBeNull()
+    expect(h.state.rpcCalls).toHaveLength(1)
+    errorLog.mockRestore()
+  })
+
+  it('stays silent when no canned reply matches', async () => {
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
+    h.matchCannedResponse.mockReturnValue(null)
+    h.generateReply.mockRejectedValue(
+      new AiError('both failed', { code: 'all_models_failed' }),
+    )
+
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.state.rpcCalls).toHaveLength(0)
+    expect(h.state.updatePayload).toBeNull()
+    errorLog.mockRestore()
+  })
+
+  it('still uses the model reply when generation succeeds', async () => {
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.matchCannedResponse).not.toHaveBeenCalled()
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'Hello!' }),
+    )
   })
 })

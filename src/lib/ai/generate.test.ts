@@ -313,3 +313,106 @@ describe('generateReply — OpenAI-compatible', () => {
     expect(fetchMock.mock.calls[0][1].redirect).toBe('manual')
   })
 })
+
+describe('generateReply — fallback model', () => {
+  it('retries with the fallback model when the primary call fails', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(errResponse(500, { error: { message: 'boom' } }))
+      .mockResolvedValueOnce(
+        okResponse({
+          choices: [{ message: { content: 'Backup reply' } }],
+          usage: { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 },
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await generateReply({
+      config: config({ model: 'primary-model', fallbackModel: 'backup-model' }),
+      systemPrompt: 'sys',
+      messages: [{ role: 'user', content: 'Hi' }],
+    })
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe('primary-model')
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).model).toBe('backup-model')
+    // The model that actually answered is tagged for usage logging.
+    expect(res).toEqual({
+      text: 'Backup reply',
+      handoff: false,
+      usage: { promptTokens: 10, completionTokens: 2, totalTokens: 12 },
+      fallbackModel: 'backup-model',
+    })
+  })
+
+  it('throws all_models_failed when both the primary and fallback fail', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(errResponse(500, { error: { message: 'boom' } }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      generateReply({
+        config: config({ model: 'primary-model', fallbackModel: 'backup-model' }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'all_models_failed' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[0][1].body).toContain('primary-model')
+    expect(fetchMock.mock.calls[1][1].body).toContain('backup-model')
+  })
+
+  it('does not retry when no fallback is configured', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(errResponse(500, { error: { message: 'boom' } }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      generateReply({
+        config: config({ model: 'primary-model', fallbackModel: null }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'provider_error' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not retry when the fallback equals the primary model', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(errResponse(500, { error: { message: 'boom' } }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      generateReply({
+        config: config({ model: 'same-model', fallbackModel: 'same-model' }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+      }),
+    ).rejects.toMatchObject({ code: 'provider_error' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips the fallback when allowFallback is false (Test key path)', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(errResponse(500, { error: { message: 'boom' } }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      generateReply({
+        config: config({ fallbackModel: 'backup-model' }),
+        systemPrompt: 'sys',
+        messages: [{ role: 'user', content: 'Hi' }],
+        allowFallback: false,
+      }),
+    ).rejects.toMatchObject({ code: 'provider_error' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})

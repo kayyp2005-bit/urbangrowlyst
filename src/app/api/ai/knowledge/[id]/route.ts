@@ -8,6 +8,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 import { loadEmbeddingsKey } from '@/lib/ai/config'
 import { ingestDocument, type IngestResult } from '@/lib/ai/knowledge'
 import { AiError } from '@/lib/ai/types'
+import { suspendedResponse } from '@/lib/agency/http'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -47,6 +48,10 @@ export async function PATCH(request: Request, { params }: Params) {
     const { supabase, accountId, userId } = await requireRole('admin')
     const limit = checkRateLimit(`ai-kb:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
+
+    // Suspended workspaces cannot use AI (re-indexing may call the embeddings API).
+    const suspended = await suspendedResponse(supabase, accountId)
+    if (suspended) return suspended
 
     const { id } = await params
     const body = await request.json().catch(() => null)

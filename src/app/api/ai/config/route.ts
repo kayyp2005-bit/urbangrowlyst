@@ -11,6 +11,7 @@ import { embedTexts } from '@/lib/ai/embeddings'
 import { AiError, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
 import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
+import { suspendedResponse } from '@/lib/agency/http'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -35,7 +36,7 @@ export async function GET() {
       // `api_key` is selected only to derive `has_key` — it is stripped
       // out below and never returned to the client.
       .select(
-        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key',
+        'provider, model, fallback_model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key',
       )
       .eq('account_id', accountId)
       .maybeSingle()
@@ -79,6 +80,11 @@ export async function POST(request: Request) {
     const limit = checkRateLimit(`ai-config:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
 
+    // Suspended workspaces cannot use AI (saving may validate keys against
+    // the chat/embeddings providers).
+    const suspended = await suspendedResponse(supabase, accountId)
+    if (suspended) return suspended
+
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object') return bad(t('common.invalidRequestBody'))
 
@@ -102,6 +108,17 @@ export async function POST(request: Request) {
     let maxPer = Number(body.auto_reply_max_per_conversation)
     if (!Number.isFinite(maxPer)) maxPer = 3
     maxPer = Math.min(20, Math.max(1, Math.floor(maxPer)))
+
+    // Optional second model on the same provider/key. Present as a
+    // non-empty string to set it, null/empty to clear it, absent to
+    // leave it unchanged (partial saves).
+    const fallbackProvided = 'fallback_model' in body
+    const rawFallbackModel =
+      typeof body.fallback_model === 'string' ? body.fallback_model.trim() : ''
+    const fallbackModel = rawFallbackModel || null
+    if (fallbackModel && fallbackModel === model) {
+      return bad(t('ai.fallbackSameAsPrimary'))
+    }
 
     // Handoff routing target for auto-reply. A non-empty string must be a
     // member of this account (else the conversation would be assigned to a
@@ -136,7 +153,7 @@ export async function POST(request: Request) {
     // Reuse the stored key when the form didn't send a fresh one.
     const { data: existing } = await supabase
       .from('ai_configs')
-      .select('id, provider, model, base_url, api_key')
+      .select('id, provider, model, fallback_model, base_url, api_key')
       .eq('account_id', accountId)
       .maybeSingle()
 
@@ -168,31 +185,43 @@ export async function POST(request: Request) {
       return bad(t('ai.apiKeyRequired'))
     }
 
-    // Only spend a provider round-trip when the credentials that affect
+    // Resolve the fallback model the same way as other partial-save
+    // fields: incoming value when sent, otherwise the stored one.
+    const effectiveFallbackModel = fallbackProvided
+      ? fallbackModel
+      : (existing?.fallback_model ?? null)
+
+    // Only spend provider round-trips when the credentials that affect
     // reachability actually changed. A save that just flips a toggle or
     // edits the system prompt on an existing, already-validated config
     // skips the call — no wasted token/latency on the account's key.
+    const fallbackChanged =
+      fallbackProvided &&
+      (fallbackModel ?? null) !== (existing?.fallback_model ?? null)
     const credentialsChanged =
       !existing ||
       rawKey !== '' ||
       provider !== existing.provider ||
       model !== existing.model ||
-      baseUrl !== (existing.base_url ?? null)
+      baseUrl !== (existing.base_url ?? null) ||
+      fallbackChanged
 
     if (credentialsChanged) {
+      const candidateConfig = {
+        provider,
+        model,
+        apiKey: apiKeyPlain,
+        baseUrl,
+        systemPrompt,
+        isActive,
+        autoReplyEnabled,
+        autoReplyMaxPerConversation: maxPer,
+        handoffAgentId: null,
+        embeddingsApiKey: null,
+        fallbackModel: null,
+      }
       try {
-        await validateAiCredentials({
-          provider,
-          model,
-          apiKey: apiKeyPlain,
-          baseUrl,
-          systemPrompt,
-          isActive,
-          autoReplyEnabled,
-          autoReplyMaxPerConversation: maxPer,
-          handoffAgentId: null,
-          embeddingsApiKey: null,
-        })
+        await validateAiCredentials(candidateConfig)
       } catch (err) {
         if (err instanceof AiError) {
           return NextResponse.json(
@@ -202,6 +231,30 @@ export async function POST(request: Request) {
         }
         console.error('[ai/config POST] validation error:', err)
         return bad(t('ai.validateWithProviderFailed'))
+      }
+
+      // Verify the fallback model too, so a typo doesn't sit dormant
+      // until the primary model fails. `allowFallback:false` is set by
+      // validateAiCredentials, so this tests the exact model.
+      if (effectiveFallbackModel && effectiveFallbackModel !== model) {
+        try {
+          await validateAiCredentials({
+            ...candidateConfig,
+            model: effectiveFallbackModel,
+          })
+        } catch (err) {
+          if (err instanceof AiError) {
+            return NextResponse.json(
+              {
+                error: t('ai.fallbackModelInvalid', { message: err.message }),
+                code: err.code,
+              },
+              { status: 400 },
+            )
+          }
+          console.error('[ai/config POST] fallback validation error:', err)
+          return bad(t('ai.validateWithProviderFailed'))
+        }
       }
     }
 
@@ -235,6 +288,8 @@ export async function POST(request: Request) {
     // Only touch the handoff target when the form actually sent the field,
     // so a partial save (e.g. flipping a toggle) doesn't wipe it.
     if (handoffProvided) shared.handoff_agent_id = handoffAgentId
+    // Same partial-save discipline for the optional fallback model.
+    if (fallbackProvided) shared.fallback_model = fallbackModel
     if (rawEmbeddingsKey) {
       shared.embeddings_api_key = encrypt(rawEmbeddingsKey)
     } else if (clearEmbeddingsKey) {

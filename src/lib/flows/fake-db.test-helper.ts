@@ -16,9 +16,10 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
   function from(table: string) {
     tables[table] ??= [];
     const filters: Filter[] = [];
-    let op: "select" | "update" | "insert" | "delete" = "select";
+    let op: "select" | "update" | "insert" | "upsert" | "delete" = "select";
     let patch: Row = {};
     let inserted: Row[] = [];
+    let upserted: Row[] = [];
     let limit: number | null = null;
     let headCount = false;
 
@@ -29,6 +30,9 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
       const rows = tables[table];
       if (op === "insert") {
         return { data: inserted.map((r) => structuredClone(r)), error: null, count: null };
+      }
+      if (op === "upsert") {
+        return { data: upserted.map((r) => structuredClone(r)), error: null, count: null };
       }
       const matched = rows.filter((r) => filters.every((f) => f(r)));
       if (op === "update") {
@@ -68,6 +72,12 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
         if (operator === "eq") filters.push((r) => readColumn(r, column) === value);
         return builder;
       },
+      not: (column: string, operator: string, value: unknown) => {
+        if (operator === "is" && value === null) {
+          filters.push((r) => (readColumn(r, column) ?? null) !== null);
+        }
+        return builder;
+      },
       order: () => builder,
       limit: (n: number) => {
         limit = n;
@@ -92,10 +102,34 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
         tables[table].push(...inserted);
         return builder;
       },
+      upsert: (values: Row | Row[], opts?: { onConflict?: string }) => {
+        op = "upsert";
+        const list = Array.isArray(values) ? values : [values];
+        const conflict = opts?.onConflict ?? "id";
+        upserted = list.map((v) => {
+          const existing = tables[table].find((r) => r[conflict] === v[conflict]);
+          if (existing) {
+            Object.assign(existing, structuredClone(v));
+            return structuredClone(existing);
+          }
+          const row = structuredClone(v);
+          tables[table].push(row);
+          return structuredClone(row);
+        });
+        return builder;
+      },
       maybeSingle: async () => {
         const result = execute();
         const data = Array.isArray(result.data) ? (result.data[0] ?? null) : null;
         return { data, error: result.error };
+      },
+      single: async () => {
+        const result = execute();
+        const data = Array.isArray(result.data) ? (result.data[0] ?? null) : null;
+        return {
+          data,
+          error: result.error ?? (data ? null : { message: "no rows" }),
+        };
       },
       then: (resolve: (r: ReturnType<typeof execute>) => unknown) =>
         Promise.resolve().then(() => resolve(execute())),

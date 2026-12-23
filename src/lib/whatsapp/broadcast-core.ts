@@ -28,6 +28,11 @@ import {
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body';
 import type { MessageTemplate } from '@/types';
 import { findOrCreateContact } from '@/lib/api/v1/contacts';
+import { isAccountBlocked } from '@/lib/agency/billing';
+import {
+  ACCOUNT_SUSPENDED_CODE,
+  ACCOUNT_SUSPENDED_MESSAGE,
+} from '@/lib/agency/constants';
 
 /** Thrown by createBroadcast on a caller-visible failure; route maps it. */
 export class BroadcastError extends Error {
@@ -109,6 +114,16 @@ export async function createBroadcast(
       'bad_request',
       `A broadcast is capped at ${MAX_RECIPIENTS} recipients per request; split larger sends`,
       400
+    );
+  }
+
+  // Billing gate — suspended workspaces cannot start campaigns. Checked
+  // after the pure validation prologue so bad input still gets its 400.
+  if (await isAccountBlocked(db, accountId)) {
+    throw new BroadcastError(
+      ACCOUNT_SUSPENDED_CODE,
+      ACCOUNT_SUSPENDED_MESSAGE,
+      403
     );
   }
 
@@ -269,6 +284,25 @@ export async function deliverBroadcast(
   db: SupabaseClient,
   plan: BroadcastPlan
 ): Promise<void> {
+  // A campaign planned before the workspace was suspended must not leak
+  // sends afterwards. Stamp every remaining recipient failed with the
+  // suspension reason so the campaign settles instead of sitting in
+  // 'sending' forever.
+  if (await isAccountBlocked(db, plan.accountId)) {
+    const ids = plan.planned.map((r) => r.recipientRowId);
+    if (ids.length > 0) {
+      await db
+        .from('broadcast_recipients')
+        .update({
+          status: 'failed',
+          error_message: ACCOUNT_SUSPENDED_MESSAGE,
+        })
+        .in('id', ids);
+    }
+    await finalizeBroadcastStatus(db, plan.broadcastId);
+    return;
+  }
+
   for (const recipient of plan.planned) {
     const variants = phoneVariants(recipient.phone);
     let sentMessageId: string | null = null;

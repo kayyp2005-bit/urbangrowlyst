@@ -8,6 +8,7 @@ import { buildSystemPrompt } from '@/lib/ai/defaults'
 import { latestUserMessage } from '@/lib/ai/query'
 import { AiError, type ChatMessage } from '@/lib/ai/types'
 import { getT } from '@/lib/i18n/translate'
+import { suspendedResponse } from '@/lib/agency/http'
 
 const t = getT('Api')
 
@@ -30,6 +31,10 @@ export async function POST(request: Request) {
 
     const limit = checkRateLimit(`ai-playground:${userId}`, RATE_LIMITS.aiDraft)
     if (!limit.success) return rateLimitResponse(limit)
+
+    // Suspended workspaces cannot use AI.
+    const suspended = await suspendedResponse(supabase, accountId)
+    if (suspended) return suspended
 
     const body = await request.json().catch(() => null)
     const rawMessages = Array.isArray(body?.messages) ? body.messages : null

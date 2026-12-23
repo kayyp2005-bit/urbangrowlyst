@@ -31,9 +31,15 @@ let templateRow: Record<string, unknown> = TEMPLATE
 /** Local writes the route managed to land. */
 const templateUpdates: Record<string, unknown>[] = []
 let templateDeletes = 0
+let templateDeleteAttempts = 0
+let templateDeleteFailuresRemaining = 0
+let templateUpdateAttempts = 0
+let templateUpdateFailuresRemaining = 0
 
 function makeSupabaseMock() {
   function builder(table: string) {
+    let failNextUpdate = false
+    let deleting = false
     const result = () => {
       switch (table) {
         case 'profiles':
@@ -65,16 +71,43 @@ function makeSupabaseMock() {
     const chain = () => b
     for (const m of ['select', 'eq', 'in', 'order', 'limit']) b[m] = vi.fn(chain)
     b.update = vi.fn((patch: Record<string, unknown>) => {
-      if (table === 'message_templates') templateUpdates.push(patch)
+      if (table === 'message_templates') {
+        templateUpdates.push(patch)
+        templateUpdateAttempts += 1
+        if (templateUpdateFailuresRemaining > 0) {
+          templateUpdateFailuresRemaining -= 1
+          failNextUpdate = true
+        }
+      }
       return b
     })
     b.delete = vi.fn(() => {
-      if (table === 'message_templates') templateDeletes += 1
+      if (table === 'message_templates') {
+        templateDeletes += 1
+        templateDeleteAttempts += 1
+        deleting = true
+      }
       return b
     })
-    b.single = vi.fn(async () => result())
+    b.single = vi.fn(async () => {
+      if (table === 'message_templates' && failNextUpdate) {
+        failNextUpdate = false
+        return { data: null, error: { message: 'update failed' } }
+      }
+      return result()
+    })
     b.maybeSingle = vi.fn(async () => result())
-    b.then = (resolve: (v: unknown) => unknown) => resolve(result())
+    b.then = (resolve: (v: unknown) => unknown) => {
+      if (table === 'message_templates' && deleting) {
+        deleting = false
+        if (templateDeleteFailuresRemaining > 0) {
+          templateDeleteFailuresRemaining -= 1
+          return resolve({ data: null, error: { message: 'delete failed' } })
+        }
+        return resolve({ data: null, error: null })
+      }
+      return resolve(result())
+    }
     return b
   }
 
@@ -137,6 +170,10 @@ beforeEach(() => {
   __resetRateLimitForTests()
   templateUpdates.length = 0
   templateDeletes = 0
+  templateDeleteAttempts = 0
+  templateDeleteFailuresRemaining = 0
+  templateUpdateAttempts = 0
+  templateUpdateFailuresRemaining = 0
   callerRole = 'admin'
   templateRow = TEMPLATE
   supabaseMock = makeSupabaseMock()
@@ -186,6 +223,46 @@ describe('template lifecycle rate limit', () => {
     expect(limited.status).toBe(429)
     expect(limited.headers.get('Retry-After')).toMatch(/^\d+$/)
     expect(meta.deleteMessageTemplate).not.toHaveBeenCalled()
+  })
+})
+
+describe('template lifecycle local reconciliation', () => {
+  it('retries a failed local update after the Meta edit succeeded', async () => {
+    templateUpdateFailuresRemaining = 1
+
+    const res = await patchTemplate()
+
+    expect(res.status).toBe(200)
+    expect(meta.editMessageTemplate).toHaveBeenCalledTimes(1)
+    expect(templateUpdateAttempts).toBe(2)
+  })
+
+  it('reports 500 when both local update attempts fail', async () => {
+    templateUpdateFailuresRemaining = 2
+
+    const res = await patchTemplate()
+
+    expect(res.status).toBe(500)
+    expect(templateUpdateAttempts).toBe(2)
+  })
+
+  it('retries a failed local delete after the Meta delete succeeded', async () => {
+    templateDeleteFailuresRemaining = 1
+
+    const res = await DELETE(new Request('http://localhost/t'), { params })
+
+    expect(res.status).toBe(200)
+    expect(meta.deleteMessageTemplate).toHaveBeenCalledTimes(1)
+    expect(templateDeleteAttempts).toBe(2)
+  })
+
+  it('reports 500 when both local delete attempts fail', async () => {
+    templateDeleteFailuresRemaining = 2
+
+    const res = await DELETE(new Request('http://localhost/t'), { params })
+
+    expect(res.status).toBe(500)
+    expect(templateDeleteAttempts).toBe(2)
   })
 })
 

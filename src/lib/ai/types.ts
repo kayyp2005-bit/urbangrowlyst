@@ -16,6 +16,9 @@ export type AiProvider = 'openai' | 'anthropic' | 'openai_compatible'
 export interface AiConfig {
   provider: AiProvider
   model: string
+  /** Optional second model ID, same provider/key. Tried once when the
+   *  primary model call fails. Null/undefined disables the retry. */
+  fallbackModel?: string | null
   /** Base URL for OpenAI-compatible providers; null for native providers. */
   baseUrl: string | null
   apiKey: string
@@ -64,6 +67,9 @@ export interface GenerateResult {
   handoff: boolean
   /** Provider token usage for this call, or null when unavailable. */
   usage: AiUsage | null
+  /** Set only when the fallback model produced this result — the model
+   *  ID is needed for accurate usage logging. */
+  fallbackModel?: string
 }
 
 /**

@@ -5,6 +5,7 @@ import { loadEmbeddingsKey } from '@/lib/ai/config'
 import { ingestDocument } from '@/lib/ai/knowledge'
 import { AiError } from '@/lib/ai/types'
 import { getT } from '@/lib/i18n/translate'
+import { suspendedResponse } from '@/lib/agency/http'
 
 const t = getT('Api')
 
@@ -21,6 +22,10 @@ export async function POST() {
     const { supabase, accountId, userId } = await requireRole('admin')
     const limit = checkRateLimit(`ai-kb-reindex:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
+
+    // Suspended workspaces cannot use AI (reindex calls the embeddings API).
+    const suspended = await suspendedResponse(supabase, accountId)
+    if (suspended) return suspended
 
     const { data: docs, error } = await supabase
       .from('ai_knowledge_documents')

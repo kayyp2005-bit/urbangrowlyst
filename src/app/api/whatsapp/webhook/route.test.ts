@@ -42,7 +42,12 @@ const h = vi.hoisted(() => ({
     configRegisteredAt: '2026-01-01T00:00:00.000Z' as string | null,
     configUpdates: [] as { patch: Record<string, unknown>; filters: [string, string, unknown][] }[],
     /** broadcast_recipients row the status webhook targets. */
-    broadcastRecipient: null as { id: string; status: string } | null,
+    broadcastRecipient: null as {
+      id: string
+      status: string
+      account_id?: string
+      broadcast_id?: string
+    } | null,
     /** Patches applied to that broadcast_recipients row. */
     recipientUpdates: [] as Record<string, unknown>[],
   },
@@ -67,16 +72,19 @@ vi.mock('@supabase/supabase-js', () => ({
               eq: (_column: string, value: unknown) => {
                 h.state.whatsappConfigLookups.push({ columns, value })
                 return Promise.resolve({
-                  data: [
-                    {
-                      id: 'cfg-1',
-                      account_id: 'acc-1',
-                      user_id: 'user-1',
-                      access_token: 'enc',
-                      registered_at: h.state.configRegisteredAt,
-                      mirror_inbound_media: h.state.mirrorInboundMedia,
-                    },
-                  ],
+                  data:
+                    value === 'pn-unknown'
+                      ? []
+                      : [
+                          {
+                            id: 'cfg-1',
+                            account_id: 'acc-1',
+                            user_id: 'user-1',
+                            access_token: 'enc',
+                            registered_at: h.state.configRegisteredAt,
+                            mirror_inbound_media: h.state.mirrorInboundMedia,
+                          },
+                        ],
                   error: null,
                 })
               },
@@ -126,31 +134,65 @@ vi.mock('@supabase/supabase-js', () => ({
           }
         case 'broadcast_recipients':
           return {
-            select: () => ({
-              eq: () => ({
-                eq: () => ({
-                  order: () => ({
-                    limit: () =>
-                      Promise.resolve({ data: [], error: null }),
-                  }),
-                }),
-              }),
-            }),
-            update: (patch: Record<string, unknown>) => ({
-              eq: () => ({
-                in: (_column: string, allowed: string[]) => ({
-                  select: () => {
-                    const row = h.state.broadcastRecipient
-                    const matches = !!row && allowed.includes(row.status)
-                    if (matches) h.state.recipientUpdates.push(patch)
-                    return Promise.resolve({
-                      data: matches ? [{ id: row!.id }] : [],
-                      error: null,
-                    })
-                  },
-                }),
-              }),
-            }),
+            select: () => {
+              const filters: Record<string, unknown> = {}
+              let allowed: readonly string[] | null = null
+              const chain = {
+                eq: (column: string, value: unknown) => {
+                  filters[column] = value
+                  return chain
+                },
+                in: (column: string, values: readonly string[]) => {
+                  if (column === 'status') allowed = values
+                  return chain
+                },
+                order: () => chain,
+                limit: () => {
+                  const row = h.state.broadcastRecipient
+                  if (!row) return Promise.resolve({ data: [], error: null })
+                  const allowedStatus = !allowed || allowed.includes(row.status)
+                  const accountMatches =
+                    filters['broadcasts.account_id'] === undefined ||
+                    filters['broadcasts.account_id'] === (row.account_id ?? 'acc-1')
+                  return Promise.resolve({
+                    data: allowedStatus && accountMatches
+                      ? [{ id: row.id, broadcast_id: row.broadcast_id ?? 'bc-1', status: row.status }]
+                      : [],
+                    error: null,
+                  })
+                },
+              }
+              return chain
+            },
+            update: (patch: Record<string, unknown>) => {
+              const filters: Record<string, unknown> = {}
+              let allowed: string[] = []
+              const chain = {
+                eq: (column: string, value: unknown) => {
+                  filters[column] = value
+                  return chain
+                },
+                in: (_column: string, values: string[]) => {
+                  allowed = values
+                  return chain
+                },
+                select: () => {
+                  const row = h.state.broadcastRecipient
+                  const matches =
+                    !!row &&
+                    allowed.includes(row.status) &&
+                    (filters.id === undefined || filters.id === row.id) &&
+                    (filters.broadcast_id === undefined ||
+                      filters.broadcast_id === (row.broadcast_id ?? 'bc-1'))
+                  if (matches) h.state.recipientUpdates.push(patch)
+                  return Promise.resolve({
+                    data: matches ? [{ id: row!.id }] : [],
+                    error: null,
+                  })
+                },
+              }
+              return chain
+            },
           }
         case 'contacts':
           // Three chains land here, all from findOrCreateContact:
@@ -354,7 +396,10 @@ async function runWebhook(
 }
 
 /** A message-status webhook (sent / delivered / read / failed). */
-async function runStatusWebhook(status: Record<string, unknown>) {
+async function runStatusWebhook(
+  status: Record<string, unknown>,
+  phoneNumberId = 'pn-1',
+) {
   const body = {
     entry: [
       {
@@ -362,7 +407,7 @@ async function runStatusWebhook(status: Record<string, unknown>) {
           {
             field: 'messages',
             value: {
-              metadata: { phone_number_id: 'pn-1' },
+              metadata: { phone_number_id: phoneNumberId },
               statuses: [status],
             },
           },
@@ -1181,6 +1226,43 @@ describe('status webhook: failed statuses keep Meta\'s reason (#535)', () => {
     expect(h.applyMessageStatus.mock.calls[0][2]).toMatchObject({
       status: 'delivered',
     })
+    expect(h.state.recipientUpdates).toHaveLength(0)
+  })
+
+  it('skips the broadcast mirror when the phone number resolves to no account', async () => {
+    h.state.broadcastRecipient = { id: 'rec-1', status: 'sent' }
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      await runStatusWebhook(
+        {
+          id: 'wamid.OUT1',
+          status: 'delivered',
+          timestamp: '1700000100',
+          recipient_id: '15551230000',
+        },
+        'pn-unknown',
+      )
+    } finally {
+      error.mockRestore()
+    }
+
+    expect(h.applyMessageStatus).not.toHaveBeenCalled()
+    expect(h.state.recipientUpdates).toHaveLength(0)
+  })
+
+  it('does not let a resolved account update another account\'s broadcast recipient', async () => {
+    h.state.broadcastRecipient = {
+      id: 'rec-1',
+      status: 'sent',
+      account_id: 'acc-other',
+    }
+    await runStatusWebhook({
+      id: 'wamid.OUT1',
+      status: 'delivered',
+      timestamp: '1700000100',
+      recipient_id: '15551230000',
+    })
+
     expect(h.state.recipientUpdates).toHaveLength(0)
   })
 })

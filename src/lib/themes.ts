@@ -69,9 +69,10 @@ export interface ThemeMeta {
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
     id: "violet",
-    name: "Violet",
-    tagline: "The default — confident, slightly playful.",
-    swatch: "oklch(0.526 0.247 293)",
+    name: "UrbanGrowlyst",
+    tagline: "Purple meets growth green — the house palette.",
+    swatch:
+      "linear-gradient(135deg, oklch(0.526 0.247 293), oklch(0.72 0.17 162))",
   },
   {
     id: "emerald",

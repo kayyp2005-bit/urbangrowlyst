@@ -74,6 +74,20 @@ export function templatePayloadColumns(payload: TemplatePayload) {
   };
 }
 
+/**
+ * Retry a local Supabase write once when it returns an error. PostgREST
+ * errors come back in the result rather than throwing, so the caller passes a
+ * thunk that builds a fresh query each time. Used on the local half of the
+ * template lifecycle, after the Meta mutation has already succeeded.
+ */
+export async function retryLocalWriteOnce<T extends { error: unknown }>(
+  run: () => PromiseLike<T>
+): Promise<T> {
+  const first = await run();
+  if (!first.error) return first;
+  return run();
+}
+
 /** WABA id + decrypted token from whatsapp_config (400 if missing). */
 export async function loadWabaCredentials(
   supabase: SupabaseClient,

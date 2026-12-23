@@ -14,6 +14,10 @@ const tablesWithoutDomainData = new Set([
   "account_invitations",
   "member_presence",
   "pending_message_statuses",
+  // Auto-provisioned platform metadata: every workspace gets a placeholder
+  // row on migration, so treating it as blocking data would lock every
+  // existing user out of accepting an invitation.
+  "account_billing",
 ]);
 
 function accountScopedTables(): Set<string> {

@@ -63,6 +63,7 @@ export function AiConfig() {
   const [configured, setConfigured] = useState(false);
   const [provider, setProvider] = useState<AiProvider>('openai');
   const [model, setModel] = useState(AI_PROVIDER_DEFAULT_MODEL.openai);
+  const [fallbackModel, setFallbackModel] = useState('');
   const [baseUrl, setBaseUrl] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [keyEdited, setKeyEdited] = useState(false);
@@ -98,6 +99,7 @@ export function AiConfig() {
         setConfigured(true);
         setProvider(data.provider);
         setModel(data.model);
+        setFallbackModel(data.fallback_model ?? '');
         setBaseUrl(data.base_url ?? '');
         setSystemPrompt(data.system_prompt ?? '');
         setIsActive(data.is_active);
@@ -138,6 +140,14 @@ export function AiConfig() {
       model === AI_PROVIDER_DEFAULT_MODEL.openai_compatible ||
       model.trim() === '';
     if (isDefaultModel) setModel(next === 'openai_compatible' ? '' : AI_PROVIDER_DEFAULT_MODEL[next]);
+    // Same courtesy for the fallback: if it was a stock default, swap it
+    // to the new provider's default. A custom model is left untouched.
+    const isDefaultFallback = Object.values(AI_PROVIDER_DEFAULT_MODEL).includes(
+      fallbackModel,
+    );
+    if (isDefaultFallback) {
+      setFallbackModel(next === 'openai_compatible' ? '' : AI_PROVIDER_DEFAULT_MODEL[next]);
+    }
   };
 
   const keyPayload = () => (keyEdited ? apiKey.trim() : undefined);
@@ -149,6 +159,7 @@ export function AiConfig() {
   const buildBody = () => ({
     provider,
     model: model.trim(),
+    fallback_model: fallbackModel.trim() || null,
     base_url: provider === 'openai_compatible' ? baseUrl.trim() : null,
     api_key: keyPayload(),
     embeddings_api_key: embeddingsKeyPayload(),
@@ -185,6 +196,10 @@ export function AiConfig() {
   const handleSave = async () => {
     if (!model.trim()) {
       toast.error(t('missingModel'));
+      return;
+    }
+    if (fallbackModel.trim() && fallbackModel.trim() === model.trim()) {
+      toast.error(t('fallbackSameAsPrimary'));
       return;
     }
     if (provider === 'openai_compatible' && !baseUrl.trim()) {
@@ -226,6 +241,7 @@ export function AiConfig() {
         toast.success(t('removeSuccess'));
         setConfigured(false);
         setBaseUrl('');
+        setFallbackModel('');
         setHasStoredKey(false);
         setApiKey('');
         setKeyEdited(false);
@@ -314,6 +330,23 @@ export function AiConfig() {
                   placeholder={AI_PROVIDER_DEFAULT_MODEL[provider]}
                   disabled={disabled}
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="ai-fallback-model">
+                  {t('fallbackModel')}
+                </Label>
+                <Input
+                  id="ai-fallback-model"
+                  value={fallbackModel}
+                  onChange={(e) => setFallbackModel(e.target.value)}
+                  placeholder={AI_PROVIDER_DEFAULT_MODEL[provider]}
+                  disabled={disabled}
+                  autoComplete="off"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('fallbackModelHint')}
+                </p>
               </div>
 
               {provider === 'openai_compatible' && (

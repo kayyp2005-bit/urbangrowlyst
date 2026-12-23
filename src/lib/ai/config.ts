@@ -5,6 +5,7 @@ import type { AiConfig } from './types'
 interface AiConfigRow {
   provider: 'openai' | 'anthropic' | 'openai_compatible'
   model: string
+  fallback_model: string | null
   base_url: string | null
   api_key: string
   system_prompt: string | null
@@ -16,7 +17,7 @@ interface AiConfigRow {
 }
 
 const CONFIG_COLUMNS =
-  'provider, model, base_url, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key'
+  'provider, model, fallback_model, base_url, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key'
 
 /**
  * Load and decrypt the account's AI config for *use* (draft or
@@ -73,6 +74,7 @@ export async function loadAiConfig(
   return {
     provider: row.provider,
     model: row.model,
+    fallbackModel: row.fallback_model,
     baseUrl: row.base_url,
     apiKey: decrypt(row.api_key),
     systemPrompt: row.system_prompt,

@@ -21,6 +21,7 @@ function dbReturning(row: Record<string, unknown> | null): SupabaseClient {
 const ROW = {
   provider: 'openai',
   model: 'gpt-x',
+  fallback_model: 'gpt-fallback',
   base_url: null,
   api_key: 'enc-key',
   system_prompt: null,
@@ -42,6 +43,7 @@ describe('loadAiConfig requireActive', () => {
     expect(config).not.toBeNull()
     expect(config!.provider).toBe('openai')
     expect(config!.baseUrl).toBeNull()
+    expect(config!.fallbackModel).toBe('gpt-fallback')
     expect(config!.apiKey).toBe('plain:enc-key')
   })
 

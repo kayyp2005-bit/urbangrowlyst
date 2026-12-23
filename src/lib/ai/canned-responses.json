@@ -1,0 +1,60 @@
+{
+  "default": "Thanks for your message! A member of our team will get back to you shortly.",
+  "entries": [
+    {
+      "id": "greeting",
+      "keywords": ["hi", "hello", "hey", "good morning", "good afternoon", "good evening"],
+      "response": "Hi! Thanks for reaching out — how can we help you today?"
+    },
+    {
+      "id": "human-handoff",
+      "keywords": ["human", "agent", "person", "representative", "speak to someone", "talk to someone", "real person", "speak to a person", "talk to a person"],
+      "response": "Of course — we'll have a teammate take over this conversation as soon as possible."
+    },
+    {
+      "id": "pricing",
+      "keywords": ["price", "pricing", "cost", "how much", "quote", "plans", "plan", "subscription"],
+      "response": "Thanks for your interest! Our team will follow up with current pricing and the option that fits best."
+    },
+    {
+      "id": "demo",
+      "keywords": ["demo", "book a call", "book a meeting", "meeting", "appointment", "schedule", "call me"],
+      "response": "Happy to arrange that. A teammate will reach out shortly to find a time that works for you."
+    },
+    {
+      "id": "order-status",
+      "keywords": ["order", "tracking", "track", "delivery", "shipping", "shipment", "status", "order number"],
+      "response": "Thanks for checking in. Please send your order number and we'll look up the latest status for you."
+    },
+    {
+      "id": "refund",
+      "keywords": ["refund", "return", "cancel", "cancellation", "money back"],
+      "response": "Thanks for letting us know. A member of our team will review your request and get back to you with the next steps."
+    },
+    {
+      "id": "support",
+      "keywords": ["help", "support", "problem", "issue", "broken", "error", "not working", "doesn't work", "does not work"],
+      "response": "Sorry you're running into trouble. We've flagged this for our support team — could you share a little more detail so we can help faster?"
+    },
+    {
+      "id": "complaint",
+      "keywords": ["complaint", "complaining", "angry", "upset", "frustrated", "disappointed", "bad service", "terrible"],
+      "response": "I'm sorry for the trouble — we've flagged this for a teammate who will follow up with you as soon as possible."
+    },
+    {
+      "id": "hours",
+      "keywords": ["hours", "opening hours", "business hours", "open", "opening", "closing", "available"],
+      "response": "Thanks for asking! A teammate will confirm our current opening hours with you shortly."
+    },
+    {
+      "id": "thanks",
+      "keywords": ["thanks", "thank you", "thx", "appreciate it"],
+      "response": "You're welcome! Let us know if there's anything else we can help with."
+    },
+    {
+      "id": "goodbye",
+      "keywords": ["bye", "goodbye", "see you", "that's all"],
+      "response": "Thanks for reaching out — have a great day!"
+    }
+  ]
+}

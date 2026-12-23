@@ -3,16 +3,19 @@ import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
 import { generateReply } from './generate'
+import { matchCannedResponse } from './canned-responses'
 import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
+import type { GenerateResult } from './types'
 import {
   engineSendText,
   loadAccountMetaCredentials,
 } from '@/lib/flows/meta-send'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { isAccountBlocked } from '@/lib/agency/billing'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -60,6 +63,10 @@ export async function dispatchInboundToAiReply(
 
   try {
     const db = supabaseAdmin()
+
+    // Suspended workspaces cannot use AI. The webhook already skips the
+    // dispatch, but this keeps the rule intact for direct callers.
+    if (await isAccountBlocked(db, accountId)) return
 
     const config = await loadAiConfig(db, accountId)
     if (!config || !config.autoReplyEnabled) return
@@ -136,23 +143,43 @@ export async function dispatchInboundToAiReply(
       knowledge,
     })
 
-    const { text, handoff, usage } = await generateReply({
-      config,
-      systemPrompt,
-      messages,
-    })
+    // Primary → fallback model chain lives inside generateReply. If BOTH
+    // provider calls fail (bad key, provider outage, rate limit, timeout),
+    // answer from the editable pre-written file instead of leaving the
+    // customer on read. Matching uses their latest message; when nothing
+    // matches, the file's `default` answer is sent.
+    let generation: GenerateResult
+    try {
+      generation = await generateReply({
+        config,
+        systemPrompt,
+        messages,
+      })
+    } catch (err) {
+      const canned = matchCannedResponse(latestUserMessage(messages))
+      if (!canned) throw err
+      console.error(
+        '[ai auto-reply] all models failed — sending pre-written fallback response:',
+        err,
+      )
+      generation = { text: canned, handoff: false, usage: null }
+    }
+
+    const { text, handoff, usage } = generation
 
     // Record token spend on the account's BYO key. Fire-and-forget so it
     // never adds latency to the customer-facing send: `logAiUsage`
     // swallows its own errors, so the floating promise can't reject.
     // Logged regardless of handoff — the provider call happened either
-    // way.
+    // way. Canned fallbacks have no usage (logAiUsage no-ops).
     void logAiUsage(db, {
       accountId,
       conversationId,
       mode: 'auto_reply',
       provider: config.provider,
-      model: config.model,
+      // When the fallback model answered, record that model, not the
+      // primary one that failed.
+      model: generation.fallbackModel ?? config.model,
       usage,
     })
 

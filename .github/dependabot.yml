@@ -8,6 +8,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Wait a week before adopting brand-new releases so a compromised
+    # or broken publish has time to be caught.
+    cooldown:
+      default-days: 7
     reviewers:
       - ArnasDon
     labels:
@@ -46,8 +50,28 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
+    # Same one-week buffer for GitHub Actions releases.
+    cooldown:
+      default-days: 7
     reviewers:
       - ArnasDon
     labels:
       - dependencies
       - github-actions
+
+  # Base Docker image (node:22-alpine) used in Dockerfile. Keeps the
+  # runtime image current so Alpine/Node security fixes arrive as
+  # reviewable PRs instead of stale layers.
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    cooldown:
+      default-days: 7
+    reviewers:
+      - ArnasDon
+    labels:
+      - dependencies
+      - docker

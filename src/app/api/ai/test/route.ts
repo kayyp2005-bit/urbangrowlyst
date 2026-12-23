@@ -7,6 +7,7 @@ import { AiError, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
 import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
 import { getT } from '@/lib/i18n/translate'
+import { suspendedResponse } from '@/lib/agency/http'
 
 const t = getT('Api')
 
@@ -25,6 +26,10 @@ export async function POST(request: Request) {
 
     const limit = checkRateLimit(`ai-test:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
+
+    // Suspended workspaces cannot use AI.
+    const suspended = await suspendedResponse(supabase, accountId)
+    if (suspended) return suspended
 
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object') {

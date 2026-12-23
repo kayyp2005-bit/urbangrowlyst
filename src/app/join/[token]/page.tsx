@@ -292,7 +292,7 @@ export default function JoinPage() {
       <CardTitle className="text-xl text-foreground">
         {t.rich('invitedTo', {
           name: peek.account_name,
-          account: (chunks) => <span className="text-primary">{chunks}</span>,
+          account: (chunks) => <span className="text-primary-text">{chunks}</span>,
         })}
       </CardTitle>
       <CardDescription className="text-muted-foreground">
