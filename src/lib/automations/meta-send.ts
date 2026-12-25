@@ -18,6 +18,10 @@ import {
 import { supabaseAdmin } from './admin-client'
 import { getT } from '@/lib/i18n/translate'
 import { assertAccountCanSend } from '@/lib/agency/guard'
+import {
+  hasOpenServiceWindow,
+  WINDOW_CLOSED_MESSAGE,
+} from '@/lib/whatsapp/send-window'
 
 const t = getT('LibErrors')
 
@@ -120,6 +124,15 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   await assertAccountCanSend(db, input.accountId)
 
   const recipient = await resolveEngineRecipient(db, input)
+
+  // Free-form automation text needs an inbound customer message within
+  // the last 24 hours; approved templates are exempt.
+  if (
+    input.kind !== 'template' &&
+    !(await hasOpenServiceWindow(db, input.conversationId))
+  ) {
+    throw new Error(WINDOW_CLOSED_MESSAGE)
+  }
 
   const { data: config, error: configErr } = await db
     .from('whatsapp_config')

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { BroadcastError } from './broadcast-core';
+import { CONSENT_REQUIRED_MESSAGE } from './consent';
 import {
   claimBroadcastDelivery,
   planBroadcastResume,
@@ -208,11 +209,15 @@ function recipient(
   id: string,
   phone: string | null,
   params: unknown = ['A123'],
+  consent: { opt_in_status: string; do_not_contact: boolean } = {
+    opt_in_status: 'opted_in',
+    do_not_contact: false,
+  },
 ) {
   return {
     id,
     template_params: params,
-    contact: phone ? { phone } : null,
+    contact: phone ? { id: `ct-${id}`, phone, ...consent } : null,
   };
 }
 
@@ -243,11 +248,13 @@ describe('planBroadcastResume', () => {
     expect(plan.planned).toEqual([
       {
         recipientRowId: 'r1',
+        contactId: 'ct-r1',
         phone: '15551234567',
         params: ['A123', 'Friday'],
       },
       {
         recipientRowId: 'r2',
+        contactId: 'ct-r2',
         phone: '15559876543',
         params: ['B456', 'Monday'],
       },
@@ -513,5 +520,78 @@ describe('planBroadcastResume', () => {
       'pending',
     );
     expect(plan.templateRow?.language).toBe('en');
+  });
+
+  it('stamps valid-phone recipients without consent failed and keeps them out of the plan', async () => {
+    const writes: PlanWrites = {};
+    const { plan, blockedNoConsent, unsendable } = await planBroadcastResume(
+      planDb(
+        {
+          broadcast: BROADCAST,
+          config: CONFIG,
+          recipients: [
+            recipient('ok', '+15551234567'),
+            recipient('unknown', '+15551234568', ['A'], {
+              opt_in_status: 'unknown',
+              do_not_contact: false,
+            }),
+            recipient('out', '+15551234569', ['A'], {
+              opt_in_status: 'opted_out',
+              do_not_contact: true,
+            }),
+            recipient('dnc', '+15551234570', ['A'], {
+              opt_in_status: 'opted_in',
+              do_not_contact: true,
+            }),
+          ],
+        },
+        writes,
+      ),
+      'acct-1',
+      'bc-1',
+      'pending',
+    );
+
+    expect(plan.planned.map((p) => p.contactId)).toEqual(['ct-ok']);
+    expect(blockedNoConsent).toBe(3);
+    expect(unsendable).toBe(0);
+    expect(writes.failedIds).toEqual(['unknown', 'out', 'dnc']);
+    expect(writes.failedUpdate).toMatchObject({
+      status: 'failed',
+      error_message: CONSENT_REQUIRED_MESSAGE,
+    });
+  });
+
+  it('refuses with consent_required when every remaining valid-phone recipient lacks consent', async () => {
+    const writes: PlanWrites = {};
+    await expect(
+      planBroadcastResume(
+        planDb(
+          {
+            broadcast: BROADCAST,
+            config: CONFIG,
+            recipients: [
+              recipient('unknown', '+15551234568', ['A'], {
+                opt_in_status: 'unknown',
+                do_not_contact: false,
+              }),
+              recipient('out', '+15551234569', ['A'], {
+                opt_in_status: 'opted_out',
+                do_not_contact: true,
+              }),
+            ],
+          },
+          writes,
+        ),
+        'acct-1',
+        'bc-1',
+        'pending',
+      ),
+    ).rejects.toMatchObject({
+      code: 'consent_required',
+      status: 400,
+      message: CONSENT_REQUIRED_MESSAGE,
+    });
+    expect(writes.failedIds).toEqual(['unknown', 'out']);
   });
 });

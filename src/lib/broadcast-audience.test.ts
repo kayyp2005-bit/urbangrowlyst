@@ -120,6 +120,8 @@ function contacts(n: number): Row[] {
   return Array.from({ length: n }, (_, i) => ({
     id: uuid('c', i),
     phone: `+1555${String(i).padStart(7, '0')}`,
+    opt_in_status: 'opted_in',
+    do_not_contact: false,
   }));
 }
 
@@ -138,6 +140,8 @@ function contactsWithPhones(phones: string[], offset = 0): Row[] {
     id: uuid('p', offset + i),
     phone,
     phone_normalized: phone.replace(/\D/g, ''),
+    opt_in_status: 'opted_in',
+    do_not_contact: false,
   }));
 }
 
@@ -222,9 +226,9 @@ describe('country audience filter', () => {
     const audience: AudienceConfig = {
       type: 'csv',
       csvContacts: [
-        { phone: '919876543210' },
-        { phone: '447946095800' },
-        { phone: '14155551212' },
+        { phone: '919876543210', optInStatus: 'opted_in' },
+        { phone: '447946095800', optInStatus: 'opted_in' },
+        { phone: '14155551212', optInStatus: 'opted_in' },
       ],
       countryCode: '1',
     };
@@ -420,6 +424,107 @@ describe('resolveAudienceContacts', () => {
   });
 });
 
+describe('consent gating', () => {
+  it('only resolves and counts opted-in, non-DNC contacts for "all"', async () => {
+    const rows: Row[] = [
+      { id: uuid('e', 0), phone: '+15550000001', opt_in_status: 'opted_in', do_not_contact: false },
+      { id: uuid('e', 1), phone: '+15550000002', opt_in_status: 'unknown', do_not_contact: false },
+      { id: uuid('e', 2), phone: '+15550000003', opt_in_status: 'opted_out', do_not_contact: true },
+      { id: uuid('e', 3), phone: '+15550000004', opt_in_status: 'opted_in', do_not_contact: true },
+    ];
+    const { db } = cappedPostgrest({ contacts: rows });
+
+    const resolved = await resolveAudienceContacts(db, { type: 'all' }, noCsv);
+    expect(resolved.map((c) => c.id)).toEqual([rows[0].id]);
+    expect(await countAudience(db, { type: 'all' })).toBe(1);
+  });
+
+  it('combines consent with country and exclude filters in resolve and count', async () => {
+    const rows: Row[] = [
+      { id: uuid('e', 0), phone: '+919876543210', phone_normalized: '919876543210', opt_in_status: 'opted_in', do_not_contact: false },
+      { id: uuid('e', 1), phone: '+919876543211', phone_normalized: '919876543211', opt_in_status: 'unknown', do_not_contact: false },
+      { id: uuid('e', 2), phone: '+919876543212', phone_normalized: '919876543212', opt_in_status: 'opted_in', do_not_contact: false },
+      { id: uuid('e', 3), phone: '+919876543213', phone_normalized: '919876543213', opt_in_status: 'opted_out', do_not_contact: true },
+      { id: uuid('e', 4), phone: '+919876543214', phone_normalized: '919876543214', opt_in_status: 'opted_in', do_not_contact: false },
+    ];
+    const { db } = cappedPostgrest({
+      contacts: rows,
+      contact_tags: tagRows([rows[0], rows[1]], 'tag-ex', 'x'),
+    });
+
+    expect(
+      (await resolveAudienceContacts(
+        db,
+        { type: 'all', excludeTagIds: ['tag-ex'] },
+        noCsv,
+      )).map((c) => c.id),
+    ).toEqual([rows[2].id, rows[4].id]);
+    expect(await countAudience(db, { type: 'all', excludeTagIds: ['tag-ex'] })).toBe(2);
+
+    const audience: AudienceConfig = {
+      type: 'all',
+      countryCode: '91',
+      excludeTagIds: ['tag-ex'],
+    };
+    expect(
+      (await resolveAudienceContacts(db, audience, noCsv)).map((c) => c.id),
+    ).toEqual([rows[2].id, rows[4].id]);
+    expect(await countAudience(db, audience)).toBe(2);
+  });
+
+  it('excludes non-opted-in contacts from tag, custom-field, and CSV audiences', async () => {
+    const rows: Row[] = [
+      { id: uuid('e', 0), phone: '+15550000001', phone_normalized: '15550000001', opt_in_status: 'opted_in', do_not_contact: false },
+      { id: uuid('e', 1), phone: '+15550000002', phone_normalized: '15550000002', opt_in_status: 'unknown', do_not_contact: false },
+      { id: uuid('e', 2), phone: '+15550000003', phone_normalized: '15550000003', opt_in_status: 'opted_out', do_not_contact: true },
+    ];
+    const { db } = cappedPostgrest({
+      contacts: rows,
+      contact_tags: tagRows(rows, 'tag-vip', 't'),
+      contact_custom_values: rows.map((_c, i) => ({
+        id: uuid('v', i),
+        contact_id: rows[i].id,
+        custom_field_id: 'f',
+        value: 'Gold',
+      })),
+    });
+
+    const tagAudience: AudienceConfig = { type: 'tags', tagIds: ['tag-vip'] };
+    expect(
+      (await resolveAudienceContacts(db, tagAudience, noCsv)).map((c) => c.id),
+    ).toEqual([rows[0].id]);
+    expect(await countAudience(db, tagAudience)).toBe(1);
+
+    const customAudience: AudienceConfig = {
+      type: 'custom_field',
+      customField: { fieldId: 'f', operator: 'is', value: 'Gold' },
+    };
+    expect(
+      (await resolveAudienceContacts(db, customAudience, noCsv)).map((c) => c.id),
+    ).toEqual([rows[0].id]);
+    expect(await countAudience(db, customAudience)).toBe(1);
+
+    const csvAudience: AudienceConfig = {
+      type: 'csv',
+      csvContacts: [
+        { phone: '+15550000001' },
+        { phone: '+15550000002' },
+        { phone: '+15550000003' },
+      ],
+    };
+    expect(
+      (
+        await resolveAudienceContacts(
+          db,
+          csvAudience,
+          async () => rows as unknown as Contact[],
+        )
+      ).map((c) => c.id),
+    ).toEqual([rows[0].id]);
+    expect(await countAudience(db, csvAudience)).toBe(1);
+  });
+});
+
 describe('countAudience', () => {
   it('counts "all" with a head request', async () => {
     const { db, requests } = cappedPostgrest({ contacts: contacts(2812) });
@@ -462,6 +567,7 @@ describe('countAudience', () => {
   it('counts a custom-field audience', async () => {
     const all = contacts(1500);
     const { db } = cappedPostgrest({
+      contacts: all,
       contact_custom_values: all.map((c, i) => ({
         id: uuid('v', i),
         contact_id: c.id,
@@ -477,14 +583,43 @@ describe('countAudience', () => {
     ).toBe(1500);
   });
 
-  it('counts CSV rows without a query', async () => {
+  it('counts explicitly opted-in CSV rows without a query', async () => {
     const { db, requests } = cappedPostgrest({});
     const audience: AudienceConfig = {
       type: 'csv',
-      csvContacts: [{ phone: '+1' }, { phone: '+2' }],
+      csvContacts: [
+        { phone: '+1', optInStatus: 'opted_in' },
+        { phone: '+2', optInStatus: 'opted_out' },
+      ],
     };
-    expect(await countAudience(db, audience)).toBe(2);
+    expect(await countAudience(db, audience)).toBe(1);
     expect(requests).toHaveLength(0);
+  });
+
+  it('only counts opted-in contacts in every audience type and honours CSV opt-in status', async () => {
+    const rows: Row[] = [
+      { id: uuid('e', 0), phone: '+15550000001', phone_normalized: '15550000001', opt_in_status: 'opted_in', do_not_contact: false },
+      { id: uuid('e', 1), phone: '+15550000002', phone_normalized: '15550000002', opt_in_status: 'unknown', do_not_contact: false },
+      { id: uuid('e', 2), phone: '+15550000003', phone_normalized: '15550000003', opt_in_status: 'opted_out', do_not_contact: true },
+    ];
+    const { db, requests } = cappedPostgrest({ contacts: rows });
+
+    expect(await countAudience(db, { type: 'all' })).toBe(1);
+
+    const csv = { type: 'csv' as const, csvContacts: [{ phone: '+15550000001' }, { phone: '+15550000002' }, { phone: '+15550000003' }] };
+    expect(await countAudience(db, csv)).toBe(1);
+
+    const before = requests.length;
+    expect(
+      await countAudience(db, {
+        type: 'csv',
+        csvContacts: [
+          { phone: '+15550000009', optInStatus: 'opted_in' },
+          { phone: '+15550000008', optInStatus: 'opted_out' },
+        ],
+      }),
+    ).toBe(1);
+    expect(requests.length).toBe(before);
   });
 
   it('returns null for a partially configured audience', async () => {

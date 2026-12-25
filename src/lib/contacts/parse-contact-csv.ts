@@ -3,6 +3,8 @@
  * tag-column handling stays aligned with phone/name/email/company.
  */
 
+import type { OptInStatus } from '@/lib/whatsapp/consent';
+
 export interface ParsedContactRow {
   phone: string;
   name?: string;
@@ -10,6 +12,60 @@ export interface ParsedContactRow {
   company?: string;
   /** Tag names from the optional `tags` column (comma/semicolon separated). */
   tagNames: string[];
+  /**
+   * WhatsApp consent from an optional `opt_in` column. Present only when
+   * the CSV has such a column; `null` means the cell was blank (leave an
+   * existing contact's consent untouched).
+   */
+  optInStatus?: OptInStatus | null;
+}
+
+const OPT_IN_HEADERS = ['opt_in', 'opted_in', 'opt_in_status', 'consent'];
+const OPT_IN_YES = new Set([
+  'yes',
+  'y',
+  'true',
+  '1',
+  'opted_in',
+  'opted in',
+  'opted-in',
+  'opt_in',
+  'opt in',
+  'opt-in',
+  'optin',
+  'consented',
+]);
+const OPT_IN_NO = new Set([
+  'no',
+  'n',
+  'false',
+  '0',
+  'opted_out',
+  'opted out',
+  'opted-out',
+  'opt_out',
+  'opt out',
+  'opt-out',
+  'optout',
+  'stop',
+  'unsubscribed',
+  'unsubscribe',
+  'declined',
+]);
+
+/**
+ * Parse a CSV consent cell. Blank → null (no signal); explicit yes/no
+ * variants map to opted_in/opted_out; anything else is conservatively
+ * `unknown` so a mislabeled column never grants consent.
+ */
+export function parseOptInCell(
+  value: string | undefined
+): OptInStatus | null {
+  const cell = value?.replace(/["']/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!cell) return null;
+  if (OPT_IN_YES.has(cell)) return 'opted_in';
+  if (OPT_IN_NO.has(cell)) return 'opted_out';
+  return 'unknown';
 }
 
 /** Split a CSV cell into unique tag names (case-insensitive de-dupe). */
@@ -44,6 +100,8 @@ export interface ParseContactCsvResult {
   hasTagsColumn: boolean;
   /** True when the CSV header includes a `company` column. */
   hasCompanyColumn: boolean;
+  /** True when the CSV header includes a WhatsApp opt-in column. */
+  hasOptInColumn: boolean;
 }
 
 export function parseContactCsv(text: string): ParseContactCsvResult {
@@ -56,6 +114,7 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
       hasPhoneColumn: false,
       hasTagsColumn: false,
       hasCompanyColumn: false,
+      hasOptInColumn: false,
     };
   }
 
@@ -71,6 +130,7 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
       hasPhoneColumn: false,
       hasTagsColumn: false,
       hasCompanyColumn: false,
+      hasOptInColumn: false,
     };
   }
 
@@ -78,6 +138,9 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
   const emailIdx = headers.indexOf('email');
   const companyIdx = headers.indexOf('company');
   const tagsIdx = headers.indexOf('tags');
+  const optInIdx = headers.findIndex((h) =>
+    OPT_IN_HEADERS.includes(h.replace(/[\s-]+/g, '_'))
+  );
 
   const rows: ParsedContactRow[] = [];
 
@@ -110,6 +173,9 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
           : undefined,
       tagNames:
         tagsIdx >= 0 ? parseTagCell(values[tagsIdx]?.replace(/["']/g, '')) : [],
+      ...(optInIdx >= 0
+        ? { optInStatus: parseOptInCell(values[optInIdx]) }
+        : {}),
     });
   }
 
@@ -118,6 +184,7 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
     hasPhoneColumn: true,
     hasTagsColumn: tagsIdx >= 0,
     hasCompanyColumn: companyIdx >= 0,
+    hasOptInColumn: optInIdx >= 0,
   };
 }
 

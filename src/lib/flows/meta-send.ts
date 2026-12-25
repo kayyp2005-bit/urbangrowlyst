@@ -18,6 +18,10 @@ import {
 import { supabaseAdmin } from './admin-client'
 import { getT } from '@/lib/i18n/translate'
 import { assertAccountCanSend } from '@/lib/agency/guard'
+import {
+  hasOpenServiceWindow,
+  WINDOW_CLOSED_MESSAGE,
+} from '@/lib/whatsapp/send-window'
 
 const t = getT('LibErrors')
 
@@ -72,6 +76,12 @@ async function engineSendBase(
   await assertAccountCanSend(db, args.accountId)
 
   const recipient = await resolveEngineRecipient(db, args)
+
+  // Flow sends are free-form, so they require an inbound customer message
+  // within the last 24 hours (Meta policy).
+  if (!(await hasOpenServiceWindow(db, args.conversationId))) {
+    throw new Error(WINDOW_CLOSED_MESSAGE)
+  }
 
   const creds = await loadAccountMetaCredentials(db, args.accountId)
 

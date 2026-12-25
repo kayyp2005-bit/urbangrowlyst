@@ -48,8 +48,39 @@ describe('serializeContact', () => {
       tags: [{ id: 't1', name: 'vip', color: '#fff' }],
       referral_source: null,
       referral_received_at: null,
+      opt_in_status: 'unknown',
+      do_not_contact: false,
+      opt_in_at: null,
+      opt_out_at: null,
       created_at: '2026-01-01T00:00:00Z',
       updated_at: '2026-01-02T00:00:00Z',
+    });
+  });
+
+  it('exposes stored consent fields with safe defaults', () => {
+    const base = {
+      id: 'c4',
+      phone: '+1',
+      created_at: 'a',
+      updated_at: 'b',
+    };
+    expect(serializeContact(base)).toMatchObject({
+      opt_in_status: 'unknown',
+      do_not_contact: false,
+      opt_in_at: null,
+      opt_out_at: null,
+    });
+    expect(
+      serializeContact({
+        ...base,
+        opt_in_status: 'opted_out',
+        do_not_contact: true,
+        opt_out_at: '2026-12-25T10:00:00.000Z',
+      })
+    ).toMatchObject({
+      opt_in_status: 'opted_out',
+      do_not_contact: true,
+      opt_out_at: '2026-12-25T10:00:00.000Z',
     });
   });
 
@@ -116,6 +147,21 @@ describe('findOrCreateContact', () => {
         findOrCreateContact(noopDb, 'acc', 'user', { phone })
       ).rejects.toMatchObject({ status: 400 });
     }
+  });
+
+  it('rejects invalid consent input with a 400 ContactError before any DB call', async () => {
+    await expect(
+      findOrCreateContact(noopDb, 'acc', 'user', {
+        phone: '+14155550123',
+        opt_in_status: 'yes',
+      })
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      findOrCreateContact(noopDb, 'acc', 'user', {
+        phone: '+14155550123',
+        do_not_contact: 'yes',
+      })
+    ).rejects.toMatchObject({ status: 400 });
   });
 });
 

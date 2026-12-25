@@ -16,6 +16,7 @@ import {
   resolveAuditUserId,
   ContactError,
 } from '@/lib/api/v1/contacts';
+import { resolveConsentInput } from '@/lib/whatsapp/consent';
 
 export async function GET(
   request: Request,
@@ -65,6 +66,23 @@ export async function PATCH(
       } else {
         return fail('bad_request', `'${field}' must be a string or null`, 400);
       }
+    }
+
+    if ('opt_in_status' in body || 'do_not_contact' in body) {
+      const consent = resolveConsentInput(
+        {
+          opt_in_status: body.opt_in_status,
+          do_not_contact: body.do_not_contact,
+        },
+        {
+          opt_in_status: existing.opt_in_status,
+          do_not_contact: existing.do_not_contact,
+          opt_in_at: existing.opt_in_at,
+          opt_out_at: existing.opt_out_at,
+        }
+      );
+      if (!consent.ok) return fail('bad_request', consent.error, 400);
+      if (consent.fields) Object.assign(updates, consent.fields);
     }
 
     if (Object.keys(updates).length > 0) {

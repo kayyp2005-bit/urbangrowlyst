@@ -10,7 +10,15 @@ import {
 import {
   resolveAudienceContacts,
   type AudienceConfig,
+  type CsvAudienceRow,
 } from '@/lib/broadcast-audience';
+import { consentFieldsForStatus } from '@/lib/whatsapp/consent';
+import {
+  BROADCAST_BATCH_DELAY_MS,
+  BROADCAST_BATCH_SIZE,
+  initBreaker,
+  recordBreaker,
+} from '@/lib/whatsapp/broadcast-guard';
 import { normalizeKey } from '@/lib/contacts/dedupe';
 import { contactVariableValue } from '@/lib/broadcast-variables';
 import {
@@ -54,7 +62,11 @@ interface BroadcastPayload {
   headerMediaUrl?: string;
 }
 
-export type BroadcastSendInterruption = 'lease_lost' | 'lease_error';
+export type BroadcastSendInterruption =
+  | 'lease_lost'
+  | 'lease_error'
+  | 'sending_paused'
+  | 'circuit_breaker';
 
 export interface BroadcastSendOutcome {
   broadcastId: string;
@@ -68,17 +80,17 @@ interface UseBroadcastSendingReturn {
 }
 
 /**
- * Meta rate-limit buffer. 10 per batch + 1 s pause matches the spec
- * and keeps us comfortably under Meta's per-phone-number messaging
- * rate so a large broadcast never trips the upstream limiter.
+ * Pacing is shared with the server-side guard so a browser fan-out and a
+ * direct API caller stay under the same limits: 5 recipients per batch,
+ * 2 s between batches (150 messages/minute).
  *
  * Note this shape when touching `RATE_LIMITS.broadcast`: a campaign is
  * many calls to `/api/whatsapp/broadcast`, not one. A 1 000-recipient
- * send is ~100 calls over several minutes, and a bucket sized for
+ * send is 200 calls over several minutes, and a bucket sized for
  * "one call per campaign" throttles most of it away (issue #472).
  */
-const SEND_BATCH_SIZE = 10;
-const SEND_BATCH_DELAY_MS = 1000;
+const SEND_BATCH_SIZE = BROADCAST_BATCH_SIZE;
+const SEND_BATCH_DELAY_MS = BROADCAST_BATCH_DELAY_MS;
 
 /** `broadcast_recipients` inserts are independent of the send rate. */
 const INSERT_BATCH_SIZE = 200;
@@ -92,6 +104,16 @@ class DeliveryLeaseInterrupted extends Error {
     super(interruption);
   }
 }
+
+/** The server preflight refused a batch (423 sending_paused). */
+class SendingPausedInterrupted extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
+}
+
+const RATE_LIMIT_ERROR_PATTERN =
+  /rate.?limit|too many (requests|messages)|messaging limit|spam|\b429\b/i;
 
 function heldLeaseOrThrow(result: DeliveryLeaseResult): string {
   if (result.status === 'held') return result.lease;
@@ -108,6 +130,8 @@ interface BroadcastApiResult {
   status: 'sent' | 'failed';
   whatsapp_message_id?: string;
   error?: string;
+  /** Server did not attempt this recipient because bulk sending paused. */
+  deferred?: boolean;
 }
 
 /** contactId → (customFieldId → value). */
@@ -201,7 +225,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
    */
   async function upsertCsvContacts(
     supabase: ReturnType<typeof createClient>,
-    csvRows: { phone: string; name?: string }[],
+    csvRows: CsvAudienceRow[],
   ): Promise<Contact[]> {
     if (csvRows.length === 0) return [];
 
@@ -221,7 +245,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
     // (migration 022). Keyed on the raw string instead, "+1 555-0100"
     // and "15550100" survived as two rows and the insert below died on
     // a 23505, failing the whole broadcast.
-    const uniqueByKey = new Map<string, { phone: string; name?: string }>();
+    const uniqueByKey = new Map<string, CsvAudienceRow>();
     for (const row of csvRows) {
       const key = normalizeKey(row.phone);
       if (key && !uniqueByKey.has(key)) uniqueByKey.set(key, row);
@@ -256,6 +280,37 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       if (key) byKey.set(key, c);
     }
 
+    // An explicit consent column in the CSV also updates contacts that
+    // already exist, so re-uploading an audience can opt people in/out.
+    for (const [key, row] of uniqueByKey) {
+      if (!row.optInStatus) continue;
+      const current = byKey.get(key);
+      if (!current) continue;
+      const fields = consentFieldsForStatus(row.optInStatus, {
+        opt_in_at: current.opt_in_at ?? null,
+        opt_out_at: current.opt_out_at ?? null,
+      });
+      if (
+        current.opt_in_status === fields.opt_in_status &&
+        Boolean(current.do_not_contact) === fields.do_not_contact &&
+        (current.opt_in_at ?? null) === fields.opt_in_at &&
+        (current.opt_out_at ?? null) === fields.opt_out_at
+      ) {
+        continue;
+      }
+      const { error: consentError } = await supabase
+        .from('contacts')
+        .update(fields)
+        .eq('id', current.id)
+        .eq('account_id', accountId);
+      if (consentError) {
+        throw new Error(
+          t('updateCsvConsentFailed', { error: consentError.message }),
+        );
+      }
+      byKey.set(key, { ...current, ...fields });
+    }
+
     // Insert only missing contacts, in one batch per 200 rows (PostgREST
     // has a default payload cap — 200 keeps individual requests small).
     const missing = keys
@@ -266,6 +321,9 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
         account_id: accountId,
         phone: row.phone,
         name: row.name ?? null,
+        ...(row.optInStatus
+          ? consentFieldsForStatus(row.optInStatus)
+          : {}),
       }));
 
     const INSERT_CHUNK = 200;
@@ -311,6 +369,37 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       }
       if (!accountId) {
         throw new Error(t('notLinkedToAccount'));
+      }
+
+      // ── Step 0.5: Health preflight ────────────────────────────────
+      // A paused, RED-quality or disconnected number must not create a
+      // broadcast row at all. The server enforces the same gate; this
+      // keeps the wizard from leaving an undeliverable campaign behind.
+      let health: {
+        state?: string;
+        quality?: string;
+        sendingPaused?: boolean;
+        sendingPauseReason?: string | null;
+      } | null = null;
+      try {
+        const healthRes = await fetch('/api/whatsapp/health', {
+          cache: 'no-store',
+        });
+        if (healthRes.ok) {
+          health = await healthRes.json();
+        }
+      } catch (err) {
+        // Fail open here: the send endpoints enforce the gate again.
+        console.warn('[broadcast] health preflight failed:', err);
+      }
+      if (health?.sendingPaused) {
+        throw new Error(health.sendingPauseReason || t('sendingPaused'));
+      }
+      if (health?.state === 'disconnected') {
+        throw new Error(t('whatsappDisconnected'));
+      }
+      if (health?.state === 'connected' && health.quality === 'RED') {
+        throw new Error(health.sendingPauseReason || t('sendingPaused'));
       }
 
       // ── Step 1: Resolve audience contacts ─────────────────────────
@@ -458,6 +547,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
         );
       };
       let interruption: BroadcastSendInterruption | null = null;
+      let breaker = initBreaker();
 
       for (let i = 0; i < recipients.length; i += SEND_BATCH_SIZE) {
         const batch = recipients.slice(i, i + SEND_BATCH_SIZE);
@@ -486,7 +576,13 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
           // Send the batch, waiting out a 429 rather than writing the
           // whole batch off as failed. Only 429 is replayed — see
           // batchRetryDelayMs for why nothing else can be.
-          let data: { error?: string; results?: BroadcastApiResult[] } = {};
+          let data: {
+            error?: string;
+            code?: string;
+            results?: BroadcastApiResult[];
+            paused?: boolean;
+            pause_reason?: string | null;
+          } = {};
           for (let attempt = 1; ; attempt++) {
             const res = await fetch('/api/whatsapp/broadcast', {
               method: 'POST',
@@ -500,6 +596,14 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
 
             data = await res.json();
             if (res.ok) break;
+
+            // Server preflight says bulk sending is paused: abort this
+            // batch untouched so its recipients stay pending for Resume.
+            if (res.status === 423 || data.code === 'sending_paused') {
+              throw new SendingPausedInterrupted(
+                data.error || t('sendingPaused'),
+              );
+            }
 
             const retryIn =
               attempt < BATCH_SEND_ATTEMPTS
@@ -533,6 +637,11 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
               continue;
             }
 
+            // Deferred results were never attempted because the server
+            // paused mid-batch. Leave those rows pending so Resume can
+            // deliver them after the cooldown.
+            if (result.deferred) continue;
+
             if (result.status === 'sent') {
               await supabase
                 .from('broadcast_recipients')
@@ -553,8 +662,34 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
                 })
                 .eq('id', recipient.id);
             }
+
+            breaker = recordBreaker(breaker, {
+              ok: result.status === 'sent',
+              pauseWorthy:
+                result.status !== 'sent' &&
+                RATE_LIMIT_ERROR_PATTERN.test(result.error ?? ''),
+              error:
+                result.status === 'sent'
+                  ? undefined
+                  : (result.error ?? undefined),
+            });
+          }
+
+          // Stop before the next batch when the server paused sending or
+          // the client-side breaker tripped; later batches stay pending.
+          if (data.paused) {
+            interruption = 'sending_paused';
+            break;
+          }
+          if (breaker.tripped) {
+            interruption = 'circuit_breaker';
+            break;
           }
         } catch (err) {
+          if (err instanceof SendingPausedInterrupted) {
+            interruption = 'sending_paused';
+            break;
+          }
           if (err instanceof DeliveryLeaseInterrupted) {
             interruption = err.interruption;
             break;

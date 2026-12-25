@@ -9,6 +9,9 @@ export interface PhoneHealth {
   displayPhoneNumber: string | null
   quality: QualityRating
   limit: MessagingLimit | null
+  /** True when bulk/server sending is currently paused for this number. */
+  sendingPaused?: boolean
+  sendingPauseReason?: string | null
 }
 
 export function parseQualityRating(raw: string | null | undefined): QualityRating {

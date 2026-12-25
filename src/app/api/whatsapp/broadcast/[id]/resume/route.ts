@@ -98,12 +98,8 @@ export async function POST(
     }
     claimedId = id;
 
-    const { plan, remaining, unsendable } = await planBroadcastResume(
-      supabase,
-      accountId,
-      id,
-      scope
-    );
+    const { plan, remaining, unsendable, blockedNoConsent } =
+      await planBroadcastResume(supabase, accountId, id, scope);
 
     await markBroadcastSending(supabase, id);
     claimedId = null; // ownership passes to the after() block
@@ -138,6 +134,8 @@ export async function POST(
         remaining,
         // Recipients stamped failed up front for want of a phone number.
         unsendable,
+        // Recipients stamped failed up front for lacking opt-in consent.
+        blocked_no_consent: blockedNoConsent,
       },
       { status: 202 }
     );

@@ -120,6 +120,25 @@ describe('parseBroadcastCsv', () => {
     });
   });
 
+  it('preserves an explicit opt-in status and omits a blank one', () => {
+    const result = parseBroadcastCsv(
+      `phone,name,opt_in
++15551230000,Ada,yes
++15559990000,Grace,no
++15551112222,Lin,`
+    );
+    expect(result).toEqual({
+      ok: true,
+      duplicates: 0,
+      invalid: 0,
+      contacts: [
+        { phone: '+15551230000', name: 'Ada', optInStatus: 'opted_in' },
+        { phone: '+15559990000', name: 'Grace', optInStatus: 'opted_out' },
+        { phone: '+15551112222', name: 'Lin' },
+      ],
+    });
+  });
+
   it('handles CRLF line endings and a trailing newline', () => {
     const result = parseBroadcastCsv(
       'phone,name\r\n+15551230000,Ada\r\n+15559990000,Grace\r\n'

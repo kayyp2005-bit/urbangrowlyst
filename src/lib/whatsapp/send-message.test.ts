@@ -212,7 +212,8 @@ interface CapturedWrites {
 function sendPathDb(
   templateRows: unknown[],
   captured: CapturedWrites,
-  contact: Record<string, unknown> = { id: 'ct-1', phone: '+15551234567' }
+  contact: Record<string, unknown> = { id: 'ct-1', phone: '+15551234567' },
+  opts: { windowOpen?: boolean } = {}
 ): SupabaseClient {
   const conversation = {
     id: 'cv-1',
@@ -226,9 +227,23 @@ function sendPathDb(
 
   return {
     from(table: string) {
+      // Track whether this builder is answering the 24h-window lookup
+      // (`messages ... eq('sender_type', 'customer').gte(...)`).
+      let windowLookup = false;
       const builder: Record<string, unknown> = {
         select: () => builder,
-        eq: () => builder,
+        eq: (col: string, val: unknown) => {
+          if (
+            table === 'messages' &&
+            col === 'sender_type' &&
+            val === 'customer'
+          ) {
+            windowLookup = true;
+          }
+          return builder;
+        },
+        gte: () => builder,
+        limit: () => builder,
         insert: (row: Record<string, unknown>) => {
           if (table === 'messages') captured.message = row;
           return builder;
@@ -237,7 +252,14 @@ function sendPathDb(
           if (table === 'conversations') captured.conversation = row;
           return builder;
         },
-        maybeSingle: async () => ({ data: null, error: null }),
+        maybeSingle: async () => {
+          if (table === 'messages' && windowLookup) {
+            return opts.windowOpen === false
+              ? { data: null, error: null }
+              : { data: { id: 'customer-msg-1' }, error: null };
+          }
+          return { data: null, error: null };
+        },
         single: async () => {
           if (table === 'conversations') {
             return { data: conversation, error: null };
@@ -509,6 +531,122 @@ describe('sendMessageToConversation — BSUID recipients (#519)', () => {
         { conversationId: 'cv-1', messageType: 'text', contentText: 'hi' }
       )
     ).rejects.toThrow(/no phone number or WhatsApp user ID/);
+  });
+});
+
+describe('sendMessageToConversation — ban-prevention gates', () => {
+  it('rejects an opted-out contact before touching Meta, for any message type', async () => {
+    const { sendTextMessage } = await import('@/lib/whatsapp/meta-api');
+    const captured: CapturedWrites = {};
+    const db = sendPathDb(
+      [TEMPLATE_ROW],
+      captured,
+      {
+        id: 'ct-1',
+        phone: '+15551234567',
+        opt_in_status: 'opted_out',
+        do_not_contact: true,
+      }
+    );
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'text',
+        contentText: 'hi',
+      })
+    ).rejects.toMatchObject({ code: 'contact_opted_out', status: 403 });
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'template',
+        templateName: 'order_update',
+      })
+    ).rejects.toMatchObject({ code: 'contact_opted_out', status: 403 });
+
+    expect(vi.mocked(sendTextMessage)).not.toHaveBeenCalled();
+    expect(sendTemplateMessage).not.toHaveBeenCalled();
+    expect(captured.message).toBeUndefined();
+  });
+
+  it('rejects a do_not_contact contact even when marked opted in', async () => {
+    const { sendTextMessage } = await import('@/lib/whatsapp/meta-api');
+    const db = sendPathDb([], {}, {
+      id: 'ct-1',
+      phone: '+15551234567',
+      opt_in_status: 'opted_in',
+      do_not_contact: true,
+    });
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'text',
+        contentText: 'hi',
+      })
+    ).rejects.toMatchObject({ code: 'contact_opted_out', status: 403 });
+    expect(vi.mocked(sendTextMessage)).not.toHaveBeenCalled();
+  });
+
+  it('rejects a free-form message when the 24h customer service window is closed', async () => {
+    const { sendTextMessage } = await import('@/lib/whatsapp/meta-api');
+    const captured: CapturedWrites = {};
+    const db = sendPathDb(
+      [],
+      captured,
+      { id: 'ct-1', phone: '+15551234567', opt_in_status: 'opted_in' },
+      { windowOpen: false }
+    );
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'text',
+        contentText: 'hi',
+      })
+    ).rejects.toMatchObject({ code: 'window_closed', status: 409 });
+    expect(vi.mocked(sendTextMessage)).not.toHaveBeenCalled();
+    expect(captured.message).toBeUndefined();
+  });
+
+  it('still allows an approved template when the window is closed', async () => {
+    const captured: CapturedWrites = {};
+    const db = sendPathDb(
+      [TEMPLATE_ROW],
+      captured,
+      { id: 'ct-1', phone: '+15551234567', opt_in_status: 'opted_in' },
+      { windowOpen: false }
+    );
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'template',
+        templateName: 'order_update',
+      })
+    ).resolves.toMatchObject({ whatsappMessageId: 'wamid.1' });
+    expect(sendTemplateMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not gate on opt-in_status for manual sends (only suppression blocks)', async () => {
+    // Manual 1:1 replies stay available for contacts whose consent is
+    // unknown, as long as they are not opted out / do-not-contact.
+    const { sendTextMessage } = await import('@/lib/whatsapp/meta-api');
+    const db = sendPathDb([], {}, {
+      id: 'ct-1',
+      phone: '+15551234567',
+      opt_in_status: 'unknown',
+      do_not_contact: false,
+    });
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'text',
+        contentText: 'hi',
+      })
+    ).resolves.toMatchObject({ whatsappMessageId: 'wamid.text' });
+    expect(vi.mocked(sendTextMessage)).toHaveBeenCalledTimes(1);
   });
 });
 

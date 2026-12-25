@@ -13,6 +13,10 @@ import {
   type ParsedContactRow,
 } from '@/lib/contacts/parse-contact-csv';
 import {
+  consentFieldsForStatus,
+  type OptInStatus,
+} from '@/lib/whatsapp/consent';
+import {
   assignImportedContactTags,
   resolveImportTagIds,
   type ContactTagAssignment,
@@ -69,6 +73,39 @@ function PreviewCell({
       title={value}
     >
       {value}
+    </span>
+  );
+}
+
+function ImportPreviewConsent({
+  status,
+}: {
+  status: OptInStatus | null | undefined;
+}) {
+  const t = useTranslations('Contacts.importModal');
+  if (!status) {
+    return <span className="text-muted-foreground">—</span>;
+  }
+  const label =
+    status === 'opted_in'
+      ? t('consentOptedIn')
+      : status === 'opted_out'
+        ? t('consentOptedOut')
+        : t('consentUnknown');
+  const tone =
+    status === 'opted_in'
+      ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
+      : status === 'opted_out'
+        ? 'border-red-500/30 bg-red-500/15 text-red-400'
+        : 'border-border bg-muted text-muted-foreground';
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap',
+        tone
+      )}
+    >
+      {label}
     </span>
   );
 }
@@ -135,6 +172,7 @@ export function ImportModal({
   const [parsedRows, setParsedRows] = useState<ParsedContactRow[]>([]);
   const [hasTagsColumn, setHasTagsColumn] = useState(false);
   const [hasCompanyColumn, setHasCompanyColumn] = useState(false);
+  const [hasOptInColumn, setHasOptInColumn] = useState(false);
   const [tagColorByKey, setTagColorByKey] = useState<Map<string, string>>(
     new Map()
   );
@@ -153,6 +191,7 @@ export function ImportModal({
     setParsedRows([]);
     setHasTagsColumn(false);
     setHasCompanyColumn(false);
+    setHasOptInColumn(false);
     setTagColorByKey(new Map());
     setResult(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -175,6 +214,7 @@ export function ImportModal({
       rows,
       hasTagsColumn: csvHasTags,
       hasCompanyColumn: csvHasCompany,
+      hasOptInColumn: csvHasOptIn,
     } = parseContactCsv(text);
 
     if (rows.length === 0) {
@@ -182,6 +222,7 @@ export function ImportModal({
       setParsedRows([]);
       setHasTagsColumn(false);
       setHasCompanyColumn(false);
+      setHasOptInColumn(false);
       setTagColorByKey(new Map());
       return;
     }
@@ -189,6 +230,7 @@ export function ImportModal({
     setParsedRows(rows);
     setHasTagsColumn(csvHasTags);
     setHasCompanyColumn(csvHasCompany);
+    setHasOptInColumn(csvHasOptIn);
 
     if (csvHasTags && accountId) {
       const { data: tags } = await supabase
@@ -239,25 +281,66 @@ export function ImportModal({
 
       // 2) Skip numbers already in this account. One read of the
       //    generated `phone_normalized` column (migration 022) → Set.
+      //    Also carry consent so an explicit CSV opt-in column can update
+      //    existing contacts instead of being ignored for them.
       const { data: existingRows } = await supabase
         .from('contacts')
-        .select('phone_normalized')
+        .select(
+          'id, phone_normalized, opt_in_status, do_not_contact, opt_in_at, opt_out_at'
+        )
         .eq('account_id', accountId);
-      const existing = new Set(
-        (existingRows ?? [])
-          .map(
-            (r) => (r as { phone_normalized: string | null }).phone_normalized
-          )
-          .filter((p): p is string => !!p)
-      );
+      type ExistingConsentRow = {
+        id: string;
+        phone_normalized: string | null;
+        opt_in_status: string | null;
+        do_not_contact: boolean | null;
+        opt_in_at: string | null;
+        opt_out_at: string | null;
+      };
+      const existingByKey = new Map<string, ExistingConsentRow>();
+      for (const r of (existingRows ?? []) as unknown as ExistingConsentRow[]) {
+        if (r.phone_normalized) existingByKey.set(r.phone_normalized, r);
+      }
 
-      const toInsert = unique.filter((row) => {
-        if (existing.has(normalizeKey(row.phone))) {
-          skipped++;
-          return false;
+      const toInsert: ParsedContactRow[] = [];
+      const consentUpdates: Array<{
+        id: string;
+        fields: ReturnType<typeof consentFieldsForStatus>;
+      }> = [];
+      for (const row of unique) {
+        const match = existingByKey.get(normalizeKey(row.phone));
+        if (!match) {
+          toInsert.push(row);
+          continue;
         }
-        return true;
-      });
+        skipped++;
+        if (row.optInStatus) {
+          const fields = consentFieldsForStatus(row.optInStatus, {
+            opt_in_at: match.opt_in_at,
+            opt_out_at: match.opt_out_at,
+          });
+          const unchanged =
+            match.opt_in_status === fields.opt_in_status &&
+            Boolean(match.do_not_contact) === fields.do_not_contact &&
+            (match.opt_in_at ?? null) === fields.opt_in_at &&
+            (match.opt_out_at ?? null) === fields.opt_out_at;
+          if (!unchanged) consentUpdates.push({ id: match.id, fields });
+        }
+      }
+      for (const update of consentUpdates) {
+        const { error } = await supabase
+          .from('contacts')
+          .update(update.fields)
+          .eq('id', update.id)
+          .eq('account_id', accountId);
+        if (error) {
+          console.error(
+            '[contacts import] consent update failed for',
+            update.id,
+            error
+          );
+        }
+      }
 
       // 3) Resolve tag names → ids (admin+ may auto-create missing tags).
       //    Skip the round-trip when the import carries no tag names.
@@ -289,6 +372,9 @@ export function ImportModal({
           name: row.name || null,
           email: row.email || null,
           company: row.company || null,
+          ...(row.optInStatus
+            ? consentFieldsForStatus(row.optInStatus)
+            : {}),
         }));
 
         const { data, error } = await supabase
@@ -415,6 +501,11 @@ export function ImportModal({
   // avoiding an all-dash column that wastes horizontal space.
   const previewHasCompany =
     hasCompanyColumn && preview.some((row) => row.company?.trim());
+  // Consent: show when the CSV declares an opt-in column or rows carry a
+  // status, so an explicit opt-out/blank mapping is visible before import.
+  const previewHasOptIn =
+    hasOptInColumn ||
+    preview.some((row) => row.optInStatus != null);
 
   const tagStats = useMemo(() => {
     const names = new Set<string>();
@@ -543,6 +634,11 @@ export function ImportModal({
                             {t('columns.tags')}
                           </th>
                         )}
+                        {previewHasOptIn && (
+                          <th className="px-3 py-2 text-left font-medium whitespace-nowrap text-muted-foreground">
+                            {t('columns.consent')}
+                          </th>
+                        )}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/70">
@@ -584,6 +680,11 @@ export function ImportModal({
                                 tagNames={row.tagNames}
                                 tagColorByKey={tagColorByKey}
                               />
+                            </td>
+                          )}
+                          {previewHasOptIn && (
+                            <td className="px-3 py-2 align-top">
+                              <ImportPreviewConsent status={row.optInStatus} />
                             </td>
                           )}
                         </tr>

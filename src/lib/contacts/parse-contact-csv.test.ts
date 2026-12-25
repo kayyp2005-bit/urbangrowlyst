@@ -32,6 +32,7 @@ describe('parseContactCsv', () => {
 
     expect(parseContactCsv(csv)).toEqual({
       hasPhoneColumn: true,
+      hasOptInColumn: false,
       hasTagsColumn: true,
       hasCompanyColumn: false,
       rows: [
@@ -75,6 +76,7 @@ describe('parseContactCsv', () => {
 
     expect(parseContactCsv(csv)).toEqual({
       hasPhoneColumn: true,
+      hasOptInColumn: false,
       hasTagsColumn: false,
       hasCompanyColumn: false,
       rows: [
@@ -92,6 +94,7 @@ describe('parseContactCsv', () => {
   it('reads Excel exports: byte-order mark, semicolons and tabs', () => {
     const expected = {
       hasPhoneColumn: true,
+      hasOptInColumn: false,
       hasTagsColumn: true,
       hasCompanyColumn: false,
       rows: [
@@ -101,5 +104,43 @@ describe('parseContactCsv', () => {
     expect(parseContactCsv('\uFEFFphone;name;tags\r\n+5511999990000;Ana;"VIP, Lead"')).toEqual(expected);
     expect(parseContactCsv('phone\tname\ttags\n+5511999990000\tAna\tVIP; Lead')).toEqual(expected);
     expect(parseContactCsv('\uFEFFphone,name,tags\n+5511999990000,Ana,"VIP, Lead"')).toEqual(expected);
+  });
+
+  it('parses an opt-in column with truthy, falsey, blank, and unknown values', () => {
+    const csv = `phone,opt_in
++15551230001,yes
++15551230002,TRUE
++15551230003,1
++15551230004,opted_in
++15551230005,no
++15551230006,FALSE
++15551230007,0
++15551230008,unsubscribed
++15551230009,STOP
++15551230010,
++15551230011,maybe`;
+    const result = parseContactCsv(csv);
+    expect(result.hasOptInColumn).toBe(true);
+    expect(result.rows.map((r) => r.optInStatus)).toEqual([
+      'opted_in',
+      'opted_in',
+      'opted_in',
+      'opted_in',
+      'opted_out',
+      'opted_out',
+      'opted_out',
+      'opted_out',
+      'opted_out',
+      null,
+      'unknown',
+    ]);
+  });
+
+  it('accepts header aliases for the opt-in column', () => {
+    for (const header of ['opted_in', 'consent', 'opt-in', 'opt_in_status']) {
+      const result = parseContactCsv(`phone,${header}\n+15551230001,yes`);
+      expect(result.hasOptInColumn, header).toBe(true);
+      expect(result.rows[0].optInStatus, header).toBe('opted_in');
+    }
   });
 });

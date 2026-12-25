@@ -87,6 +87,7 @@ export async function POST(request: Request) {
         accepted: plan.planned.length,
         rejected: plan.rejected,
         duplicates: plan.duplicates,
+        skipped_no_consent: plan.skippedNoConsent,
       },
       202
     );

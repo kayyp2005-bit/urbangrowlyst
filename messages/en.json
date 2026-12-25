@@ -152,7 +152,10 @@
         "perDay": "{count}/day",
         "unlimited": "No daily limit",
         "disconnected": "WhatsApp not connected",
-        "unavailable": "Couldn't check your number"
+        "unavailable": "Couldn't check your number",
+        "pausedTitle": "Bulk sending is paused",
+        "pausedBanner": "Bulk sending is paused to protect your WhatsApp number. Check the number's status before sending again.",
+        "pausedLink": "Open WhatsApp settings"
       },
       "attention": {
         "waiting": "Waiting for a reply",
@@ -628,6 +631,11 @@
       "emailPlaceholder": "jane@example.com",
       "companyLabel": "Company",
       "companyPlaceholder": "Acme Corp",
+      "consentLabel": "WhatsApp opt-in",
+      "consentUnknown": "Unknown / not confirmed",
+      "consentOptedIn": "Opted in",
+      "consentOptedOut": "Opted out (do not contact)",
+      "consentHint": "Only contacts marked Opted in can receive broadcasts.",
       "tagsLabel": "Tags",
       "tagsPlaceholder": "Select tags...",
       "noTagsFound": "No tags found.",
@@ -680,6 +688,11 @@
       "phone": "Phone",
       "email": "Email",
       "company": "Company",
+      "consentLabel": "WhatsApp opt-in",
+      "consentUnknown": "Unknown / not confirmed",
+      "consentOptedIn": "Opted in",
+      "consentOptedOut": "Opted out (do not contact)",
+      "consentHint": "Only contacts marked Opted in can receive broadcasts.",
       "createdAt": "Created At",
       "customFields": "Custom Fields",
       "noCustomFields": "No custom fields defined. Create them in Settings.",
@@ -744,12 +757,16 @@
       "failedRowsHeading": "Failed rows",
       "unknownReason": "Unknown error",
       "willBeCreated": "{name} (will be created on import)",
+      "consentUnknown": "Unknown",
+      "consentOptedIn": "Opted in",
+      "consentOptedOut": "Opted out",
       "columns": {
         "phone": "Phone",
         "name": "Name",
         "email": "Email",
         "company": "Company",
-        "tags": "Tags"
+        "tags": "Tags",
+        "consent": "WhatsApp opt-in"
       },
       "cancel": "Cancel",
       "close": "Close",
@@ -1013,7 +1030,9 @@
       "toastDraftSaved": "Draft saved",
       "broadcastFailed": "Broadcast failed",
       "toastSendTakenOver": "Another delivery took over this broadcast, so this tab stopped sending. Open the broadcast to follow its progress.",
-      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes."
+      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes.",
+      "toastSendingPaused": "Bulk sending paused to protect your WhatsApp number. Open the broadcast and select Resume sending once the pause clears.",
+      "toastCircuitBreaker": "Sending stopped early to protect your WhatsApp number. Open the broadcast and select Resume sending to reach the remaining recipients."
     },
     "wizard": {
       "next": "Next",
@@ -1142,8 +1161,11 @@
       "insertRecipientBatchFailed": "Failed to insert recipient batch {batch}: {error}",
       "fetchRecipientsFailed": "Failed to fetch broadcast recipients",
       "apiRequestFailed": "Broadcast API request failed",
+      "updateCsvConsentFailed": "Failed to update CSV contact consent: {error}",
       "noPhoneOnContact": "No phone number on contact",
-      "unknownError": "Unknown error"
+      "unknownError": "Unknown error",
+      "sendingPaused": "Bulk sending is paused to protect your WhatsApp number. Check WhatsApp health before sending again.",
+      "whatsappDisconnected": "WhatsApp is disconnected. Reconnect it in Settings before sending."
     }
   },
   "Automations": {

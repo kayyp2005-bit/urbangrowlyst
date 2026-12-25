@@ -33,6 +33,22 @@ import {
   ACCOUNT_SUSPENDED_CODE,
   ACCOUNT_SUSPENDED_MESSAGE,
 } from '@/lib/agency/constants';
+import {
+  CONSENT_REQUIRED_MESSAGE,
+  isContactOptedIn,
+} from '@/lib/whatsapp/consent';
+import {
+  isRateLimitError,
+  pauseSending,
+  refreshSendingHealth,
+} from '@/lib/whatsapp/send-health';
+import {
+  FAILURE_STREAK_REASON,
+  SERVER_BROADCAST_SEND_DELAY_MS,
+  initBreaker,
+  recordBreaker,
+  sleep,
+} from '@/lib/whatsapp/broadcast-guard';
 
 /** Thrown by createBroadcast on a caller-visible failure; route maps it. */
 export class BroadcastError extends Error {
@@ -62,6 +78,7 @@ export interface CreateBroadcastParams {
 
 interface PlannedRecipient {
   recipientRowId: string;
+  contactId: string;
   phone: string;
   params: string[];
 }
@@ -81,6 +98,8 @@ export interface BroadcastPlan {
 
 export interface CreatedBroadcastPlan extends BroadcastPlan {
   duplicates: number;
+  /** Resolved recipients skipped because they have not opted in. */
+  skippedNoConsent: number;
 }
 
 const MAX_RECIPIENTS = 1000;
@@ -206,6 +225,57 @@ export async function createBroadcast(
     );
   }
 
+  // Consent gate: only contacts explicitly opted in (and not flagged
+  // do-not-contact) may receive a broadcast. Unknown / opted-out contacts
+  // are skipped and counted, never handed to the send RPC.
+  const uniqueContactIds = [...new Set(deduped.map((r) => r.contactId))];
+  const { data: consentRows, error: consentErr } = await db
+    .from('contacts')
+    .select('id, opt_in_status, do_not_contact')
+    .eq('account_id', accountId)
+    .in('id', uniqueContactIds);
+  if (consentErr) {
+    console.error('[broadcast-core] consent lookup error:', consentErr);
+    throw new BroadcastError(
+      'internal',
+      'Failed to verify recipient consent',
+      500
+    );
+  }
+  const consentById = new Map(
+    (
+      (consentRows ?? []) as Array<{
+        id: string;
+        opt_in_status?: string | null;
+        do_not_contact?: boolean | null;
+      }>
+    ).map((c) => [c.id, c])
+  );
+  const consented = deduped.filter((r) => {
+    const contact = consentById.get(r.contactId);
+    return contact ? isContactOptedIn(contact) : false;
+  });
+  const skippedNoConsent = deduped.length - consented.length;
+  if (consented.length === 0) {
+    throw new BroadcastError(
+      'consent_required',
+      CONSENT_REQUIRED_MESSAGE,
+      400
+    );
+  }
+
+  // Health preflight: never start a campaign while the number is paused
+  // (RED quality, disconnected, active timed pause, rate limit).
+  const healthGate = await refreshSendingHealth({
+    db,
+    accountId,
+    config,
+    accessToken,
+  });
+  if (!healthGate.allowed) {
+    throw new BroadcastError('sending_paused', healthGate.reason, 423);
+  }
+
   // Persist the broadcast + its recipients. The count columns
   // (sent/delivered/read/replied/failed) are owned by the DB aggregate
   // trigger (migrations 003/005) and derived purely from
@@ -229,11 +299,11 @@ export async function createBroadcast(
       p_name: name || `API broadcast (${templateName})`,
       p_template_name: templateName,
       p_template_language: resolvedTemplate.language,
-      p_total_recipients: deduped.length,
-      p_contact_ids: deduped.map((r) => r.contactId),
+      p_total_recipients: consented.length,
+      p_contact_ids: consented.map((r) => r.contactId),
       // Frozen per-recipient params (migration 038) — without them a
       // resume of this broadcast has no way to reconstruct {{1}}.
-      p_template_params: deduped.map((r) => r.params),
+      p_template_params: consented.map((r) => r.params),
     }
   );
   if (createErr || !createdRows || createdRows.length === 0) {
@@ -245,11 +315,16 @@ export async function createBroadcast(
 
   // Pair each inserted recipient row back to its phone/params by
   // contact_id — unambiguous now that duplicates are collapsed.
-  const byContact = new Map(deduped.map((r) => [r.contactId, r]));
+  const byContact = new Map(consented.map((r) => [r.contactId, r]));
   const planned: PlannedRecipient[] = createdRows.map(
     (row: { recipient_id: string; contact_id: string }) => {
       const r = byContact.get(row.contact_id)!;
-      return { recipientRowId: row.recipient_id, phone: r.phone, params: r.params };
+      return {
+        recipientRowId: row.recipient_id,
+        contactId: r.contactId,
+        phone: r.phone,
+        params: r.params,
+      };
     }
   );
 
@@ -264,6 +339,7 @@ export async function createBroadcast(
     planned,
     rejected,
     duplicates: resolved.length - deduped.length,
+    skippedNoConsent,
   };
 }
 
@@ -280,9 +356,17 @@ export async function createBroadcast(
  * here — only the terminal `status` — otherwise a manual value would
  * race and clobber the trigger-maintained counts.
  */
+export interface DeliverBroadcastOptions {
+  /** Injectable clock for pause timestamps (tests). */
+  now?: Date;
+  /** Delay in ms between individual sends (tests pass 0). */
+  paceMs?: number;
+}
+
 export async function deliverBroadcast(
   db: SupabaseClient,
-  plan: BroadcastPlan
+  plan: BroadcastPlan,
+  options: DeliverBroadcastOptions = {}
 ): Promise<void> {
   // A campaign planned before the workspace was suspended must not leak
   // sends afterwards. Stamp every remaining recipient failed with the
@@ -303,10 +387,74 @@ export async function deliverBroadcast(
     return;
   }
 
+  // Health preflight: a paused number (RED quality, disconnected,
+  // active rate-limit pause) gets no sends; recipients stay pending so
+  // a later resume can complete the campaign after the pause clears.
+  const { data: config, error: configErr } = await db
+    .from('whatsapp_config')
+    .select('*')
+    .eq('account_id', plan.accountId)
+    .maybeSingle();
+  if (configErr) {
+    console.error(
+      '[broadcast-core] health preflight config read failed:',
+      configErr.message
+    );
+  }
+  if (config) {
+    const gate = await refreshSendingHealth({
+      db,
+      accountId: plan.accountId,
+      config,
+      accessToken: plan.accessToken,
+      now: options.now,
+    });
+    if (!gate.allowed) {
+      await finalizeBroadcastStatus(db, plan.broadcastId);
+      return;
+    }
+  }
+
+  const paceMs = options.paceMs ?? SERVER_BROADCAST_SEND_DELAY_MS;
+  let breaker = initBreaker();
+  let attempts = 0;
+
   for (const recipient of plan.planned) {
+    // Re-check consent at delivery time: a STOP processed after the plan
+    // was built must skip this recipient rather than trusting the
+    // audience snapshot taken earlier.
+    if (recipient.contactId) {
+      const { data: contact, error: contactErr } = await db
+        .from('contacts')
+        .select('id, opt_in_status, do_not_contact')
+        .eq('id', recipient.contactId)
+        .eq('account_id', plan.accountId)
+        .maybeSingle();
+      if (contactErr) {
+        console.error(
+          '[broadcast-core] delivery consent lookup failed:',
+          contactErr.message
+        );
+      }
+      if (!contact || !isContactOptedIn(contact)) {
+        await db
+          .from('broadcast_recipients')
+          .update({
+            status: 'failed',
+            error_message: CONSENT_REQUIRED_MESSAGE,
+          })
+          .eq('id', recipient.recipientRowId);
+        continue;
+      }
+    }
+
+    if (attempts > 0) await sleep(paceMs);
+    attempts++;
+
     const variants = phoneVariants(recipient.phone);
     let sentMessageId: string | null = null;
     let lastError: string | null = null;
+    let pauseWorthy = false;
 
     for (const variant of variants) {
       try {
@@ -326,6 +474,7 @@ export async function deliverBroadcast(
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
         lastError = message;
+        if (isRateLimitError(error)) pauseWorthy = true;
         // Only a "recipient not allowed" error is worth another variant.
         if (!isRecipientNotAllowedError(message)) break;
       }
@@ -349,6 +498,24 @@ export async function deliverBroadcast(
           error_message: lastError || 'Unknown error',
         })
         .eq('id', recipient.recipientRowId);
+    }
+
+    breaker = recordBreaker(breaker, {
+      ok: Boolean(sentMessageId),
+      pauseWorthy: !sentMessageId && pauseWorthy,
+      error: lastError ?? undefined,
+    });
+    if (breaker.tripped) {
+      await pauseSending(
+        db,
+        plan.accountId,
+        !sentMessageId && pauseWorthy ? 'rate_limit' : 'failure_streak',
+        breaker.tripReason ?? FAILURE_STREAK_REASON,
+        options.now ?? new Date()
+      );
+      // Leave every unprocessed recipient pending so a later Resume
+      // finishes the campaign once the pause expires.
+      break;
     }
   }
 

@@ -152,7 +152,10 @@
         "perDay": "{count}/dia",
         "unlimited": "Sem limite diário",
         "disconnected": "WhatsApp não conectado",
-        "unavailable": "Não foi possível verificar seu número"
+        "unavailable": "Não foi possível verificar seu número",
+        "pausedTitle": "O envio em massa está pausado",
+        "pausedBanner": "O envio em massa está pausado para proteger seu número de WhatsApp. Verifique o status do número antes de enviar novamente.",
+        "pausedLink": "Abrir configurações do WhatsApp"
       },
       "attention": {
         "waiting": "Aguardando resposta",
@@ -628,6 +631,11 @@
       "emailPlaceholder": "maria@example.com",
       "companyLabel": "Empresa",
       "companyPlaceholder": "Acme Ltda.",
+      "consentLabel": "Consentimento do WhatsApp",
+      "consentUnknown": "Desconhecido / não confirmado",
+      "consentOptedIn": "Aceitou receber mensagens",
+      "consentOptedOut": "Recusou / não contatar",
+      "consentHint": "Apenas contatos marcados como Aceitou receber mensagens podem receber disparos.",
       "tagsLabel": "Tags",
       "tagsPlaceholder": "Selecione tags...",
       "noTagsFound": "Nenhuma tag encontrada.",
@@ -680,6 +688,11 @@
       "phone": "Telefone",
       "email": "E-mail",
       "company": "Empresa",
+      "consentLabel": "Consentimento do WhatsApp",
+      "consentUnknown": "Desconhecido / não confirmado",
+      "consentOptedIn": "Aceitou receber mensagens",
+      "consentOptedOut": "Recusou / não contatar",
+      "consentHint": "Apenas contatos marcados como Aceitou receber mensagens podem receber disparos.",
       "createdAt": "Criado em",
       "customFields": "Campos personalizados",
       "noCustomFields": "Nenhum campo personalizado definido. Crie-os em Configurações.",
@@ -744,12 +757,16 @@
       "unknownReason": "Erro desconhecido",
       "invalidPhoneHint": "Os números de telefone devem começar com + e o código do país (ex.: +5511999990000). Sem o código, as mensagens podem ser enviadas para o país errado.",
       "willBeCreated": "{name} (será criada na importação)",
+      "consentUnknown": "Desconhecido",
+      "consentOptedIn": "Aceitou",
+      "consentOptedOut": "Recusou",
       "columns": {
         "phone": "Telefone",
         "name": "Nome",
         "email": "E-mail",
         "company": "Empresa",
-        "tags": "Tags"
+        "tags": "Tags",
+        "consent": "Consentimento WA"
       },
       "cancel": "Cancelar",
       "close": "Fechar",
@@ -1013,7 +1030,9 @@
       "toastDraftSaved": "Rascunho salvo",
       "broadcastFailed": "Falha no disparo",
       "toastSendTakenOver": "Outro envio assumiu esta transmissão, então esta aba parou de enviar. Abra a transmissão para acompanhar o progresso.",
-      "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos."
+      "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos.",
+      "toastSendingPaused": "O envio em massa foi pausado para proteger seu número de WhatsApp. Abra a transmissão e use Retomar envio quando a pausa terminar.",
+      "toastCircuitBreaker": "O envio parou mais cedo para proteger seu número de WhatsApp. Abra a transmissão e use Retomar envio para alcançar os destinatários restantes."
     },
     "wizard": {
       "next": "Avançar",
@@ -1142,8 +1161,11 @@
       "insertRecipientBatchFailed": "Falha ao inserir o lote de destinatários {batch}: {error}",
       "fetchRecipientsFailed": "Falha ao buscar os destinatários do disparo",
       "apiRequestFailed": "Falha na requisição à API de disparo",
+      "updateCsvConsentFailed": "Falha ao atualizar o consentimento do contato do CSV: {error}",
       "noPhoneOnContact": "O contato não tem número de telefone",
-      "unknownError": "Erro desconhecido"
+      "unknownError": "Erro desconhecido",
+      "sendingPaused": "O envio em massa está pausado para proteger seu número de WhatsApp. Verifique a saúde do WhatsApp antes de enviar novamente.",
+      "whatsappDisconnected": "O WhatsApp está desconectado. Reconecte-o nas Configurações antes de enviar."
     }
   },
   "Automations": {

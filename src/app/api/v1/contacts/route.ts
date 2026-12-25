@@ -120,6 +120,8 @@ export async function POST(request: Request) {
         name: typeof body.name === 'string' ? body.name : undefined,
         email: typeof body.email === 'string' ? body.email : undefined,
         company: typeof body.company === 'string' ? body.company : undefined,
+        opt_in_status: body.opt_in_status,
+        do_not_contact: body.do_not_contact,
       }
     );
 

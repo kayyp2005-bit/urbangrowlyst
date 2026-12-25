@@ -5,7 +5,12 @@ import {
   phoneCountryLikePattern,
   phoneMatchesCountry,
 } from '@/lib/contacts/phone-country';
+import { normalizeKey } from '@/lib/contacts/dedupe';
 import { fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query';
+import {
+  isContactOptedIn,
+  type OptInStatus,
+} from '@/lib/whatsapp/consent';
 import type { Contact } from '@/types';
 
 export type CustomFieldOperator = 'is' | 'is_not' | 'contains';
@@ -21,6 +26,8 @@ export type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
 export interface CsvAudienceRow {
   phone: string;
   name?: string;
+  /** Explicit consent from the CSV's opt-in column, when it had one. */
+  optInStatus?: OptInStatus | null;
 }
 
 export interface AudienceConfig {
@@ -106,6 +113,31 @@ export function fetchAllContacts(
   );
 }
 
+/**
+ * Narrow a set of contact ids to those that explicitly opted in to
+ * WhatsApp messages (ban-prevention gate: unknown/opted-out/DNC rows
+ * never enter a broadcast audience or its preview count).
+ */
+export async function fetchEligibleContactIds(
+  db: SupabaseClient,
+  ids: readonly string[],
+): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await fetchAllInChunks<{ id: string }, string>(
+    ids,
+    (slice, from, to) =>
+      db
+        .from('contacts')
+        .select('id')
+        .in('id', slice)
+        .eq('opt_in_status', 'opted_in')
+        .eq('do_not_contact', false)
+        .order('id')
+        .range(from, to),
+  );
+  return new Set(rows.map((row) => row.id));
+}
+
 export function fetchCountryContactIds(
   db: SupabaseClient,
   phonePattern: string,
@@ -178,7 +210,8 @@ export async function resolveAudienceContacts(
 ): Promise<Contact[]> {
   if (hasUnknownCountry(audience)) return [];
   const excluded = await fetchExcludedIds(db, audience);
-  const keep = (contact: Contact) => !excluded.has(contact.id);
+  const keep = (contact: Contact) =>
+    !excluded.has(contact.id) && isContactOptedIn(contact);
 
   if (audience.type === 'all') {
     const pattern = phoneCountryLikePattern(audience.countryCode);
@@ -197,7 +230,68 @@ export async function resolveAudienceContacts(
     (id) => !excluded.has(id) && (!inCountry || inCountry.has(id)),
   );
   if (wanted.length === 0) return [];
-  return fetchContactsByIds(db, wanted);
+  return (await fetchContactsByIds(db, wanted)).filter(isContactOptedIn);
+}
+
+interface StoredConsent {
+  phone_normalized: string | null;
+  opt_in_status: string | null;
+  do_not_contact: boolean | null;
+}
+
+/**
+ * Count sendable CSV rows: rows with an explicit CSV status follow it;
+ * legacy rows (no status column / blank cell) follow the stored consent
+ * of the matching contact, so resuming an existing opted-in audience
+ * keeps working without re-exporting the opt-in column.
+ */
+async function countEligibleCsvRows(
+  db: SupabaseClient,
+  rows: readonly CsvAudienceRow[],
+): Promise<number> {
+  const unique: CsvAudienceRow[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const key = normalizeKey(row.phone);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(row);
+  }
+
+  const legacyKeys = [
+    ...new Set(
+      unique
+        .filter((row) => row.optInStatus == null)
+        .map((row) => normalizeKey(row.phone)),
+    ),
+  ];
+  const stored = new Map<string, StoredConsent>();
+  if (legacyKeys.length > 0) {
+    const found = await fetchAllInChunks<StoredConsent, string>(
+      legacyKeys,
+      (slice, from, to) =>
+        db
+          .from('contacts')
+          .select('phone_normalized, opt_in_status, do_not_contact')
+          .in('phone_normalized', slice)
+          .order('id')
+          .range(from, to),
+    );
+    for (const row of found) {
+      if (row.phone_normalized) stored.set(row.phone_normalized, row);
+    }
+  }
+
+  let count = 0;
+  for (const row of unique) {
+    if (row.optInStatus != null) {
+      if (isContactOptedIn({ opt_in_status: row.optInStatus })) count++;
+    } else {
+      const match = stored.get(normalizeKey(row.phone));
+      if (match && isContactOptedIn(match)) count++;
+    }
+  }
+  return count;
 }
 
 export async function countAudience(
@@ -207,27 +301,35 @@ export async function countAudience(
   if (hasUnknownCountry(audience)) return 0;
 
   if (audience.type === 'csv') {
-    return audience.csvContacts && audience.csvContacts.length > 0
-      ? csvRowsInCountry(audience).length
-      : null;
+    if (!audience.csvContacts || audience.csvContacts.length === 0) {
+      return null;
+    }
+    const rows = csvRowsInCountry(audience);
+    if (rows.length === 0) return 0;
+    return countEligibleCsvRows(db, rows);
   }
 
-  if (audience.type === 'all' && phoneCountryLikePattern(audience.countryCode)) {
-    const inCountry = await fetchCountryFilter(db, audience);
-    const excluded = await fetchExcludedIds(db, audience);
-    let size = 0;
-    for (const id of inCountry ?? []) if (!excluded.has(id)) size++;
-    return size;
-  }
+  const excluded = await fetchExcludedIds(db, audience);
 
   if (audience.type === 'all') {
+    const pattern = phoneCountryLikePattern(audience.countryCode);
+    if (pattern) {
+      const inCountry = await fetchCountryFilter(db, audience);
+      const wanted = [...(inCountry ?? [])].filter((id) => !excluded.has(id));
+      if (wanted.length === 0) return 0;
+      const eligible = await fetchEligibleContactIds(db, wanted);
+      return eligible.size;
+    }
     const { count, error } = await db
       .from('contacts')
-      .select('id', { count: 'exact', head: true });
+      .select('id', { count: 'exact', head: true })
+      .eq('opt_in_status', 'opted_in')
+      .eq('do_not_contact', false);
     if (error) throw new Error(`Failed to count contacts: ${error.message}`);
     const total = count ?? 0;
-    const excluded = await fetchExcludedIds(db, audience);
-    return Math.max(0, total - excluded.size);
+    if (excluded.size === 0) return total;
+    const excludedEligible = await fetchEligibleContactIds(db, [...excluded]);
+    return Math.max(0, total - excludedEligible.size);
   }
 
   if (audience.type === 'custom_field' && !audience.customField?.value) {
@@ -236,11 +338,11 @@ export async function countAudience(
 
   const ids = await fetchAudienceContactIds(db, audience);
   if (!ids) return null;
-  const excluded = await fetchExcludedIds(db, audience);
   const inCountry = await fetchCountryFilter(db, audience);
-  let size = 0;
-  for (const id of ids) {
-    if (!excluded.has(id) && (!inCountry || inCountry.has(id))) size++;
-  }
-  return size;
+  const wanted = [...ids].filter(
+    (id) => !excluded.has(id) && (!inCountry || inCountry.has(id)),
+  );
+  if (wanted.length === 0) return 0;
+  const eligible = await fetchEligibleContactIds(db, wanted);
+  return eligible.size;
 }

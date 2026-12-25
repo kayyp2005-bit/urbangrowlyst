@@ -9,6 +9,10 @@ import {
 } from '@/lib/whatsapp/wa-identity';
 import { assertConversationInAccount } from '@/lib/whatsapp/conversation-scope';
 import { getT } from '@/lib/i18n/translate';
+import {
+  CONTACT_OPTED_OUT_MESSAGE,
+  isContactSuppressed,
+} from '@/lib/whatsapp/consent';
 
 const t = getT('LibErrors');
 
@@ -36,12 +40,17 @@ export async function resolveEngineRecipient(
   // so nobody can send to another tenant's contact.
   const { data: contact, error: contactErr } = await db
     .from('contacts')
-    .select('id, phone, wa_user_id')
+    .select('id, phone, wa_user_id, opt_in_status, do_not_contact')
     .eq('id', args.contactId)
     .eq('account_id', args.accountId)
     .maybeSingle();
   if (contactErr || !contact) {
     throw new Error(t('send.contactNotFound'));
+  }
+
+  // Opted-out / do-not-contact contacts never receive engine sends.
+  if (isContactSuppressed(contact)) {
+    throw new Error(CONTACT_OPTED_OUT_MESSAGE);
   }
 
   // Same for the conversation (GHSA-m4fx-g6pr-hrw8).

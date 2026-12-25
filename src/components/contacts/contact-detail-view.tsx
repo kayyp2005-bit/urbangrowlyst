@@ -45,6 +45,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
+import {
+  consentFieldsForStatus,
+  isOptInStatus,
+  type OptInStatus,
+} from '@/lib/whatsapp/consent';
 import { ContactReferralSourceLine } from '@/components/contacts/contact-referral-source';
 
 interface ContactDetailViewProps {
@@ -80,6 +85,7 @@ export function ContactDetailView({
   const [editPhone, setEditPhone] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editCompany, setEditCompany] = useState('');
+  const [editOptInStatus, setEditOptInStatus] = useState<OptInStatus>('unknown');
   const [savingDetails, setSavingDetails] = useState(false);
 
   // Tags tab
@@ -119,6 +125,9 @@ export function ContactDetailView({
       setEditPhone(data.phone);
       setEditEmail(data.email ?? '');
       setEditCompany(data.company ?? '');
+      setEditOptInStatus(
+        isOptInStatus(data.opt_in_status) ? data.opt_in_status : 'unknown',
+      );
     }
     setLoading(false);
   }, [contactId, supabase]);
@@ -227,6 +236,10 @@ export function ContactDetailView({
         phone: editPhone.trim(),
         email: editEmail.trim() || null,
         company: editCompany.trim() || null,
+        ...consentFieldsForStatus(editOptInStatus, {
+          opt_in_at: contact?.opt_in_at ?? null,
+          opt_out_at: contact?.opt_out_at ?? null,
+        }),
         updated_at: new Date().toISOString(),
       })
       .eq('id', contactId);
@@ -520,6 +533,29 @@ export function ContactDetailView({
                       onChange={(e) => setEditCompany(e.target.value)}
                       className="bg-muted border-border text-foreground h-8 text-sm"
                     />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-muted-foreground text-xs">
+                      {t('consentLabel')}
+                    </Label>
+                    <select
+                      value={editOptInStatus}
+                      onChange={(e) =>
+                        setEditOptInStatus(
+                          isOptInStatus(e.target.value)
+                            ? e.target.value
+                            : 'unknown',
+                        )
+                      }
+                      className="bg-muted border-border text-foreground h-8 w-full rounded-md border px-2 text-sm"
+                    >
+                      <option value="unknown">{t('consentUnknown')}</option>
+                      <option value="opted_in">{t('consentOptedIn')}</option>
+                      <option value="opted_out">{t('consentOptedOut')}</option>
+                    </select>
+                    <p className="text-[11px] text-muted-foreground">
+                      {t('consentHint')}
+                    </p>
                   </div>
                   <Button
                     onClick={saveDetails}

@@ -26,6 +26,7 @@ import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { isAccountBlocked } from '@/lib/agency/billing'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
+import { applyInboundOptOut } from '@/lib/whatsapp/consent'
 import {
   applyBroadcastRecipientStatus,
   flagBroadcastReply,
@@ -694,6 +695,17 @@ async function processMessage(
     mirrorMedia ? { accountId } : null
   )
 
+  // Inbound STOP/opt-out keywords (Meta's required opt-out handling).
+  // Recorded before the idempotent message insert so a Meta retry of an
+  // already-stored STOP still applies it, and throws on a DB error so the
+  // delivery is not silently treated as handled.
+  const optedOut = await applyInboundOptOut(
+    supabaseAdmin(),
+    accountId,
+    contactRecord.id,
+    contentText
+  )
+
   // Resolve swipe-reply context if present. A missing parent is fine —
   // we just store NULL and the UI renders the message without a quote.
   let replyToInternalId: string | null = null
@@ -828,8 +840,11 @@ async function processMessage(
 
   // If this contact was a recent broadcast recipient, flag the reply
   // so the broadcast's `replied_count` advances (via the aggregate
-  // trigger installed in migration 003).
-  await flagBroadcastReplyIfAny(accountId, contactRecord.id)
+  // trigger installed in migration 003). A STOP opts the contact out
+  // instead, so it is not counted as an engaged reply.
+  if (!optedOut) {
+    await flagBroadcastReplyIfAny(accountId, contactRecord.id)
+  }
 
   // ============================================================
   // Flow runner dispatch.
@@ -857,7 +872,7 @@ async function processMessage(
   // a paying client's bots.
   const billingBlocked = await isAccountBlocked(supabaseAdmin(), accountId)
 
-  const flowResult = billingBlocked
+  const flowResult = billingBlocked || optedOut
     ? { consumed: false }
     : await dispatchInboundToFlows({
         accountId,
@@ -897,7 +912,7 @@ async function processMessage(
   // never also resume it. Flows still win: only checked if no flow
   // consumed the message. Never throws.
   const automationConsumed =
-    flowConsumed || billingBlocked
+    flowConsumed || billingBlocked || optedOut
       ? false
       : await resumeAwaitingReply({
           accountId,
@@ -939,7 +954,9 @@ async function processMessage(
   if (isFirstInboundMessage) automationTriggers.unshift('first_inbound_message')
   // A suspended workspace runs no automations: most steps send messages,
   // and even non-send steps would only advance behind an unpaid block.
-  if (billingBlocked) automationTriggers.length = 0
+  // An opt-out message runs nothing either — replying to a STOP risks a
+  // Meta ban.
+  if (billingBlocked || optedOut) automationTriggers.length = 0
   // Awaited — not fire-and-forget. We're inside the route's `after()`
   // block, which only keeps the function alive for promises it can see, so
   // a detached dispatch can be frozen part-way through: the log row is
@@ -968,7 +985,13 @@ async function processMessage(
   // the account has enabled it. Awaited inside `after()` (same reason as
   // the webhook dispatch below); `dispatchInboundToAiReply` owns its
   // eligibility gates + try/catch and never throws.
-  if (!billingBlocked && !contentConsumed && !interactiveReplyId && inboundText.trim()) {
+  if (
+    !billingBlocked &&
+    !optedOut &&
+    !contentConsumed &&
+    !interactiveReplyId &&
+    inboundText.trim()
+  ) {
     await dispatchInboundToAiReply({
       accountId,
       conversationId: conversation.id,

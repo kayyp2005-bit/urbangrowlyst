@@ -21,6 +21,25 @@ import {
   ACCOUNT_SUSPENDED_CODE,
   ACCOUNT_SUSPENDED_MESSAGE,
 } from '@/lib/agency/constants'
+import {
+  CONSENT_REQUIRED_MESSAGE,
+  isContactOptedIn,
+} from '@/lib/whatsapp/consent'
+import {
+  SEND_PAUSED_CODE,
+  isRateLimitError,
+  pauseSending,
+  refreshSendingHealth,
+} from '@/lib/whatsapp/send-health'
+import {
+  FAILURE_STREAK_REASON,
+  SERVER_BROADCAST_SEND_DELAY_MS,
+  initBreaker,
+  recordBreaker,
+  sleep,
+} from '@/lib/whatsapp/broadcast-guard'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { chunk } from '@/lib/supabase/paged-query'
 
 const t = getT('Api')
 
@@ -29,6 +48,8 @@ interface BroadcastResult {
   status: 'sent' | 'failed'
   whatsapp_message_id?: string
   error?: string
+  /** True when the send was not attempted because bulk sending paused. */
+  deferred?: boolean
 }
 
 /**
@@ -155,6 +176,22 @@ export async function POST(request: Request) {
 
     const accessToken = decrypt(config.access_token)
 
+    // Ban-prevention health preflight: a paused / RED / rate-limited
+    // number gets a 423 before any template work or Meta calls.
+    const admin = supabaseAdmin()
+    const gate = await refreshSendingHealth({
+      db: admin,
+      accountId,
+      config,
+      accessToken,
+    })
+    if (!gate.allowed) {
+      return NextResponse.json(
+        { error: gate.reason, code: SEND_PAUSED_CODE },
+        { status: 423 }
+      )
+    }
+
     // Load the template row once so sendTemplateMessage can build
     // header + button components on each iteration. Loading inside
     // the loop would N+1 against Supabase for every recipient.
@@ -177,11 +214,60 @@ export async function POST(request: Request) {
     }
     const templateRow = resolvedTemplate.row
 
+    // Consent map for this batch, keyed by the stored phone_normalized
+    // (digits only). Unknown/missing contacts cannot be messaged: a
+    // broadcast only goes to contacts explicitly opted in.
+    const normalizedPhones = Array.from(
+      new Set(
+        recipients
+          .map((r) => sanitizePhoneForMeta(r.phone))
+          .filter((p) => isValidE164(p))
+      )
+    )
+    const contactByPhone = new Map<
+      string,
+      {
+        id: string
+        opt_in_status?: string | null
+        do_not_contact?: boolean | null
+      }
+    >()
+    for (const phones of chunk(normalizedPhones, 100)) {
+      const { data: contactRows, error: consentError } = await supabase
+        .from('contacts')
+        .select('id, phone_normalized, opt_in_status, do_not_contact')
+        .eq('account_id', accountId)
+        .in('phone_normalized', phones)
+      if (consentError) {
+        console.error(
+          '[broadcast] consent lookup failed:',
+          consentError.message
+        )
+        return NextResponse.json(
+          { error: t('broadcast.consentLookupFailed') },
+          { status: 500 }
+        )
+      }
+      for (const row of (contactRows ?? []) as Array<{
+        id: string
+        phone_normalized: string
+        opt_in_status?: string | null
+        do_not_contact?: boolean | null
+      }>) {
+        contactByPhone.set(row.phone_normalized, row)
+      }
+    }
+
     const results: BroadcastResult[] = []
     let sentCount = 0
     let failedCount = 0
+    let breaker = initBreaker()
+    let paused = false
+    let pauseReason: string | null = null
+    let attempted = 0
 
-    for (const recipient of recipients) {
+    for (let i = 0; i < recipients.length; i++) {
+      const recipient = recipients[i]
       const sanitized = sanitizePhoneForMeta(recipient.phone)
 
       if (!isValidE164(sanitized)) {
@@ -194,11 +280,27 @@ export async function POST(request: Request) {
         continue
       }
 
+      const contact = contactByPhone.get(sanitized)
+      if (!contact || !isContactOptedIn(contact)) {
+        results.push({
+          phone: recipient.phone,
+          status: 'failed',
+          error: CONSENT_REQUIRED_MESSAGE,
+        })
+        failedCount++
+        continue
+      }
+
+      // Pace individual sends so a batch does not burst Meta's limits.
+      if (attempted > 0) await sleep(SERVER_BROADCAST_SEND_DELAY_MS)
+      attempted++
+
       // Retry with phone variants on "not in allowed list" so numbers
       // that differ only in a trunk-prefix 0 still reach recipients.
       const variants = phoneVariants(sanitized)
       let sentMessageId: string | null = null
       let lastError: string | null = null
+      let pauseWorthy = false
 
       for (const variant of variants) {
         try {
@@ -219,6 +321,7 @@ export async function POST(request: Request) {
         } catch (error) {
           const errorMessage =
             error instanceof Error ? error.message : t('common.unknownError')
+          if (isRateLimitError(error)) pauseWorthy = true
           if (!isRecipientNotAllowedError(errorMessage)) {
             lastError = errorMessage
             break
@@ -247,6 +350,33 @@ export async function POST(request: Request) {
         })
         failedCount++
       }
+
+      // Circuit breaker: stop before Meta escalates a bad send run into
+      // a ban; remaining recipients stay pending for Resume later.
+      breaker = recordBreaker(breaker, {
+        ok: Boolean(sentMessageId),
+        pauseWorthy: !sentMessageId && pauseWorthy,
+        error: sentMessageId ? undefined : (lastError ?? undefined),
+      })
+      if (breaker.tripped) {
+        paused = true
+        pauseReason = breaker.tripReason ?? FAILURE_STREAK_REASON
+        await pauseSending(
+          admin,
+          accountId,
+          !sentMessageId && pauseWorthy ? 'rate_limit' : 'failure_streak',
+          pauseReason
+        )
+        for (let j = i + 1; j < recipients.length; j++) {
+          results.push({
+            phone: recipients[j].phone,
+            status: 'failed',
+            error: pauseReason,
+            deferred: true,
+          })
+        }
+        break
+      }
     }
 
     return NextResponse.json({
@@ -255,6 +385,8 @@ export async function POST(request: Request) {
       sent: sentCount,
       failed: failedCount,
       results,
+      paused,
+      pause_reason: pauseReason,
     })
   } catch (error) {
     // requireRole throws Unauthorized/Forbidden; toErrorResponse maps

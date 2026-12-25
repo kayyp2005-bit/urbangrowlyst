@@ -79,3 +79,43 @@ describe('POST /api/v1/contacts tags', () => {
     expect(mocks.setContactTags).not.toHaveBeenCalled();
   });
 });
+
+describe('POST /api/v1/contacts consent', () => {
+  it('forwards consent fields to findOrCreateContact', async () => {
+    mocks.findOrCreateContact.mockResolvedValue({ id: 'c1', created: true });
+
+    const res = await POST(
+      createRequest({
+        phone: '+14155550123',
+        opt_in_status: 'opted_in',
+        do_not_contact: false,
+      })
+    );
+
+    expect(res.status).toBe(201);
+    expect(mocks.findOrCreateContact).toHaveBeenCalledWith(
+      {},
+      'account-1',
+      'owner-1',
+      expect.objectContaining({
+        opt_in_status: 'opted_in',
+        do_not_contact: false,
+      })
+    );
+  });
+
+  it('maps a consent validation ContactError to 400 bad_request', async () => {
+    const { ContactError } = await import('@/lib/api/v1/contacts');
+    mocks.findOrCreateContact.mockRejectedValue(
+      new ContactError("'opt_in_status' must be one of 'unknown', 'opted_in', or 'opted_out'", 400)
+    );
+
+    const res = await POST(
+      createRequest({ phone: '+14155550123', opt_in_status: 'yes' })
+    );
+
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error.code).toBe('bad_request');
+  });
+});

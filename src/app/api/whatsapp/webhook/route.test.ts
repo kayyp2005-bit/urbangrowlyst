@@ -223,6 +223,8 @@ vi.mock('@supabase/supabase-js', () => ({
                     select: () =>
                       Promise.resolve({ data: [{ id: 'contact-1' }], error: null }),
                   }),
+                  // applyInboundOptOut: update().eq('id').eq('account_id')
+                  eq: () => Promise.resolve({ data: null, error: null }),
                 }),
               }
             },
@@ -503,6 +505,94 @@ describe('inbound webhook: idempotent insert (#367)', () => {
     expect(h.runAutomationsForTrigger).not.toHaveBeenCalled()
     expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
     expect(h.dispatchWebhookEvent).not.toHaveBeenCalled()
+  })
+})
+
+describe('inbound webhook: STOP opt-out handling', () => {
+  const stopMessage = {
+    id: 'wamid.STOP1',
+    from: '15551230000',
+    timestamp: '1700000000',
+    type: 'text',
+    text: { body: 'STOP' },
+  }
+
+  it('marks the contact opted out and suppresses every bot dispatch', async () => {
+    await runWebhook(stopMessage)
+
+    expect(h.state.contactUpdates).toContainEqual(
+      expect.objectContaining({
+        opt_in_status: 'opted_out',
+        do_not_contact: true,
+        opt_out_at: expect.any(String),
+      })
+    )
+    // The inbound STOP is still stored and visible to public webhooks.
+    expect(h.state.upsertCalls).toHaveLength(1)
+    expect(h.dispatchWebhookEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      'acc-1',
+      'message.received',
+      expect.objectContaining({ text: 'STOP' })
+    )
+    // No bot answers a STOP.
+    expect(h.dispatchInboundToFlows).not.toHaveBeenCalled()
+    expect(h.resumeAwaitingReply).not.toHaveBeenCalled()
+    expect(h.runAutomationsForTrigger).not.toHaveBeenCalled()
+    expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
+  })
+
+  it('applies the opt-out before the duplicate short-circuit so Meta retries still opt out', async () => {
+    h.state.messageUpsertResult = []
+
+    await runWebhook({ ...stopMessage, id: 'wamid.STOP-REPLAY' })
+
+    expect(h.state.contactUpdates).toContainEqual(
+      expect.objectContaining({
+        opt_in_status: 'opted_out',
+        do_not_contact: true,
+      })
+    )
+    expect(h.dispatchInboundToFlows).not.toHaveBeenCalled()
+    expect(h.runAutomationsForTrigger).not.toHaveBeenCalled()
+    expect(h.dispatchWebhookEvent).not.toHaveBeenCalled()
+  })
+
+  it('normalises punctuation and case variants such as "stop!"', async () => {
+    await runWebhook({ ...stopMessage, text: { body: '  Stop!  ' } })
+
+    expect(h.state.contactUpdates).toContainEqual(
+      expect.objectContaining({ opt_in_status: 'opted_out', do_not_contact: true })
+    )
+  })
+
+  it('honours STOP tapped on an interactive quick-reply button title', async () => {
+    await runWebhook({
+      id: 'wamid.STOPBTN',
+      from: '15551230000',
+      timestamp: '1700000000',
+      type: 'interactive',
+      interactive: {
+        type: 'button_reply',
+        button_reply: { id: 'STOP', title: 'Stop' },
+      },
+    })
+
+    expect(h.state.contactUpdates).toContainEqual(
+      expect.objectContaining({ opt_in_status: 'opted_out', do_not_contact: true })
+    )
+    expect(h.dispatchInboundToFlows).not.toHaveBeenCalled()
+  })
+
+  it('leaves ordinary text containing "stop" alone', async () => {
+    await runWebhook({
+      ...stopMessage,
+      id: 'wamid.STOPWORD',
+      text: { body: 'please stop by the office tomorrow' },
+    })
+
+    expect(h.state.contactUpdates).toHaveLength(0)
+    expect(h.dispatchInboundToFlows).toHaveBeenCalledTimes(1)
   })
 })
 

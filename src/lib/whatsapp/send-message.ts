@@ -54,6 +54,15 @@ import {
   ACCOUNT_SUSPENDED_CODE,
   ACCOUNT_SUSPENDED_MESSAGE,
 } from '@/lib/agency/constants';
+import {
+  CONTACT_OPTED_OUT_MESSAGE,
+  isContactSuppressed,
+} from '@/lib/whatsapp/consent';
+import {
+  hasOpenServiceWindow,
+  WINDOW_CLOSED_CODE,
+  WINDOW_CLOSED_MESSAGE,
+} from '@/lib/whatsapp/send-window';
 
 export const MEDIA_KINDS = ['image', 'video', 'document', 'audio'] as const;
 export const VALID_MESSAGE_TYPES = [
@@ -256,6 +265,16 @@ export async function sendMessageToConversation(
 
   const contact = conversation.contact;
 
+  // Ban prevention: an opted-out / do-not-contact contact gets no
+  // outbound message of any kind, template included.
+  if (isContactSuppressed(contact ?? {})) {
+    throw new SendMessageError(
+      'contact_opted_out',
+      CONTACT_OPTED_OUT_MESSAGE,
+      403
+    );
+  }
+
   // A contact is addressable by phone number OR by business-scoped user
   // ID. Meta withholds the phone number for a customer who has adopted
   // a WhatsApp username, so those contacts carry only a BSUID and are
@@ -275,6 +294,19 @@ export async function sendMessageToConversation(
   const sendTarget = resolvedTarget.target;
   const hasValidPhone = resolvedTarget.isPhone;
   const sanitizedPhone = hasValidPhone ? sendTarget : '';
+
+  // Free-form messages (text / media / interactive) need an inbound
+  // customer message within the last 24 hours; approved templates do not.
+  if (messageType !== 'template') {
+    const windowOpen = await hasOpenServiceWindow(db, conversationId);
+    if (!windowOpen) {
+      throw new SendMessageError(
+        WINDOW_CLOSED_CODE,
+        WINDOW_CLOSED_MESSAGE,
+        409
+      );
+    }
+  }
 
   // WhatsApp config, account-scoped.
   const { data: config, error: configError } = await db

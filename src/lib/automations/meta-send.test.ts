@@ -3,6 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const state = vi.hoisted(() => ({
   templateRows: [] as unknown[],
   insertedMessage: null as Record<string, unknown> | null,
+  contact: {
+    id: 'ct-1',
+    phone: '15551234567',
+    wa_user_id: null as string | null,
+    opt_in_status: 'opted_in',
+    do_not_contact: false,
+  },
+  windowOpen: true,
 }))
 
 vi.mock('@/lib/whatsapp/encryption', () => ({
@@ -15,6 +23,8 @@ vi.mock('./admin-client', () => ({
       const builder: Record<string, unknown> = {
         select: () => builder,
         eq: () => builder,
+        gte: () => builder,
+        limit: () => builder,
         update: () => builder,
         insert: (row: Record<string, unknown>) => {
           if (table === 'messages') state.insertedMessage = row
@@ -22,9 +32,15 @@ vi.mock('./admin-client', () => ({
         },
         maybeSingle: async () => {
           if (table === 'contacts') {
-            return { data: { id: 'ct-1', phone: '15551234567', wa_user_id: null }, error: null }
+            return { data: state.contact, error: null }
           }
           if (table === 'conversations') return { data: { id: 'cv-1' }, error: null }
+          if (table === 'messages') {
+            return {
+              data: state.windowOpen ? { id: 'customer-msg-1' } : null,
+              error: null,
+            }
+          }
           return { data: null, error: null }
         },
         single: async () => {
@@ -44,7 +60,9 @@ vi.mock('./admin-client', () => ({
   }),
 }))
 
-import { engineSendTemplate } from './meta-send'
+import { engineSendTemplate, engineSendText } from './meta-send'
+import { CONTACT_OPTED_OUT_MESSAGE } from '@/lib/whatsapp/consent'
+import { WINDOW_CLOSED_MESSAGE } from '@/lib/whatsapp/send-window'
 
 type FetchResult = { ok: boolean; json: () => Promise<unknown> }
 
@@ -92,6 +110,14 @@ const BODY_COMPONENT = {
 beforeEach(() => {
   state.templateRows = []
   state.insertedMessage = null
+  state.contact = {
+    id: 'ct-1',
+    phone: '15551234567',
+    wa_user_id: null,
+    opt_in_status: 'opted_in',
+    do_not_contact: false,
+  }
+  state.windowOpen = true
   vi.stubGlobal('fetch', fetchMock)
 })
 
@@ -189,5 +215,73 @@ describe('engineSendTemplate — templates without a header keep their payload',
       language: { code: 'en_US' },
       components: [BODY_COMPONENT],
     })
+  })
+})
+
+const SEND_TEXT_ARGS = {
+  accountId: 'acct-1',
+  userId: 'u-1',
+  conversationId: 'cv-1',
+  contactId: 'ct-1',
+  text: 'hello there',
+}
+
+describe('automation send — ban-prevention gates', () => {
+  it.each([
+    ['opted_out', true],
+    ['opted_in', true],
+  ] as const)(
+    'blocks a suppressed contact (status=%s, dnc=%s) before Meta for text and template',
+    async (status, dnc) => {
+      state.contact = {
+        ...state.contact,
+        opt_in_status: status,
+        do_not_contact: dnc,
+      }
+
+      await expect(engineSendText(SEND_TEXT_ARGS)).rejects.toThrow(
+        CONTACT_OPTED_OUT_MESSAGE
+      )
+      await expect(engineSendTemplate(SEND_ARGS)).rejects.toThrow(
+        CONTACT_OPTED_OUT_MESSAGE
+      )
+      expect(fetchMock).not.toHaveBeenCalled()
+    }
+  )
+
+  it('blocks free-form automation text when the 24h window is closed', async () => {
+    state.windowOpen = false
+
+    await expect(engineSendText(SEND_TEXT_ARGS)).rejects.toThrow(
+      WINDOW_CLOSED_MESSAGE
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(state.insertedMessage).toBeNull()
+  })
+
+  it('allows free-form automation text inside the open window', async () => {
+    state.windowOpen = true
+
+    await engineSendText(SEND_TEXT_ARGS)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const init = fetchMock.mock.calls[0][1]
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      type: 'text',
+      text: { body: 'hello there' },
+    })
+    expect(state.insertedMessage).toMatchObject({
+      content_type: 'text',
+      content_text: 'hello there',
+    })
+  })
+
+  it('still allows an approved template when the 24h window is closed', async () => {
+    state.windowOpen = false
+    state.templateRows = [{ ...BASE_ROW, body_text: 'Thanks for your order' }]
+
+    await engineSendTemplate({ ...SEND_ARGS, params: [] })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

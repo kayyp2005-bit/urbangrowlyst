@@ -24,6 +24,10 @@ import { chunk } from '@/lib/supabase/paged-query';
 import { decrypt } from '@/lib/whatsapp/encryption';
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body';
 import { sanitizePhoneForMeta, isValidE164 } from '@/lib/whatsapp/phone-utils';
+import {
+  CONSENT_REQUIRED_MESSAGE,
+  isContactOptedIn,
+} from '@/lib/whatsapp/consent';
 
 /** Which recipients a resume pass picks up. */
 export type ResumeScope = 'pending' | 'failed' | 'all';
@@ -111,18 +115,31 @@ export interface ResumePlan {
    * they stop blocking the broadcast's terminal status.
    */
   unsendable: number;
+  /**
+   * In-scope rows with a valid phone whose contact has not opted in
+   * (unknown / opted out / do-not-contact). Stamped 'failed' up front so
+   * they are never sent and stop blocking the terminal status.
+   */
+  blockedNoConsent: number;
+}
+
+interface RecipientContact {
+  id?: string;
+  phone?: string | null;
+  opt_in_status?: string | null;
+  do_not_contact?: boolean | null;
 }
 
 interface RecipientRow {
   id: string;
   template_params: unknown;
-  contact: { phone?: string | null } | { phone?: string | null }[] | null;
+  contact: RecipientContact | RecipientContact[] | null;
 }
 
 /** Supabase renders an embedded to-one join as an object or a 1-array. */
-function contactPhone(row: RecipientRow): string | null {
+function contactOf(row: RecipientRow): RecipientContact | null {
   const c = Array.isArray(row.contact) ? row.contact[0] : row.contact;
-  return c?.phone ?? null;
+  return c ?? null;
 }
 
 /**
@@ -156,6 +173,7 @@ export async function planBroadcastResume(
   const statuses = scopeStatuses(scope);
   const sendable: RecipientRow[] = [];
   const unsendable: string[] = [];
+  const blockedNoConsent: string[] = [];
   let inScopeCount: number | null = null;
   let scanned = 0;
 
@@ -171,7 +189,10 @@ export async function planBroadcastResume(
       error: recError,
     } = await db
       .from('broadcast_recipients')
-      .select('id, template_params, contact:contacts(phone)', { count: 'exact' })
+      .select(
+        'id, template_params, contact:contacts(id, phone, opt_in_status, do_not_contact)',
+        { count: 'exact' }
+      )
       .eq('broadcast_id', broadcastId)
       .in('status', statuses)
       // Oldest first, so repeated capped passes chew through the backlog
@@ -189,13 +210,17 @@ export async function planBroadcastResume(
     if (page === 0) inScopeCount = count ?? null;
     scanned += rows.length;
 
-    // A recipient whose contact has no usable phone can never send. Stamp
-    // it failed now: leaving it 'pending' would keep the broadcast in
+    // A recipient whose contact has no usable phone can never send, and
+    // one whose contact has not opted in must never be sent. Stamp both
+    // failed now: leaving them 'pending' would keep the broadcast in
     // 'sending' forever, which is the very symptom being fixed.
     for (const row of rows) {
-      const sanitized = sanitizePhoneForMeta(contactPhone(row) ?? '');
-      if (isValidE164(sanitized)) sendable.push(row);
-      else unsendable.push(row.id);
+      const contact = contactOf(row);
+      const sanitized = sanitizePhoneForMeta(contact?.phone ?? '');
+      if (!isValidE164(sanitized)) unsendable.push(row.id);
+      else if (!contact?.id || !isContactOptedIn(contact)) {
+        blockedNoConsent.push(row.id);
+      } else sendable.push(row);
     }
 
     if (rows.length < RESUME_MAX_PER_REQUEST) break;
@@ -211,11 +236,28 @@ export async function planBroadcastResume(
       .in('id', ids);
   }
 
+  for (const ids of chunk(blockedNoConsent)) {
+    await db
+      .from('broadcast_recipients')
+      .update({
+        status: 'failed',
+        error_message: CONSENT_REQUIRED_MESSAGE,
+      })
+      .in('id', ids);
+  }
+
   const slice = sendable.slice(0, RESUME_MAX_PER_REQUEST);
   const unloaded = Math.max(0, (inScopeCount ?? scanned) - scanned);
   const remaining = sendable.length - slice.length + unloaded;
 
   if (slice.length === 0 && remaining === 0) {
+    if (blockedNoConsent.length > 0) {
+      throw new BroadcastError(
+        'consent_required',
+        CONSENT_REQUIRED_MESSAGE,
+        400
+      );
+    }
     throw new BroadcastError(
       'nothing_to_resume',
       scope === 'failed'
@@ -262,7 +304,8 @@ export async function planBroadcastResume(
     templateRow: resolvedTemplate.row,
     planned: slice.map((row) => ({
       recipientRowId: row.id,
-      phone: sanitizePhoneForMeta(contactPhone(row) ?? ''),
+      contactId: contactOf(row)?.id ?? '',
+      phone: sanitizePhoneForMeta(contactOf(row)?.phone ?? ''),
       params: Array.isArray(row.template_params)
         ? row.template_params.filter((p): p is string => typeof p === 'string')
         : [],
@@ -270,7 +313,12 @@ export async function planBroadcastResume(
     rejected: 0,
   };
 
-  return { plan, remaining, unsendable: unsendable.length };
+  return {
+    plan,
+    remaining,
+    unsendable: unsendable.length,
+    blockedNoConsent: blockedNoConsent.length,
+  };
 }
 
 /**

@@ -122,6 +122,12 @@ export interface Contact {
   avatar_url?: string;
   referral_source?: ContactReferralSource | null;
   referral_received_at?: string | null;
+  /** Ban-prevention consent state (migration 075). Only `opted_in` with
+   *  `do_not_contact = false` is eligible for broadcasts. */
+  opt_in_status?: 'unknown' | 'opted_in' | 'opted_out';
+  do_not_contact?: boolean;
+  opt_in_at?: string | null;
+  opt_out_at?: string | null;
   created_at: string;
   updated_at: string;
   /** Hydrated by queries that embed `contact_tags(tags(*))` (e.g. the

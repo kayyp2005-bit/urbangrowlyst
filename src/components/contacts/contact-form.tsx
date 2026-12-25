@@ -14,6 +14,11 @@ import {
 } from '@/lib/contacts/dedupe';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 import {
+  consentFieldsForStatus,
+  isOptInStatus,
+  type OptInStatus,
+} from '@/lib/whatsapp/consent';
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -56,6 +61,7 @@ export function ContactForm({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [optInStatus, setOptInStatus] = useState<OptInStatus>('unknown');
   const [saving, setSaving] = useState(false);
 
   // Duplicate-phone detection for NEW contacts. `exact` (same digits)
@@ -77,6 +83,9 @@ export function ContactForm({
       setPhone(contact?.phone ?? '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
+      setOptInStatus(
+        isOptInStatus(contact?.opt_in_status) ? contact.opt_in_status : 'unknown',
+      );
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
       setDupMatch(null);
       fetchTags();
@@ -162,6 +171,13 @@ export function ContactForm({
 
       let contactId = contact?.id;
 
+      // Consent is persisted as a consistent group (status + DNC + stamps)
+      // so the broadcast gate can trust `opt_in_status === 'opted_in'`.
+      const consent = consentFieldsForStatus(optInStatus, {
+        opt_in_at: contact?.opt_in_at ?? null,
+        opt_out_at: contact?.opt_out_at ?? null,
+      });
+
       if (isEdit && contactId) {
         const { error } = await supabase
           .from('contacts')
@@ -170,6 +186,7 @@ export function ContactForm({
             phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...consent,
             updated_at: new Date().toISOString(),
           })
           .eq('id', contactId);
@@ -184,6 +201,7 @@ export function ContactForm({
             phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...consent,
           })
           .select('id')
           .single();
@@ -334,6 +352,27 @@ export function ContactForm({
               placeholder={t('companyPlaceholder')}
               className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cf-consent" className="text-muted-foreground">
+              {t('consentLabel')}
+            </Label>
+            <select
+              id="cf-consent"
+              value={optInStatus}
+              onChange={(e) =>
+                setOptInStatus(
+                  isOptInStatus(e.target.value) ? e.target.value : 'unknown',
+                )
+              }
+              className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            >
+              <option value="unknown">{t('consentUnknown')}</option>
+              <option value="opted_in">{t('consentOptedIn')}</option>
+              <option value="opted_out">{t('consentOptedOut')}</option>
+            </select>
+            <p className="text-xs text-muted-foreground">{t('consentHint')}</p>
           </div>
 
           <div className="space-y-2">

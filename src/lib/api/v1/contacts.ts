@@ -14,6 +14,12 @@ import { resolveImportTagIds } from '@/lib/contacts/resolve-import-tags';
 import { addContactTagAndDispatch } from '@/lib/contacts/tag-events';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 import { parseReferral, type ContactReferralSource } from '@/lib/contacts/referral-source';
+import {
+  isOptInStatus,
+  resolveConsentInput,
+  type ConsentFields,
+  type OptInStatus,
+} from '@/lib/whatsapp/consent';
 
 /** Row select that embeds the contact's tags for serialization. */
 export const CONTACT_SELECT = '*, contact_tags(tags(*))';
@@ -28,6 +34,10 @@ export interface ApiContact {
   tags: { id: string; name: string; color: string }[];
   referral_source: ContactReferralSource | null;
   referral_received_at: string | null;
+  opt_in_status: OptInStatus;
+  do_not_contact: boolean;
+  opt_in_at: string | null;
+  opt_out_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -60,6 +70,10 @@ export function serializeContact(row: Record<string, unknown>): ApiContact {
       .map((t) => ({ id: t.id, name: t.name, color: t.color })),
     referral_source: parseReferral(row.referral_source),
     referral_received_at: (row.referral_received_at as string | null) ?? null,
+    opt_in_status: isOptInStatus(row.opt_in_status) ? row.opt_in_status : 'unknown',
+    do_not_contact: row.do_not_contact === true,
+    opt_in_at: (row.opt_in_at as string | null) ?? null,
+    opt_out_at: (row.opt_out_at as string | null) ?? null,
     created_at: row.created_at as string,
     updated_at: row.updated_at as string,
   };
@@ -104,6 +118,33 @@ export interface ContactInput {
   name?: string | null;
   email?: string | null;
   company?: string | null;
+  /** Raw integrator values; validated here into consent fields. */
+  opt_in_status?: unknown;
+  do_not_contact?: unknown;
+}
+
+/**
+ * Validate the optional consent fields on a create/find-or-create. Returns
+ * the consistent consent patch, or null when neither key was sent.
+ */
+function consentPatchForInput(
+  input: Pick<ContactInput, 'opt_in_status' | 'do_not_contact'>,
+  prev: {
+    opt_in_status?: string | null;
+    do_not_contact?: boolean | null;
+    opt_in_at?: string | null;
+    opt_out_at?: string | null;
+  } = {}
+): ConsentFields | null {
+  const resolved = resolveConsentInput(
+    {
+      opt_in_status: input.opt_in_status,
+      do_not_contact: input.do_not_contact,
+    },
+    prev
+  );
+  if (!resolved.ok) throw new ContactError(resolved.error, 400);
+  return resolved.fields;
 }
 
 /**
@@ -130,8 +171,32 @@ export async function findOrCreateContact(
     );
   }
 
+  // Validate consent before any DB round-trip so bad input is a clean 400.
+  const consentOnCreate = consentPatchForInput(input);
+
   const existing = await findExistingContact(db, accountId, sanitized);
-  if (existing) return { id: existing.id, created: false };
+  if (existing) {
+    if (input.opt_in_status !== undefined || input.do_not_contact !== undefined) {
+      const patch = consentPatchForInput(input, {
+        opt_in_status: existing.opt_in_status as string | null | undefined,
+        do_not_contact: existing.do_not_contact as boolean | null | undefined,
+        opt_in_at: existing.opt_in_at as string | null | undefined,
+        opt_out_at: existing.opt_out_at as string | null | undefined,
+      });
+      if (patch) {
+        const { error } = await db
+          .from('contacts')
+          .update({ ...patch, updated_at: new Date().toISOString() })
+          .eq('id', existing.id)
+          .eq('account_id', accountId);
+        if (error) {
+          console.error('[api/v1/contacts] consent update error:', error);
+          throw new ContactError('Failed to update contact consent', 500);
+        }
+      }
+    }
+    return { id: existing.id, created: false };
+  }
 
   const { data: created, error } = await db
     .from('contacts')
@@ -142,6 +207,7 @@ export async function findOrCreateContact(
       name: input.name ?? sanitized,
       email: input.email ?? null,
       company: input.company ?? null,
+      ...(consentOnCreate ?? {}),
     })
     .select('id')
     .single();

@@ -21,11 +21,14 @@
 
 import { dedupeByPhone } from '@/lib/contacts/dedupe';
 import { parseContactCsv } from '@/lib/contacts/parse-contact-csv';
+import type { OptInStatus } from '@/lib/whatsapp/consent';
 
 /** The shape the wizard hands to `createAndSendBroadcast`. */
 export interface BroadcastCsvContact {
   phone: string;
   name?: string;
+  /** Explicit WhatsApp consent from an `opt_in` CSV column, when present. */
+  optInStatus?: OptInStatus;
 }
 
 export type BroadcastCsvError =
@@ -61,9 +64,12 @@ export function parseBroadcastCsv(text: string): ParseBroadcastCsvResult {
     ok: true,
     // Drop email/company/tags: the broadcast audience only addresses
     // people, and `name` is the sole field template variables can map.
-    contacts: unique.map(({ phone, name }) =>
-      name ? { phone, name } : { phone }
-    ),
+    // Keep an explicit opt-in status so the audience gates can honour it.
+    contacts: unique.map(({ phone, name, optInStatus }) => ({
+      phone,
+      ...(name ? { name } : {}),
+      ...(optInStatus ? { optInStatus } : {}),
+    })),
     duplicates,
     invalid,
   };
