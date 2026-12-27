@@ -106,6 +106,36 @@ export function consentFieldsForStatus(
   };
 }
 
+/**
+ * Merge a CSV row's explicit consent cell onto an existing contact.
+ * Imported data may tighten consent but must never lift a recorded
+ * opt-out or do-not-contact flag. Returns null when the contact should
+ * be left untouched.
+ */
+export function consentFieldsForImport(
+  imported: OptInStatus | null | undefined,
+  existing: ContactConsentLike & ConsentTimestamps,
+  now: Date = new Date()
+): ConsentFields | null {
+  if (!isOptInStatus(imported)) return null;
+  if (isContactSuppressed(existing) && imported !== 'opted_out') return null;
+
+  const fields = consentFieldsForStatus(
+    imported,
+    {
+      opt_in_at: existing.opt_in_at ?? null,
+      opt_out_at: existing.opt_out_at ?? null,
+    },
+    now
+  );
+  const unchanged =
+    existing.opt_in_status === fields.opt_in_status &&
+    Boolean(existing.do_not_contact) === fields.do_not_contact &&
+    (existing.opt_in_at ?? null) === fields.opt_in_at &&
+    (existing.opt_out_at ?? null) === fields.opt_out_at;
+  return unchanged ? null : fields;
+}
+
 export type ConsentInputResult =
   | { ok: true; fields: ConsentFields | null }
   | { ok: false; error: string };

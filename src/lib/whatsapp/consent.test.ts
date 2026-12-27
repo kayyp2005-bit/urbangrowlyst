@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import {
   applyInboundOptOut,
+  consentFieldsForImport,
   consentFieldsForStatus,
   isContactOptedIn,
   isContactSuppressed,
@@ -163,6 +164,71 @@ describe('resolveConsentInput', () => {
       ok: true,
       fields: { opt_in_status: 'unknown', do_not_contact: true },
     });
+  });
+});
+
+describe('consentFieldsForImport', () => {
+  const now = new Date('2026-12-27T10:00:00.000Z');
+  const optedOut = {
+    opt_in_status: 'opted_out' as const,
+    do_not_contact: true,
+    opt_in_at: '2026-01-01T00:00:00.000Z',
+    opt_out_at: '2026-02-01T00:00:00.000Z',
+  };
+
+  it('never re-opts an opted-out contact from a CSV opted_in or unknown cell', () => {
+    expect(consentFieldsForImport('opted_in', optedOut, now)).toBeNull();
+    expect(consentFieldsForImport('unknown', optedOut, now)).toBeNull();
+  });
+
+  it('never clears do_not_contact on an existing contact', () => {
+    const dnc = { opt_in_status: 'opted_in' as const, do_not_contact: true };
+    expect(consentFieldsForImport('opted_in', dnc, now)).toBeNull();
+    expect(consentFieldsForImport('unknown', dnc, now)).toBeNull();
+  });
+
+  it('still lets a CSV opt_out tighten an opted-in contact', () => {
+    expect(
+      consentFieldsForImport(
+        'opted_out',
+        { opt_in_status: 'opted_in', do_not_contact: false },
+        now
+      )
+    ).toMatchObject({
+      opt_in_status: 'opted_out',
+      do_not_contact: true,
+      opt_out_at: now.toISOString(),
+    });
+  });
+
+  it('returns null when the CSV has no consent cell or repeats the stored consent', () => {
+    const existing = {
+      opt_in_status: 'opted_in' as const,
+      do_not_contact: false,
+      opt_in_at: '2026-01-01T00:00:00.000Z',
+      opt_out_at: null,
+    };
+    expect(consentFieldsForImport(undefined, existing, now)).toBeNull();
+    expect(consentFieldsForImport(null, existing, now)).toBeNull();
+    expect(consentFieldsForImport('opted_in', existing, now)).toBeNull();
+  });
+
+  it('lets a CSV update a non-suppressed contact to opted_in or unknown', () => {
+    expect(
+      consentFieldsForImport(
+        'opted_in',
+        { opt_in_status: 'unknown', do_not_contact: false },
+        now
+      )
+    ).toMatchObject({ opt_in_status: 'opted_in', do_not_contact: false });
+
+    expect(
+      consentFieldsForImport(
+        'unknown',
+        { opt_in_status: 'opted_in', do_not_contact: false },
+        now
+      )
+    ).toMatchObject({ opt_in_status: 'unknown', do_not_contact: false });
   });
 });
 

@@ -12,7 +12,10 @@ import {
   type AudienceConfig,
   type CsvAudienceRow,
 } from '@/lib/broadcast-audience';
-import { consentFieldsForStatus } from '@/lib/whatsapp/consent';
+import {
+  consentFieldsForImport,
+  consentFieldsForStatus,
+} from '@/lib/whatsapp/consent';
 import {
   BROADCAST_BATCH_DELAY_MS,
   BROADCAST_BATCH_SIZE,
@@ -280,24 +283,13 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       if (key) byKey.set(key, c);
     }
 
-    // An explicit consent column in the CSV also updates contacts that
-    // already exist, so re-uploading an audience can opt people in/out.
+    // An explicit consent column can tighten consent on existing contacts,
+    // but consentFieldsForImport never lifts an opt-out / DNC flag.
     for (const [key, row] of uniqueByKey) {
-      if (!row.optInStatus) continue;
       const current = byKey.get(key);
       if (!current) continue;
-      const fields = consentFieldsForStatus(row.optInStatus, {
-        opt_in_at: current.opt_in_at ?? null,
-        opt_out_at: current.opt_out_at ?? null,
-      });
-      if (
-        current.opt_in_status === fields.opt_in_status &&
-        Boolean(current.do_not_contact) === fields.do_not_contact &&
-        (current.opt_in_at ?? null) === fields.opt_in_at &&
-        (current.opt_out_at ?? null) === fields.opt_out_at
-      ) {
-        continue;
-      }
+      const fields = consentFieldsForImport(row.optInStatus, current);
+      if (!fields) continue;
       const { error: consentError } = await supabase
         .from('contacts')
         .update(fields)

@@ -13,6 +13,7 @@ import {
   type ParsedContactRow,
 } from '@/lib/contacts/parse-contact-csv';
 import {
+  consentFieldsForImport,
   consentFieldsForStatus,
   type OptInStatus,
 } from '@/lib/whatsapp/consent';
@@ -315,16 +316,13 @@ export function ImportModal({
         }
         skipped++;
         if (row.optInStatus) {
-          const fields = consentFieldsForStatus(row.optInStatus, {
+          const fields = consentFieldsForImport(row.optInStatus, {
+            opt_in_status: match.opt_in_status,
+            do_not_contact: match.do_not_contact,
             opt_in_at: match.opt_in_at,
             opt_out_at: match.opt_out_at,
           });
-          const unchanged =
-            match.opt_in_status === fields.opt_in_status &&
-            Boolean(match.do_not_contact) === fields.do_not_contact &&
-            (match.opt_in_at ?? null) === fields.opt_in_at &&
-            (match.opt_out_at ?? null) === fields.opt_out_at;
-          if (!unchanged) consentUpdates.push({ id: match.id, fields });
+          if (fields) consentUpdates.push({ id: match.id, fields });
         }
       }
       for (const update of consentUpdates) {
