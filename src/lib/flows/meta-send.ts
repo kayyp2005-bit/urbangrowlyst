@@ -22,6 +22,11 @@ import {
   hasOpenServiceWindow,
   WINDOW_CLOSED_MESSAGE,
 } from '@/lib/whatsapp/send-window'
+import {
+  evaluateSendingHealth,
+  SENDING_HEALTH_SELECT,
+  type SendingHealthSnapshot,
+} from '@/lib/whatsapp/send-health'
 
 const t = getT('LibErrors')
 
@@ -37,10 +42,14 @@ const t = getT('LibErrors')
 export async function loadAccountMetaCredentials(
   db: ReturnType<typeof supabaseAdmin>,
   accountId: string,
-): Promise<{ phoneNumberId: string; accessToken: string }> {
+): Promise<{
+  phoneNumberId: string
+  accessToken: string
+  sendingHealth: SendingHealthSnapshot
+}> {
   const { data: config, error: configErr } = await db
     .from('whatsapp_config')
-    .select('phone_number_id, access_token')
+    .select(`phone_number_id, access_token, ${SENDING_HEALTH_SELECT}`)
     .eq('account_id', accountId)
     .single()
   if (configErr || !config) {
@@ -49,6 +58,7 @@ export async function loadAccountMetaCredentials(
   return {
     phoneNumberId: config.phone_number_id,
     accessToken: decrypt(config.access_token),
+    sendingHealth: config as SendingHealthSnapshot,
   }
 }
 
@@ -84,6 +94,9 @@ async function engineSendBase(
   }
 
   const creds = await loadAccountMetaCredentials(db, args.accountId)
+
+  const gate = evaluateSendingHealth(creds.sendingHealth)
+  if (!gate.allowed) throw new Error(gate.reason)
 
   const waMessageId = await sendWithPhoneVariants(
     db,

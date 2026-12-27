@@ -16,6 +16,7 @@ import {
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 import { isAccountBlocked } from '@/lib/agency/billing'
+import { loadStoredSendingHealthGate } from '@/lib/whatsapp/send-health'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -41,6 +42,7 @@ interface DispatchArgs {
  *
  * Eligibility gates (any → silent no-op):
  *   - AI off / auto-reply disabled for the account
+ *   - the number is paused for sending health
  *   - a human agent is assigned (they own the thread)
  *   - auto-reply was disabled for this conversation (prior handoff)
  *   - the per-conversation reply cap is reached
@@ -67,6 +69,14 @@ export async function dispatchInboundToAiReply(
     // Suspended workspaces cannot use AI. The webhook already skips the
     // dispatch, but this keeps the rule intact for direct callers.
     if (await isAccountBlocked(db, accountId)) return
+
+    const healthGate = await loadStoredSendingHealthGate(db, accountId)
+    if (!healthGate.allowed) {
+      console.warn(
+        `[ai auto-reply] sending paused — skipping inbound: ${healthGate.reason}`,
+      )
+      return
+    }
 
     const config = await loadAiConfig(db, accountId)
     if (!config || !config.autoReplyEnabled) return

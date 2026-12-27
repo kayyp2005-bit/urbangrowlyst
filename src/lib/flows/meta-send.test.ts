@@ -12,6 +12,7 @@ const h = vi.hoisted(() => {
     },
     inserted: [] as Record<string, unknown>[],
     conversationUpdates: [] as Record<string, unknown>[],
+    health: {} as Record<string, unknown>,
   };
 
   const db = {
@@ -55,7 +56,11 @@ const h = vi.hoisted(() => {
         single: async () => {
           if (table === 'whatsapp_config') {
             return {
-              data: { phone_number_id: 'pn-1', access_token: 'token' },
+              data: {
+                phone_number_id: 'pn-1',
+                access_token: 'token',
+                ...h.state.health,
+              },
               error: null,
             };
           }
@@ -81,12 +86,14 @@ vi.mock('@/lib/whatsapp/meta-api', () => ({
   sendMediaMessage: vi.fn(async () => ({ messageId: 'wamid.flow-media' })),
   sendInteractiveButtons: vi.fn(async () => ({ messageId: 'wamid.flow-btn' })),
   sendInteractiveList: vi.fn(async () => ({ messageId: 'wamid.flow-list' })),
+  getPhoneNumberHealth: vi.fn(),
 }));
 
 import { engineSendMedia, engineSendText } from './meta-send';
 import { sendMediaMessage, sendTextMessage } from '@/lib/whatsapp/meta-api';
 import { CONTACT_OPTED_OUT_MESSAGE } from '@/lib/whatsapp/consent';
 import { WINDOW_CLOSED_MESSAGE } from '@/lib/whatsapp/send-window';
+import { QUALITY_RED_REASON } from '@/lib/whatsapp/send-health';
 
 const TEXT_ARGS = {
   accountId: 'acct-1',
@@ -107,6 +114,7 @@ beforeEach(() => {
   };
   h.state.inserted = [];
   h.state.conversationUpdates = [];
+  h.state.health = {};
 });
 
 describe('flows meta-send — ban-prevention gates', () => {
@@ -150,6 +158,26 @@ describe('flows meta-send — ban-prevention gates', () => {
       })
     ).rejects.toThrow(WINDOW_CLOSED_MESSAGE);
     expect(vi.mocked(sendMediaMessage)).not.toHaveBeenCalled();
+  });
+
+  it('rejects flow sends while the stored pause is active, before Meta or DB writes', async () => {
+    h.state.health = {
+      sending_paused_at: new Date().toISOString(),
+      sending_paused_until: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      sending_pause_reason: 'rate limited',
+    };
+
+    await expect(engineSendText(TEXT_ARGS)).rejects.toThrow('rate limited');
+    expect(vi.mocked(sendTextMessage)).not.toHaveBeenCalled();
+    expect(h.state.inserted).toHaveLength(0);
+  });
+
+  it('rejects flow sends on RED quality', async () => {
+    h.state.health = { health_state: 'connected', health_quality: 'RED' };
+
+    await expect(engineSendText(TEXT_ARGS)).rejects.toThrow(QUALITY_RED_REASON);
+    expect(vi.mocked(sendTextMessage)).not.toHaveBeenCalled();
+    expect(h.state.inserted).toHaveLength(0);
   });
 
   it('sends text and persists the bot row inside an open window', async () => {

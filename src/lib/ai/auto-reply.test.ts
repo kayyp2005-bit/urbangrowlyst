@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   engineSendText: vi.fn(),
   loadAccountMetaCredentials: vi.fn(),
   sendTypingIndicator: vi.fn(),
+  loadStoredSendingHealthGate: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
     autoResponders: [] as { id: string }[],
@@ -35,6 +36,9 @@ vi.mock('@/lib/flows/meta-send', () => ({
 }))
 vi.mock('@/lib/whatsapp/meta-api', () => ({
   sendTypingIndicator: h.sendTypingIndicator,
+}))
+vi.mock('@/lib/whatsapp/send-health', () => ({
+  loadStoredSendingHealthGate: h.loadStoredSendingHealthGate,
 }))
 vi.mock('./admin-client', () => ({
   supabaseAdmin: () => ({
@@ -139,6 +143,7 @@ beforeEach(() => {
     accessToken: 'tok',
   })
   h.sendTypingIndicator.mockResolvedValue(undefined)
+  h.loadStoredSendingHealthGate.mockResolvedValue({ allowed: true })
 })
 
 describe('dispatchInboundToAiReply — eligibility gates', () => {
@@ -250,6 +255,24 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.generateReply).not.toHaveBeenCalled()
     expect(h.engineSendText).not.toHaveBeenCalled()
     expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+  })
+
+  it('skips before the LLM, typing indicator, and reply-slot claim when sending is paused', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    h.loadStoredSendingHealthGate.mockResolvedValue({
+      allowed: false,
+      code: 'sending_paused',
+      reason: 'rate limited',
+    })
+
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.loadAiConfig).not.toHaveBeenCalled()
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+    expect(h.state.rpcCalls).toHaveLength(0)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 })
 
