@@ -153,8 +153,8 @@
         "unlimited": "No daily limit",
         "disconnected": "WhatsApp not connected",
         "unavailable": "Couldn't check your number",
-        "pausedTitle": "Bulk sending is paused",
-        "pausedBanner": "Bulk sending is paused to protect your WhatsApp number. Check the number's status before sending again.",
+        "pausedTitle": "Sending is paused",
+        "pausedBanner": "Sending is paused to protect your WhatsApp number. Check the number's status before sending again.",
         "pausedLink": "Open WhatsApp settings"
       },
       "attention": {

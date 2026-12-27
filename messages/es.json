@@ -153,8 +153,8 @@
         "unlimited": "Sin límite diario",
         "disconnected": "WhatsApp no conectado",
         "unavailable": "No se pudo comprobar tu número",
-        "pausedTitle": "El envío masivo está pausado",
-        "pausedBanner": "El envío masivo está pausado para proteger tu número de WhatsApp. Revisa el estado del número antes de volver a enviar.",
+        "pausedTitle": "El envío está pausado",
+        "pausedBanner": "El envío está pausado para proteger tu número de WhatsApp. Revisa el estado del número antes de volver a enviar.",
         "pausedLink": "Abrir ajustes de WhatsApp"
       },
       "attention": {

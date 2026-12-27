@@ -7,6 +7,7 @@ import {
   evaluateSendingHealth,
   HEALTH_FRESHNESS_MS,
   isRateLimitError,
+  loadStoredSendingHealthGate,
   pauseForRateLimit,
   QUALITY_RED_REASON,
   refreshSendingHealth,
@@ -346,5 +347,63 @@ describe('deriveHealthPauseUpdate', () => {
         now,
       })
     ).toBeNull();
+  });
+});
+
+describe('loadStoredSendingHealthGate', () => {
+  const now = new Date('2026-12-27T12:00:00.000Z');
+
+  function dbReturning(result: { data: unknown; error: { message: string } | null }) {
+    return {
+      from: vi.fn(() => {
+        const b = {
+          select: vi.fn(() => b),
+          eq: vi.fn(() => b),
+          maybeSingle: vi.fn(async () => result),
+        };
+        return b;
+      }),
+    } as unknown as SupabaseClient;
+  }
+
+  it('blocks from the stored pause snapshot without calling Meta', async () => {
+    const gate = await loadStoredSendingHealthGate(
+      dbReturning({
+        data: {
+          sending_paused_at: '2026-12-27T11:30:00.000Z',
+          sending_paused_until: '2026-12-27T13:00:00.000Z',
+          sending_pause_reason: 'rate limited',
+        },
+        error: null,
+      }),
+      'acct-1',
+      now
+    );
+    expect(gate).toEqual({ allowed: false, code: 'sending_paused', reason: 'rate limited' });
+  });
+
+  it('blocks RED quality stored in the snapshot', async () => {
+    const gate = await loadStoredSendingHealthGate(
+      dbReturning({ data: { health_state: 'connected', health_quality: 'RED' }, error: null }),
+      'acct-1',
+      now
+    );
+    expect(gate).toMatchObject({ allowed: false, code: 'sending_paused' });
+  });
+
+  it('defers missing config or read errors to the caller', async () => {
+    await expect(
+      loadStoredSendingHealthGate(dbReturning({ data: null, error: null }), 'acct-1', now)
+    ).resolves.toEqual({ allowed: true });
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(
+      loadStoredSendingHealthGate(
+        dbReturning({ data: null, error: { message: 'db down' } }),
+        'acct-1',
+        now
+      )
+    ).resolves.toEqual({ allowed: true });
+    warn.mockRestore();
   });
 });

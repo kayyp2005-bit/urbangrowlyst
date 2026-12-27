@@ -25,11 +25,11 @@ export const BROADCAST_MIN_SAMPLE_FOR_RATE = 10;
 export const BROADCAST_MAX_FAILURE_RATE = 0.5;
 
 export const FAILURE_STREAK_REASON =
-  'Several messages in a row failed. Bulk sending was paused to protect your WhatsApp number.';
+  'Several messages in a row failed. Sending was paused to protect your WhatsApp number.';
 export const FAILURE_RATE_REASON =
-  'Half or more of recent messages failed. Bulk sending was paused to protect your WhatsApp number.';
+  'Half or more of recent messages failed. Sending was paused to protect your WhatsApp number.';
 export const RATE_LIMIT_REASON =
-  'Meta reported a rate or messaging limit. Bulk sending was paused temporarily to protect your WhatsApp number.';
+  'Meta reported a rate or messaging limit. Sending was paused temporarily to protect your WhatsApp number.';
 
 export function initBreaker(): BreakerState {
   return {

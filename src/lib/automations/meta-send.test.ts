@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
     do_not_contact: false,
   },
   windowOpen: true,
+  health: {} as Record<string, unknown>,
 }))
 
 vi.mock('@/lib/whatsapp/encryption', () => ({
@@ -45,7 +46,7 @@ vi.mock('./admin-client', () => ({
         },
         single: async () => {
           if (table === 'whatsapp_config') {
-            return { data: { phone_number_id: 'pn-1', access_token: 'token' }, error: null }
+            return { data: { phone_number_id: 'pn-1', access_token: 'token', ...state.health }, error: null }
           }
           return { data: null, error: null }
         },
@@ -66,6 +67,7 @@ import {
   CONTACT_OPTED_OUT_MESSAGE,
 } from '@/lib/whatsapp/consent'
 import { WINDOW_CLOSED_MESSAGE } from '@/lib/whatsapp/send-window'
+import { QUALITY_RED_REASON } from '@/lib/whatsapp/send-health'
 
 type FetchResult = { ok: boolean; json: () => Promise<unknown> }
 
@@ -121,6 +123,7 @@ beforeEach(() => {
     do_not_contact: false,
   }
   state.windowOpen = true
+  state.health = {}
   vi.stubGlobal('fetch', fetchMock)
 })
 
@@ -303,5 +306,29 @@ describe('automation send — ban-prevention gates', () => {
 
     await engineSendTemplate(SEND_ARGS)
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    {
+      label: 'an active timed pause',
+      health: {
+        sending_paused_at: new Date().toISOString(),
+        sending_paused_until: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+        sending_pause_reason: 'rate limited',
+      },
+      message: 'rate limited',
+    },
+    {
+      label: 'RED quality',
+      health: { health_state: 'connected', health_quality: 'RED' },
+      message: QUALITY_RED_REASON,
+    },
+  ])('blocks automation text and template sends on $label before Meta', async ({ health, message }) => {
+    state.health = health
+
+    await expect(engineSendText(SEND_TEXT_ARGS)).rejects.toThrow(message)
+    await expect(engineSendTemplate(SEND_ARGS)).rejects.toThrow(message)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(state.insertedMessage).toBeNull()
   })
 })

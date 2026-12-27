@@ -153,8 +153,8 @@
         "unlimited": "일일 한도 없음",
         "disconnected": "WhatsApp 연결 안 됨",
         "unavailable": "번호 상태를 확인하지 못했습니다",
-        "pausedTitle": "대량 발송이 일시 중지되었습니다",
-        "pausedBanner": "WhatsApp 번호를 보호하기 위해 대량 발송이 일시 중지되었습니다. 다시 보내기 전에 번호 상태를 확인하세요.",
+        "pausedTitle": "발송이 일시 중지되었습니다",
+        "pausedBanner": "WhatsApp 번호를 보호하기 위해 발송이 일시 중지되었습니다. 다시 보내기 전에 번호 상태를 확인하세요.",
         "pausedLink": "WhatsApp 설정 열기"
       },
       "attention": {

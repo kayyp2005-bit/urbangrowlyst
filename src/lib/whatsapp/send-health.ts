@@ -8,13 +8,13 @@ import {
 
 export const SEND_PAUSED_CODE = 'sending_paused';
 export const SEND_PAUSED_MESSAGE =
-  'Bulk sending is paused to protect your WhatsApp number. Resolve the health or limit issue before sending again.';
+  'Sending is paused to protect your WhatsApp number. Resolve the health or limit issue before sending again.';
 
 export const HEALTH_FRESHNESS_MS = 5 * 60 * 1000;
 export const RATE_LIMIT_PAUSE_MS = 30 * 60 * 1000;
 
 export const QUALITY_RED_REASON =
-  "Phone number quality is RED. Bulk sending is paused until Meta's quality rating recovers to GREEN or YELLOW.";
+  "Phone number quality is RED. Sending is paused until Meta's quality rating recovers to GREEN or YELLOW.";
 export const DISCONNECTED_REASON =
   'WhatsApp is disconnected. Reconnect it in Settings before sending.';
 
@@ -112,6 +112,27 @@ export function isRateLimitError(err: unknown): boolean {
   return /rate.?limit|too many (requests|messages)|messaging limit|spam|\b429\b/i.test(
     String(err)
   );
+}
+
+export const SENDING_HEALTH_SELECT =
+  'health_state, health_quality, health_checked_at, sending_paused_at, sending_paused_until, sending_pause_code, sending_pause_reason';
+
+export async function loadStoredSendingHealthGate(
+  db: SupabaseClient,
+  accountId: string,
+  now: Date = new Date()
+): Promise<SendHealthGate> {
+  const { data, error } = await db
+    .from('whatsapp_config')
+    .select(SENDING_HEALTH_SELECT)
+    .eq('account_id', accountId)
+    .maybeSingle();
+  if (error) {
+    console.warn('[send-health] stored health lookup failed:', error.message);
+    return { allowed: true };
+  }
+  if (!data) return { allowed: true };
+  return evaluateSendingHealth(data as SendingHealthSnapshot, now);
 }
 
 export function pausePatch(

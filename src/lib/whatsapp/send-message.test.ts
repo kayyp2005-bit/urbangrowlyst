@@ -213,7 +213,7 @@ function sendPathDb(
   templateRows: unknown[],
   captured: CapturedWrites,
   contact: Record<string, unknown> = { id: 'ct-1', phone: '+15551234567' },
-  opts: { windowOpen?: boolean } = {}
+  opts: { windowOpen?: boolean; health?: Record<string, unknown> } = {}
 ): SupabaseClient {
   const conversation = {
     id: 'cv-1',
@@ -223,6 +223,7 @@ function sendPathDb(
     id: 'cfg-1',
     phone_number_id: 'pn-1',
     access_token: 'token',
+    ...(opts.health ?? {}),
   };
 
   return {
@@ -647,6 +648,81 @@ describe('sendMessageToConversation — ban-prevention gates', () => {
       })
     ).resolves.toMatchObject({ whatsappMessageId: 'wamid.text' });
     expect(vi.mocked(sendTextMessage)).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects text and template sends with 423 sending_paused while a timed pause is active', async () => {
+    const { sendTextMessage } = await import('@/lib/whatsapp/meta-api');
+    vi.mocked(sendTextMessage).mockClear();
+    sendTemplateMessage.mockClear();
+    const captured: CapturedWrites = {};
+    const db = sendPathDb(
+      [TEMPLATE_ROW],
+      captured,
+      { id: 'ct-1', phone: '+15551234567', opt_in_status: 'opted_in' },
+      {
+        health: {
+          sending_paused_at: new Date().toISOString(),
+          sending_paused_until: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+          sending_pause_reason: 'rate limited',
+        },
+      }
+    );
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'text',
+        contentText: 'hi',
+      })
+    ).rejects.toMatchObject({ code: 'sending_paused', status: 423, message: 'rate limited' });
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'template',
+        templateName: 'order_update',
+      })
+    ).rejects.toMatchObject({ code: 'sending_paused', status: 423, message: 'rate limited' });
+
+    expect(vi.mocked(sendTextMessage)).not.toHaveBeenCalled();
+    expect(sendTemplateMessage).not.toHaveBeenCalled();
+    expect(captured.message).toBeUndefined();
+  });
+
+  it('rejects RED quality even when no timed pause is active', async () => {
+    const db = sendPathDb([], {}, { id: 'ct-1', phone: '+15551234567', opt_in_status: 'opted_in' }, {
+      health: { health_state: 'connected', health_quality: 'RED' },
+    });
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'text',
+        contentText: 'hi',
+      })
+    ).rejects.toMatchObject({ code: 'sending_paused', status: 423 });
+  });
+
+  it('allows sends after a timed pause expires when quality is healthy', async () => {
+    const captured: CapturedWrites = {};
+    const db = sendPathDb([], captured, { id: 'ct-1', phone: '+15551234567', opt_in_status: 'opted_in' }, {
+      health: {
+        health_state: 'connected',
+        health_quality: 'GREEN',
+        sending_paused_at: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
+        sending_paused_until: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+        sending_pause_code: 'rate_limit',
+        sending_pause_reason: 'rate limited',
+      },
+    });
+
+    await expect(
+      sendMessageToConversation(db, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'text',
+        contentText: 'hi',
+      })
+    ).resolves.toMatchObject({ whatsappMessageId: 'wamid.text' });
   });
 });
 

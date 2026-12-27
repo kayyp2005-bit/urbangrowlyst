@@ -63,6 +63,11 @@ import {
   WINDOW_CLOSED_CODE,
   WINDOW_CLOSED_MESSAGE,
 } from '@/lib/whatsapp/send-window';
+import {
+  evaluateSendingHealth,
+  SEND_PAUSED_CODE,
+  type SendingHealthSnapshot,
+} from '@/lib/whatsapp/send-health';
 
 export const MEDIA_KINDS = ['image', 'video', 'document', 'audio'] as const;
 export const VALID_MESSAGE_TYPES = [
@@ -321,6 +326,13 @@ export async function sendMessageToConversation(
       'WhatsApp not configured. Please set up your WhatsApp integration first.',
       400
     );
+  }
+
+  // Ban prevention: honor the stored sending-health snapshot (active pause,
+  // disconnected, RED quality) before any outbound send reaches Meta.
+  const gate = evaluateSendingHealth(config as SendingHealthSnapshot);
+  if (!gate.allowed) {
+    throw new SendMessageError(SEND_PAUSED_CODE, gate.reason, 423);
   }
 
   const accessToken = decrypt(config.access_token);

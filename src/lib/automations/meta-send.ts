@@ -26,6 +26,10 @@ import {
   CONSENT_REQUIRED_MESSAGE,
   isContactOptedIn,
 } from '@/lib/whatsapp/consent'
+import {
+  evaluateSendingHealth,
+  type SendingHealthSnapshot,
+} from '@/lib/whatsapp/send-health'
 
 const t = getT('LibErrors')
 
@@ -152,6 +156,11 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   }
 
   const accessToken = decrypt(config.access_token)
+
+  // Ban prevention: honor the stored sending-health snapshot (active pause,
+  // disconnected, RED quality) before any outbound send reaches Meta.
+  const gate = evaluateSendingHealth(config as SendingHealthSnapshot)
+  if (!gate.allowed) throw new Error(gate.reason)
 
   // Local template row. A missing row is fine: the send still goes
   // out, we just can't reconstruct the text the customer saw.
