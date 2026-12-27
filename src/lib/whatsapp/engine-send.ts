@@ -12,13 +12,14 @@ import { getT } from '@/lib/i18n/translate';
 import {
   CONTACT_OPTED_OUT_MESSAGE,
   isContactSuppressed,
+  type ContactConsentLike,
 } from '@/lib/whatsapp/consent';
 
 const t = getT('LibErrors');
 
 // Send plumbing shared by the Flows and automation engines.
 
-export interface EngineContact {
+export interface EngineContact extends ContactConsentLike {
   id: string;
   phone: string | null;
   wa_user_id: string | null;

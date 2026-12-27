@@ -22,6 +22,10 @@ import {
   hasOpenServiceWindow,
   WINDOW_CLOSED_MESSAGE,
 } from '@/lib/whatsapp/send-window'
+import {
+  CONSENT_REQUIRED_MESSAGE,
+  isContactOptedIn,
+} from '@/lib/whatsapp/consent'
 
 const t = getT('LibErrors')
 
@@ -125,12 +129,16 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
 
   const recipient = await resolveEngineRecipient(db, input)
 
-  // Free-form automation text needs an inbound customer message within
-  // the last 24 hours; approved templates are exempt.
-  if (
-    input.kind !== 'template' &&
-    !(await hasOpenServiceWindow(db, input.conversationId))
-  ) {
+  // An automation template needs explicit opt-in unless the customer
+  // messaged within 24 hours; free-form text needs the open window.
+  if (input.kind === 'template') {
+    if (
+      !isContactOptedIn(recipient.contact) &&
+      !(await hasOpenServiceWindow(db, input.conversationId))
+    ) {
+      throw new Error(CONSENT_REQUIRED_MESSAGE)
+    }
+  } else if (!(await hasOpenServiceWindow(db, input.conversationId))) {
     throw new Error(WINDOW_CLOSED_MESSAGE)
   }
 

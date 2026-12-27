@@ -61,7 +61,10 @@ vi.mock('./admin-client', () => ({
 }))
 
 import { engineSendTemplate, engineSendText } from './meta-send'
-import { CONTACT_OPTED_OUT_MESSAGE } from '@/lib/whatsapp/consent'
+import {
+  CONSENT_REQUIRED_MESSAGE,
+  CONTACT_OPTED_OUT_MESSAGE,
+} from '@/lib/whatsapp/consent'
 import { WINDOW_CLOSED_MESSAGE } from '@/lib/whatsapp/send-window'
 
 type FetchResult = { ok: boolean; json: () => Promise<unknown> }
@@ -282,6 +285,23 @@ describe('automation send — ban-prevention gates', () => {
 
     await engineSendTemplate({ ...SEND_ARGS, params: [] })
 
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('blocks a template to an unknown-consent contact when the 24h window is closed', async () => {
+    state.contact = { ...state.contact, opt_in_status: 'unknown', do_not_contact: false }
+    state.windowOpen = false
+
+    await expect(engineSendTemplate(SEND_ARGS)).rejects.toThrow(CONSENT_REQUIRED_MESSAGE)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(state.insertedMessage).toBeNull()
+  })
+
+  it('allows a template to an unknown-consent contact while the 24h window is open', async () => {
+    state.contact = { ...state.contact, opt_in_status: 'unknown', do_not_contact: false }
+    state.windowOpen = true
+
+    await engineSendTemplate(SEND_ARGS)
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })
