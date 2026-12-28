@@ -40,6 +40,22 @@ export interface PresenceRow {
 }
 
 /**
+ * True when a request failed in the fetch layer (offline, DNS hiccup,
+ * dropped connection) rather than reaching the server — e.g. Chrome's
+ * "TypeError: Failed to fetch", Firefox's "NetworkError when attempting
+ * to fetch resource.", Safari's "Load failed" or Node's "fetch failed".
+ * Callers should treat these as transient connectivity blips.
+ */
+export function isTransportError(
+  message: string | null | undefined,
+): boolean {
+  if (!message) return false;
+  return /failed to fetch|networkerror|load failed|fetch failed|network request failed|network connection was lost/i.test(
+    message,
+  );
+}
+
+/**
  * Derive the user-facing presence for a member. A missing row, or a
  * heartbeat staler than OFFLINE_AFTER_MS, reads as offline; otherwise
  * the member's last reported status (online / away) stands.

@@ -4,6 +4,7 @@ import {
   OFFLINE_AFTER_MS,
   derivePresence,
   formatLastSeen,
+  isTransportError,
   presenceLabel,
   summarize,
 } from "./presence";
@@ -83,5 +84,27 @@ describe("summarize", () => {
 
   it("returns zeroes for an empty roster", () => {
     expect(summarize([])).toEqual({ online: 0, away: 0, offline: 0 });
+  });
+});
+
+describe("isTransportError", () => {
+  it("recognizes browser and Node fetch failures", () => {
+    expect(isTransportError("TypeError: Failed to fetch")).toBe(true);
+    expect(isTransportError("Failed to fetch")).toBe(true);
+    expect(
+      isTransportError("TypeError: NetworkError when attempting to fetch resource."),
+    ).toBe(true);
+    expect(isTransportError("TypeError: Load failed")).toBe(true);
+    expect(isTransportError("fetch failed")).toBe(true);
+  });
+
+  it("does not classify RPC or configuration errors as transport failures", () => {
+    expect(isTransportError("No account for caller")).toBe(false);
+    expect(isTransportError("permission denied for function touch_presence")).toBe(
+      false,
+    );
+    expect(isTransportError("")).toBe(false);
+    expect(isTransportError(null)).toBe(false);
+    expect(isTransportError(undefined)).toBe(false);
   });
 });

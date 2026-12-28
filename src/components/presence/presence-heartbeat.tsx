@@ -4,7 +4,12 @@ import { useEffect, useRef } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { HEARTBEAT_MS, IDLE_AFTER_MS, type StoredPresence } from "@/lib/presence";
+import {
+  HEARTBEAT_MS,
+  IDLE_AFTER_MS,
+  isTransportError,
+  type StoredPresence,
+} from "@/lib/presence";
 
 /**
  * PresenceHeartbeat — headless. Mount ONCE per signed-in dashboard tab
@@ -60,10 +65,14 @@ export function PresenceHeartbeat() {
         p_status: currentStatus(),
       });
       if (error && !cancelled) {
-        // Non-fatal: presence is best-effort. A transport failure while the
-        // browser is offline is expected; the online listener retries as soon
-        // as the connection returns. Only log real RPC/configuration errors.
-        if (typeof navigator !== "undefined" && navigator.onLine) {
+        // Non-fatal: presence is best-effort. Transport failures (offline,
+        // DNS hiccups, dropped connections) are expected and retried by the
+        // interval / online listener. Only log real RPC/configuration errors.
+        // navigator.onLine alone isn't enough — it stays true when the
+        // network path to Supabase is down.
+        const offline =
+          typeof navigator !== "undefined" && !navigator.onLine;
+        if (!offline && !isTransportError(error.message)) {
           console.error("[PresenceHeartbeat] touch_presence failed:", error.message);
         }
       }
