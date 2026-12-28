@@ -23,7 +23,7 @@ Make **UrbanGrowlyst** the single product name across the repository and the app
 
 ## Constraints / non-goals
 
-- Keep `LICENSE` untouched (MIT, Copyright (c) 2026 Arnas Donauskas). MIT requires the notice to travel with the code.
+- Keep `LICENSE` untouched (MIT copyright and permission notice). MIT requires the notice to travel with the code.
 - Do not rewrite git history or erase commit provenance.
 - Do not disturb pre-existing uncommitted work beyond references required to keep it compiling; keep it uncommitted.
 - Existing live demo account emails in Supabase Auth are account data, not code; not migrated.
