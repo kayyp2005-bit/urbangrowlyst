@@ -250,7 +250,6 @@ export function ReplyDemo() {
   const [run, setRun] = useState(0)
 
   useEffect(() => {
-    setStage("waiting")
     const writing = setTimeout(() => setStage("writing"), 1400)
     const posted = setTimeout(() => setStage("posted"), 3200)
     return () => {
@@ -329,7 +328,10 @@ export function ReplyDemo() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setRun((n) => n + 1)}
+                  onClick={() => {
+                    setStage("waiting")
+                    setRun((n) => n + 1)
+                  }}
                   className="inline-flex items-center gap-1.5 border-b border-ink/40 pb-0.5 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/60 hover:text-tomato"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
