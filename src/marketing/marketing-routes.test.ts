@@ -43,7 +43,28 @@ describe("merged marketing route wiring", () => {
     expect(existsSync(join(SRC, "app", "robots.ts"))).toBe(true);
     expect(existsSync(join(SRC, "app", "sitemap.ts"))).toBe(true);
     expect(existsSync(join(SRC, "app", "not-found.tsx"))).toBe(true);
+    expect(existsSync(join(SRC, "app", "(marketing)", "not-found.tsx"))).toBe(true);
+    expect(existsSync(join(SRC, "app", "(marketing)", "[...not-found]", "page.tsx"))).toBe(true);
+    expect(existsSync(join(SRC, "app", "(marketing)", "[...not-found]", "layout.tsx"))).toBe(true);
     expect(existsSync(join(SRC, "app", "page.tsx"))).toBe(false);
+  });
+
+  it("routes unmatched URLs into the marketing not-found boundary instead of the root one", async () => {
+    const catchAll = readFileSync(join(SRC, "app", "(marketing)", "[...not-found]", "page.tsx"), "utf8");
+    expect(catchAll).toMatch(/from ["']next\/navigation["']/);
+    expect(catchAll).toMatch(/\bnotFound\(\)/);
+
+    vi.doMock("next/navigation", () => ({
+      notFound: () => {
+        throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
+      },
+    }));
+    try {
+      const { default: CatchAllNotFound } = await import("@/app/(marketing)/[...not-found]/page");
+      expect(() => CatchAllNotFound()).toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    } finally {
+      vi.doUnmock("next/navigation");
+    }
   });
 
   it("keeps the CRM auth and dashboard routes in place", () => {

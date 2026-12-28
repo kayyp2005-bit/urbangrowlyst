@@ -1,4 +1,6 @@
 import React from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -51,15 +53,42 @@ describe("MarketingShell", () => {
 });
 
 describe("branded 404", () => {
-  it("renders the Urban Growlyst 404 inside the marketing shell and is noindex", async () => {
-    const { default: NotFound, metadata } = await import("@/app/not-found");
+  it("renders the Urban Growlyst 404 inside the marketing layout and is noindex", async () => {
+    const { default: NotFound } = await import("@/app/(marketing)/not-found");
+    const { default: MarketingLayout } = await import("@/app/(marketing)/layout");
+    const { default: CatchAllLayout, metadata } = await import("@/app/(marketing)/[...not-found]/layout");
     expect(metadata.title).toEqual({ absolute: "Page not found | Urban Growlyst" });
-    expect(metadata.robots).toEqual({ index: false });
+    expect(metadata.description).toBe("Sorry, we couldn't find that page.");
+    // Clears the marketing layout's index/follow; Next injects noindex for 404s.
+    expect(metadata.robots).toBeNull();
+    expect(renderToStaticMarkup(<CatchAllLayout><p>Catch-all child</p></CatchAllLayout>)).toBe("<p>Catch-all child</p>");
 
-    const html = renderToStaticMarkup(<NotFound />);
-    expect(html).toContain("marketing-site grain");
+    const bare = renderToStaticMarkup(<NotFound />);
+    expect(bare).toContain("This page took a different route.");
+    expect(bare).toContain("Back to the shopfront");
+    expect(bare).toContain('href="/pricing"');
+    expect(bare).not.toContain("marketing-site grain");
+
+    const html = renderToStaticMarkup(
+      <MarketingLayout>
+        <NotFound />
+      </MarketingLayout>,
+    );
+    expect(html.match(/class="marketing-site grain/g)).toHaveLength(1);
     expect(html).toContain("This page took a different route.");
     expect(html).toContain("Back to the shopfront");
     expect(html).toContain('href="/pricing"');
+  });
+
+  it("keeps the root not-found free of the marketing client shell", async () => {
+    const source = readFileSync(join(process.cwd(), "src/app/not-found.tsx"), "utf8");
+    expect(source).not.toMatch(/@\/marketing\/|framer-motion|marketing-shell|floating-actions|navbar/);
+
+    const { default: RootNotFound } = await import("@/app/not-found");
+    const html = renderToStaticMarkup(<RootNotFound />);
+    expect(html).not.toContain("marketing-site grain");
+    expect(html).not.toContain("This page took a different route.");
+    expect(html).toContain("Page not found");
+    expect(html).toContain('href="/"');
   });
 });
