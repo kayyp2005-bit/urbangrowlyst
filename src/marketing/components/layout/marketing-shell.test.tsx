@@ -49,3 +49,17 @@ describe("MarketingShell", () => {
     expect(metadata.icons).toMatchObject({ apple: "/apple-icon.png" });
   });
 });
+
+describe("branded 404", () => {
+  it("renders the Urban Growlyst 404 inside the marketing shell and is noindex", async () => {
+    const { default: NotFound, metadata } = await import("@/app/not-found");
+    expect(metadata.title).toEqual({ absolute: "Page not found | Urban Growlyst" });
+    expect(metadata.robots).toEqual({ index: false });
+
+    const html = renderToStaticMarkup(<NotFound />);
+    expect(html).toContain("marketing-site grain");
+    expect(html).toContain("This page took a different route.");
+    expect(html).toContain("Back to the shopfront");
+    expect(html).toContain('href="/pricing"');
+  });
+});
