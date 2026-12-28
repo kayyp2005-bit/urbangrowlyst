@@ -28,7 +28,7 @@ vi.mock('@/lib/auth/session-user', () => ({
 import { GET } from './route';
 
 const DAY = 24 * 60 * 60 * 1000;
-const ADMIN_EMAIL = 'admin@wacrm.local';
+const ADMIN_EMAIL = 'admin@urbangrowlyst.local';
 const ADMIN_SESSION = {
   ok: true as const,
   user: { id: 'admin-1', email: ADMIN_EMAIL },

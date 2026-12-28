@@ -1,5 +1,5 @@
 // Seeds a self-contained demo workspace for a cake shop ("Sugar & Crumb Cake Studio").
-// Run from the wacrm repo root:  node scripts/seed-cake-demo.mjs
+// Run from the UrbanGrowlyst repo root:  node scripts/seed-cake-demo.mjs
 // Safe to re-run: it removes the previous demo users/workspace first.
 import fs from 'node:fs'
 import path from 'node:path'

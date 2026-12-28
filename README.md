@@ -1,216 +1,139 @@
-# wacrm — open-source WhatsApp CRM
+# UrbanGrowlyst
 
-> Free, MIT-licensed, self-hosted CRM for WhatsApp® — shared inbox,
-> contacts, sales pipelines, broadcasts, and no-code automations on the
-> official WhatsApp Business API. Fork it, brand it, host it.
+**Self-hosted WhatsApp CRM for growing teams.** Shared inbox, contacts, sales
+pipelines, broadcasts, automations, and AI replies on the official WhatsApp
+Business API.
 
-**Website and docs: [wacrm.tech](https://wacrm.tech?utm_source=github&utm_medium=readme)** ·
-[Docs](https://wacrm.tech/docs?utm_source=github&utm_medium=readme) ·
-[Compare with Kommo, Trengo, Chatwoot and others](https://wacrm.tech/alternatives?utm_source=github&utm_medium=readme) ·
-[Guides](https://wacrm.tech/blog?utm_source=github&utm_medium=readme)
-
-<p align="center">
-  <a href="https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST">
-    <img src="./.github/assets/hostinger-deploy.png" alt="Ship your Node.js app in one click — Deploy to Hostinger" width="900">
-  </a>
-</p>
-
+[![CI](https://github.com/kayyp2005-bit/urbangrowlyst/actions/workflows/ci.yml/badge.svg)](https://github.com/kayyp2005-bit/urbangrowlyst/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-violet.svg)](./LICENSE)
-[![CI](https://github.com/ArnasDon/wacrm/actions/workflows/ci.yml/badge.svg)](https://github.com/ArnasDon/wacrm/actions/workflows/ci.yml)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ecf8e?logo=supabase)](https://supabase.com)
-[![Stars](https://img.shields.io/github/stars/ArnasDon/wacrm?style=social)](https://github.com/ArnasDon/wacrm/stargazers)
-[![Deploy on Hostinger](https://img.shields.io/badge/Deploy_on-Hostinger-673DE6?logo=hostinger&logoColor=white)](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST)
 
-This repo is the product — clone or fork it to run your own CRM. The
-website, self-host docs and comparison guides are at
-[wacrm.tech](https://wacrm.tech?utm_source=github&utm_medium=readme).
+UrbanGrowlyst gives a team one place to manage WhatsApp conversations,
+customers, campaigns, and follow-up. It runs on your own Supabase project and
+your own Meta WhatsApp Business app, so your data, domain, and branding stay
+under your control.
 
-> **Not to be confused with** the WACRM Chrome extension, the WACRM
-> Shopify app or wacrm.net. Those are separate products with a similar
-> name; this project is the open-source one at wacrm.tech.
+## What you get
 
-## How wacrm compares
-
-| | wacrm | Hosted WhatsApp CRMs (Kommo, Trengo, respond.io, WATI) |
-|---|---|---|
-| Licence | MIT, free | Proprietary subscription |
-| Where your data lives | Your own Supabase project | The vendor's cloud |
-| Per-seat fees | None | Usually per seat or per plan tier |
-| WhatsApp connection | Official Business API (Cloud API) | Official Business API |
-| Public API | Included | Often limited to higher plans |
-
-Detailed, sourced head-to-heads, including where each competitor is
-the better pick: [wacrm vs Kommo](https://wacrm.tech/blog/wacrm-vs-kommo?utm_source=github&utm_medium=readme) ·
-[vs Trengo](https://wacrm.tech/blog/wacrm-vs-trengo?utm_source=github&utm_medium=readme) ·
-[vs Chatwoot](https://wacrm.tech/blog/wacrm-vs-chatwoot?utm_source=github&utm_medium=readme) ·
-[vs respond.io](https://wacrm.tech/blog/wacrm-vs-respond-io?utm_source=github&utm_medium=readme) ·
-[vs WATI](https://wacrm.tech/blog/wacrm-vs-wati?utm_source=github&utm_medium=readme) ·
-[vs Interakt](https://wacrm.tech/blog/wacrm-vs-interakt?utm_source=github&utm_medium=readme) ·
-[best open-source WhatsApp CRMs](https://wacrm.tech/blog/best-open-source-whatsapp-crm?utm_source=github&utm_medium=readme)
-
-## What you get out of the box
-
-- **Shared inbox** on the official WhatsApp Business API — multiple
-  agents working one number, per-conversation assignment, status, and
-  notes.
-- **Contacts + tags + custom fields**, CSV import, deduplication.
+- **Shared inbox** on the official WhatsApp Business API — multiple agents on
+  one number, per-conversation assignment, status, notes, and a contact panel.
+- **Contacts, tags, and custom fields** with CSV import, deduplication, and
+  consent tracking.
 - **Sales pipelines** (Kanban) with deals linked to conversations.
-- **Broadcasts** with Meta-approved templates, delivery + read
-  tracking, per-recipient variable substitution.
-- **No-code automations** — triggers on inbound messages, new
-  contacts, keywords, or schedule; conditional branches, waits,
-  tags, webhooks. Visual builder.
-- **AI reply assistant** — bring your own OpenAI or Anthropic key
-  (stored encrypted; no per-seat AI fee, your data stays yours).
-  One-click AI-drafted replies in the inbox, plus an optional
-  auto-reply bot with a per-conversation cap and clean human handoff.
-  Add a **knowledge base** (FAQs, policies, product docs) and it
-  answers from your own content — hybrid retrieval (Postgres full-text,
-  or semantic pgvector when an embeddings key is set).
-- **Real-time dashboard** — response times, daily volume, pipeline
-  value, cross-module activity feed.
-- **Team accounts** — invite teammates by link, role-based access
-  (owner / admin / agent / viewer), ownership transfer. Every install
-  is account-scoped, so one shared inbox can be staffed by a whole
-  team. Solo use stays single-user with zero setup.
-- **Account management** — email, password, avatar, global sign-out.
-- **Public REST API** (`/api/v1`) with scoped, revocable API keys —
-  build your own automations on top of your CRM. See
-  [docs/public-api.md](./docs/public-api.md).
-- **MCP server** — drive your CRM from Claude, Cursor, and other AI
-  assistants over the [Model Context Protocol](https://modelcontextprotocol.io).
-  Read-only by default, opt-in writes. See [docs/mcp.md](./docs/mcp.md)
-  (server in [`mcp-server/`](./mcp-server)).
-
-## Why fork this?
-
-This is a **template**, not a product. Forking means you get:
-
-- **Full ownership** — your code, your Supabase project, your domain,
-  your data. No SaaS lock-in, no seat pricing, no trust dance.
-- **Full customisation** — add the fields your team needs, remove the
-  modules you don't, redesign anything. The stack is boring on
-  purpose (Next.js + Supabase + Tailwind) so the learning curve is
-  short.
-- **Zero ops to start** — [Hostinger](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST)
-  Managed Node.js deploys a fork in a few clicks. No Docker, no
-  Kubernetes, no infra team needed.
-  ([See below ↓](#-deploy-on-hostinger-recommended))
-- **Real security primitives** — token encryption (AES-256-GCM), RLS
-  on every table, HMAC-verified webhooks, CSP, rate limiting, CI
-  typecheck/build on every PR.
-
-Not a framework. Not an SDK. A concrete, working CRM you can stand up
-in an afternoon and make yours.
+- **Broadcasts** using Meta-approved templates, delivery and read tracking,
+  per-recipient variables, and safety limits.
+- **No-code automations** — triggers for inbound messages, new contacts,
+  keywords, or schedules; conditions, waits, tags, and webhooks in a visual
+  builder.
+- **AI reply assistant** — bring your own OpenAI or Anthropic key (stored
+  encrypted). Generate one-click drafts in the inbox, or run an auto-reply bot
+  with a per-conversation cap and clean human handoff. Add a **knowledge base**
+  for answers grounded in your own content.
+- **Real-time dashboard** — response times, daily volume, pipeline value, and
+  an activity feed across modules.
+- **Team accounts** — invite teammates by link, assign roles
+  (owner / admin / agent / viewer), and transfer ownership.
+- **Agency console** — manage multiple client workspaces from `/agency`,
+  including account status, billing, payments, and password resets.
+- **Public REST API** (`/api/v1`) with scoped, revocable API keys
+  (`ug_live_…`). See [docs/public-api.md](./docs/public-api.md).
+- **MCP server** — drive your CRM from Claude, Cursor, and other AI assistants
+  over the [Model Context Protocol](https://modelcontextprotocol.io). See
+  [docs/mcp.md](./docs/mcp.md) and [`mcp-server/`](./mcp-server).
+- **Production-minded security** — AES-256-GCM token encryption, row-level
+  security on every table, HMAC-signed webhooks, CSP, rate limiting, and
+  sending guardrails.
 
 ## Quick start
 
+Requires **Node.js 22.12+**.
+
 ```bash
-# Fork on GitHub first: https://github.com/ArnasDon/wacrm → Fork
-git clone https://github.com/<your-username>/wacrm.git
-cd wacrm
+git clone https://github.com/kayyp2005-bit/urbangrowlyst.git
+cd urbangrowlyst
 npm install
-cp .env.example .env.local   # fill in Supabase + Meta creds
+cp .env.example .env.local   # fill in your Supabase + Meta credentials
 npm run dev
 ```
 
-Open <http://localhost:3000>. You'll be redirected to `/login` (or
+Open <http://localhost:3000>. You will be redirected to `/login` (or
 `/dashboard` if already signed in).
 
-The UI ships in English, Korean, Brazilian Portuguese and Spanish — set
-`NEXT_PUBLIC_APP_LOCALE` to `en`, `ko`, `pt` or `es` in `.env.local`
+1. Create a Supabase project and apply the SQL files in
+   `supabase/migrations/` in order.
+2. Fill in `.env.local` using the comments in `.env.example` as a guide.
+3. Connect your WhatsApp Business number under **Settings → WhatsApp**.
+
+The UI ships in English, Korean, Brazilian Portuguese, and Spanish. Set
+`NEXT_PUBLIC_APP_LOCALE` to `en`, `ko`, `pt`, or `es` in `.env.local`
 (catalogues live in `messages/`).
 
-Prefer containers? See [docs/docker.md](./docs/docker.md) for the
-Dockerfile + Docker Compose setup.
+### Docker
 
-## 🚀 Deploy on Hostinger (recommended)
+Container builds and Docker Compose are covered in
+[docs/docker.md](./docs/docker.md).
 
-<p align="center">
-  <a href="https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST">
-    <img src="./.github/assets/hostinger-deploy.png" alt="Ship your Node.js app in one click — Deploy to Hostinger" width="1000">
-  </a>
-</p>
-<p align="center">
-  <a href="https://wacrm.tech/docs/deployment-hostinger?utm_source=github&amp;utm_medium=readme">
-    <img src="https://img.shields.io/badge/Step--by--step_guide-wacrm.tech%2Fdocs-111?style=for-the-badge" alt="Step-by-step guide" height="44">
-  </a>
-</p>
+### Deployment
 
-**wacrm is built to run on [Hostinger](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST).**
-It's the path we test, document, and recommend — and the fastest way
-to get a production-grade CRM live without owning a VPS or a
-Kubernetes cluster.
-
-### Why Hostinger?
-
-| | |
-|---|---|
-| **One-click Git deploy** | Import the repo, push to `main`, Hostinger builds and ships it. No SSH, no Docker, no CI to wire up — this repo's own `main` deploys this way. |
-| **Managed Node.js** | Next.js 16 (App Router, server actions, ISR) runs out of the box on [Premium, Business, and Cloud](https://www.hostinger.com/web-apps-hosting?REFERRALCODE=WACRMHOST) shared plans. You don't manage Node versions, processes, or reverse proxies. |
-| **Free SSL + free domain** | Automatic Let's Encrypt on your custom domain (or a free one included with annual plans). HTTPS is on by default — required for the WhatsApp Business webhook. |
-| **Global CDN + LiteSpeed** | Static assets cached at the edge, dynamic routes served from LiteSpeed. Snappy dashboards out of the box, no Cloudflare setup required. |
-| **Env vars + logs in hPanel** | Set the Supabase keys, `ENCRYPTION_KEY` and `META_APP_SECRET` from the panel, or import your local `.env` file there. Nothing secret goes in the repo. Live application logs in the same UI. |
-| **DDoS protection + daily backups** | Built-in, no add-ons. The webhook endpoint is a public target — having protection at the edge matters. |
-| **Cheaper than a VPS** | Plans start at a few dollars a month — order-of-magnitude less than a comparable managed Node.js host, and you don't pay extra for the database (that's Supabase). |
-| **24/7 human support** | Live chat support in 20+ languages — useful when your CRM is the thing your team relies on to talk to customers. |
-
-### The one-minute version
-
-1. **Fork** this repo on GitHub.
-2. In **hPanel → Websites → Create site**, pick **Web App** and
-   import your fork. Hostinger detects Next.js and Node 22.
-3. Add your Supabase + Meta env vars on the **Review build settings**
-   screen.
-4. Click **Deploy**. A test deploy of `main` went live in 1 minute.
-   Every push to `main` after that redeploys.
-
-Full walkthrough with screenshots:
-**[wacrm.tech/docs/deployment-hostinger](https://wacrm.tech/docs/deployment-hostinger?utm_source=github&utm_medium=readme)**.
-
-> _Note: wacrm is MIT-licensed and runs anywhere Node.js does
-> (Vercel, Railway, your own VPS). Hostinger is recommended, not
-> required._
+UrbanGrowlyst runs anywhere Node.js 22 runs — a VPS, Docker, Vercel, Railway,
+or another Node host. Make sure `NEXT_PUBLIC_SITE_URL` is set to the public
+URL of your deployment so invite links and auth redirects point at the right
+domain.
 
 ## Documentation
 
-Full self-host documentation — Supabase migrations, WhatsApp Business
-API config, and production deploy — lives at
-**[wacrm.tech/docs](https://wacrm.tech/docs?utm_source=github&utm_medium=readme)**.
-
-Key pages:
-- [Getting started](https://wacrm.tech/docs/getting-started?utm_source=github&utm_medium=readme)
-- [Supabase setup](https://wacrm.tech/docs/supabase-setup?utm_source=github&utm_medium=readme)
-- [WhatsApp setup](https://wacrm.tech/docs/whatsapp-setup?utm_source=github&utm_medium=readme)
-- [Environment variables](https://wacrm.tech/docs/environment-variables?utm_source=github&utm_medium=readme)
-- [Deploy on Hostinger](https://wacrm.tech/docs/deployment-hostinger?utm_source=github&utm_medium=readme)
-- [Architecture](https://wacrm.tech/docs/architecture?utm_source=github&utm_medium=readme)
-- [Troubleshooting](https://wacrm.tech/docs/troubleshooting?utm_source=github&utm_medium=readme)
-- [WhatsApp connection troubleshooting](./docs/whatsapp-connection-troubleshooting.md)
-  — what each "Save Configuration" error means, and the Meta code /
-  trace id to quote to Meta support
-- [Several WABAs on one deployment](./docs/multi-waba.md) — one Meta
-  App or several; how `META_APP_SECRET` takes a comma-separated list
-- [Auth emails](./docs/auth-emails.md) — what Supabase must allow so
-  confirmation and password-reset links come back to *your* domain
-  instead of `localhost:3000`, and how `/auth/callback` handles them
+- [Public API reference](./docs/public-api.md) — authentication, scopes,
+  endpoints, and signed webhooks.
+- [MCP server](./docs/mcp.md) — connect AI assistants to your CRM; source is
+  in [`mcp-server/`](./mcp-server).
+- [Several WhatsApp Business Accounts on one deployment](./docs/multi-waba.md)
+- [WhatsApp connection troubleshooting](./docs/whatsapp-connection-troubleshooting.md) —
+  what each save error means and which Meta code to quote to support.
+- [Auth emails](./docs/auth-emails.md) — Supabase redirect URLs and custom
+  SMTP so confirmation and reset links return to your domain.
+- [Docker](./docs/docker.md) — image build, Compose, and runtime notes.
+- [AI model fallback and pre-written replies](./docs/ai-fallback.md) — how the
+  assistant handles provider failures and canned responses.
 
 ## Stack
 
-- **App** — Next.js 16 (App Router), React 19, TypeScript, Tailwind v4.
-- **Data** — Supabase (Postgres + Auth + Storage + RLS).
+- **App** — Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4.
+- **Data** — Supabase (Postgres, Auth, Storage, RLS).
 - **WhatsApp** — Meta Cloud API (official WhatsApp Business API).
+- **Tests** — Vitest.
+
+## Development
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Turbopack dev server on port 3000. |
+| `npm run test` | Run the Vitest suite. |
+| `npm run typecheck` | Run `tsc --noEmit`. |
+| `npm run lint` | Run ESLint. |
+| `npm run build` | Production build. |
+| `npm run format` | Format with Prettier. |
+| `npm run format:check` | Check formatting without writing. |
+
+The MCP server is a separate package:
+
+```bash
+cd mcp-server
+npm install
+npm run build
+npm run typecheck
+```
 
 ## Contributing
 
-This is a template, not a collaborative product — the expected flow is
-fork → customise → deploy, **not** upstream contribution. Bug reports
-and security issues are welcome; feature PRs often belong in your fork
-rather than here. Details in
-[`CONTRIBUTING.md`](./CONTRIBUTING.md) and
-[`.github/SECURITY.md`](./.github/SECURITY.md).
+Bug reports and focused pull requests are welcome. Open an issue or PR using
+the templates in [`.github/`](./.github), and read
+[`CONTRIBUTING.md`](./CONTRIBUTING.md) first.
+
+Please report security vulnerabilities privately through
+[GitHub Security Advisories](https://github.com/kayyp2005-bit/urbangrowlyst/security/advisories/new).
+See [`.github/SECURITY.md`](./.github/SECURITY.md).
 
 ## License
 
-[MIT](./LICENSE). Fork it, brand it, host it.
+[MIT](./LICENSE).

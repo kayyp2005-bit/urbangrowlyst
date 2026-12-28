@@ -1,6 +1,6 @@
 # MCP server
 
-wacrm ships a [Model Context Protocol](https://modelcontextprotocol.io)
+UrbanGrowlyst ships a [Model Context Protocol](https://modelcontextprotocol.io)
 server so you can drive your CRM from AI assistants — Claude Desktop,
 Claude Code, Cursor, and any other MCP client — in natural language:
 
@@ -8,28 +8,36 @@ Claude Code, Cursor, and any other MCP client — in natural language:
 > "Show the last five messages with +1 415 555 0123."
 > "Send the `order_update` template to that contact."
 
-It lives in [`mcp-server/`](../mcp-server) and is published to npm as
-[`wacrm-mcp`](https://www.npmjs.com/package/wacrm-mcp). Under the hood
-it's a thin wrapper over the [public API](./public-api.md), so every
-request is authenticated and scoped by your instance exactly like any
-other API call.
+It lives in [`mcp-server/`](../mcp-server) and builds to the `urbangrowlyst-mcp`
+package. Under the hood it's a thin wrapper over the
+[public API](./public-api.md), so every request is authenticated and scoped
+by your instance exactly like any other API call.
 
 ## Quick start
 
 1. Create an API key in the dashboard: **Settings → API keys**. Grant
    only the scopes your assistant needs (a read-only assistant only
-   needs the `*:read` scopes).
-2. Add the server to your MCP client config:
+   needs the `*:read` scopes). Keys start with `ug_live_`.
+2. Build the server:
+
+   ```bash
+   cd mcp-server
+   npm install
+   npm run build
+   ```
+
+3. Add the server to your MCP client config. Use the absolute path to
+   `mcp-server/dist/index.js` in your checkout:
 
    ```jsonc
    {
      "mcpServers": {
-       "wacrm": {
-         "command": "npx",
-         "args": ["-y", "wacrm-mcp"],
+       "urbangrowlyst": {
+         "command": "node",
+         "args": ["/absolute/path/to/urbangrowlyst/mcp-server/dist/index.js"],
          "env": {
-           "WACRM_BASE_URL": "https://crm.example.com",
-           "WACRM_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"
+           "URBANGROWLYST_BASE_URL": "https://crm.example.com",
+           "URBANGROWLYST_API_KEY": "ug_live_xxxxxxxxxxxxxxxxxxxxxxxx"
          }
        }
      }
@@ -37,8 +45,8 @@ other API call.
    ```
 
 That's **read-only** — the safe default. To let the assistant change
-data or send messages, add `"WACRM_ENABLE_WRITES": "true"` (and
-`"WACRM_ENABLE_BROADCASTS": "true"` for mass sends) to `env`.
+data or send messages, add `"URBANGROWLYST_ENABLE_WRITES": "true"` (and
+`"URBANGROWLYST_ENABLE_BROADCASTS": "true"` for mass sends) to `env`.
 
 ## What it exposes
 

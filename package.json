@@ -4,14 +4,14 @@
   "private": true,
   "description": "UrbanGrowlyst — WhatsApp CRM for growing teams, built on Next.js and Supabase.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
+  "author": "UrbanGrowlyst",
+  "homepage": "https://github.com/kayyp2005-bit/urbangrowlyst#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git"
+    "url": "git+https://github.com/kayyp2005-bit/urbangrowlyst.git"
   },
   "bugs": {
-    "url": "https://github.com/ArnasDon/wacrm/issues"
+    "url": "https://github.com/kayyp2005-bit/urbangrowlyst/issues"
   },
   "keywords": [
     "crm",

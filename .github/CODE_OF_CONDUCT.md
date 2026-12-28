@@ -11,8 +11,11 @@ that standard.
 If you witness or experience behaviour that violates the Code, please
 report it privately to the project maintainer:
 
-- Email: **a.donauskas@hostinger.com** with `[CRM template conduct]` in
-  the subject.
+- Open a private report through
+  [GitHub Security Advisories](https://github.com/kayyp2005-bit/urbangrowlyst/security/advisories/new)
+  with `[conduct]` in the title.
+- Or contact the maintainer directly on GitHub:
+  [@kayyp2005-bit](https://github.com/kayyp2005-bit).
 
 Reports are handled confidentially. Expect an acknowledgement within
 72 hours and a decision on next steps within a week.

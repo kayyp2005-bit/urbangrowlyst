@@ -15,7 +15,7 @@ import { GET } from './route';
 const ORIGINAL_ENV = process.env.AGENCY_ADMIN_EMAILS;
 
 beforeEach(() => {
-  process.env.AGENCY_ADMIN_EMAILS = 'admin@wacrm.local';
+  process.env.AGENCY_ADMIN_EMAILS = 'admin@urbangrowlyst.local';
 });
 
 afterEach(() => {
@@ -32,7 +32,7 @@ describe('GET /api/agency/me', () => {
   });
 
   it('returns true for an allowlisted agency admin', async () => {
-    h.session = { ok: true, user: { id: 'u-1', email: 'admin@wacrm.local' } };
+    h.session = { ok: true, user: { id: 'u-1', email: 'admin@urbangrowlyst.local' } };
     const res = await GET();
     expect(await res.json()).toEqual({ isAgencyAdmin: true });
   });
@@ -48,7 +48,7 @@ describe('GET /api/agency/me', () => {
 
   it('fails closed when AGENCY_ADMIN_EMAILS is unset', async () => {
     delete process.env.AGENCY_ADMIN_EMAILS;
-    h.session = { ok: true, user: { id: 'u-1', email: 'admin@wacrm.local' } };
+    h.session = { ok: true, user: { id: 'u-1', email: 'admin@urbangrowlyst.local' } };
     expect(await (await GET()).json()).toEqual({ isAgencyAdmin: false });
   });
 
@@ -57,7 +57,7 @@ describe('GET /api/agency/me', () => {
     h.session = { ok: true, user: { id: 'u-3', email: 'OPS@agency.com' } };
     expect(await (await GET()).json()).toEqual({ isAgencyAdmin: true });
 
-    h.session = { ok: true, user: { id: 'u-1', email: 'admin@wacrm.local' } };
+    h.session = { ok: true, user: { id: 'u-1', email: 'admin@urbangrowlyst.local' } };
     expect(await (await GET()).json()).toEqual({ isAgencyAdmin: false });
   });
 });

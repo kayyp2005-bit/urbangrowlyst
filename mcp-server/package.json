@@ -1,20 +1,20 @@
 {
-  "name": "wacrm-mcp",
+  "name": "urbangrowlyst-mcp",
   "version": "0.1.1",
-  "mcpName": "io.github.ArnasDon/wacrm-mcp",
-  "description": "Model Context Protocol (MCP) server for wacrm — drive your self-hosted WhatsApp CRM from Claude, Cursor, and other MCP clients.",
+  "mcpName": "io.github.kayyp2005-bit/urbangrowlyst-mcp",
+  "description": "Model Context Protocol (MCP) server for UrbanGrowlyst — drive your self-hosted WhatsApp CRM from Claude, Cursor, and other MCP clients.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
+  "author": "UrbanGrowlyst",
+  "homepage": "https://github.com/kayyp2005-bit/urbangrowlyst",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git",
+    "url": "git+https://github.com/kayyp2005-bit/urbangrowlyst.git",
     "directory": "mcp-server"
   },
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "wacrm",
+    "urbangrowlyst",
     "whatsapp",
     "crm",
     "claude",
@@ -25,7 +25,7 @@
     "node": ">=22.0.0"
   },
   "bin": {
-    "wacrm-mcp": "./dist/index.js"
+    "urbangrowlyst-mcp": "./dist/index.js"
   },
   "files": [
     "dist",

@@ -44,7 +44,7 @@ const OWNER_ID = '2edbf94d-b4f4-45f4-9758-abf8750d44a1';
 
 const ADMIN_SESSION = {
   ok: true as const,
-  user: { id: 'admin-1', email: 'admin@wacrm.local' },
+  user: { id: 'admin-1', email: 'admin@urbangrowlyst.local' },
 };
 const CLIENT_SESSION = {
   ok: true as const,
@@ -73,7 +73,7 @@ function post(id: string) {
 
 beforeEach(() => {
   __resetRateLimitForTests();
-  process.env.AGENCY_ADMIN_EMAILS = 'admin@wacrm.local';
+  process.env.AGENCY_ADMIN_EMAILS = 'admin@urbangrowlyst.local';
   h.session = ADMIN_SESSION;
   seed();
   h.updateUserById.mockReset();

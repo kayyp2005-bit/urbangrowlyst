@@ -26,21 +26,21 @@ describe('isAgencyAdminEmail', () => {
   });
 
   it('never falls back to a default address when the env var is unset or blank', () => {
-    expect(isAgencyAdminEmail('admin@wacrm.local', undefined)).toBe(false);
-    expect(isAgencyAdminEmail('ADMIN@WACRM.LOCAL', '')).toBe(false);
-    expect(isAgencyAdminEmail('admin@wacrm.local', ' , , ')).toBe(false);
+    expect(isAgencyAdminEmail('admin@urbangrowlyst.local', undefined)).toBe(false);
+    expect(isAgencyAdminEmail('ADMIN@URBANGROWLYST.LOCAL', '')).toBe(false);
+    expect(isAgencyAdminEmail('admin@urbangrowlyst.local', ' , , ')).toBe(false);
     expect(isAgencyAdminEmail('owner@sugarandcrumb.demo', '')).toBe(false);
   });
 
   it('never matches missing or blank emails', () => {
-    expect(isAgencyAdminEmail(null, 'admin@wacrm.local')).toBe(false);
-    expect(isAgencyAdminEmail(undefined, 'admin@wacrm.local')).toBe(false);
-    expect(isAgencyAdminEmail('', 'admin@wacrm.local')).toBe(false);
-    expect(isAgencyAdminEmail('   ', 'admin@wacrm.local')).toBe(false);
+    expect(isAgencyAdminEmail(null, 'admin@urbangrowlyst.local')).toBe(false);
+    expect(isAgencyAdminEmail(undefined, 'admin@urbangrowlyst.local')).toBe(false);
+    expect(isAgencyAdminEmail('', 'admin@urbangrowlyst.local')).toBe(false);
+    expect(isAgencyAdminEmail('   ', 'admin@urbangrowlyst.local')).toBe(false);
   });
 
   it('replaces the default once the env var lists any email', () => {
-    expect(isAgencyAdminEmail('admin@wacrm.local', 'me@agency.com')).toBe(false);
+    expect(isAgencyAdminEmail('admin@urbangrowlyst.local', 'me@agency.com')).toBe(false);
     expect(isAgencyAdminEmail('me@agency.com', 'me@agency.com')).toBe(true);
   });
 });

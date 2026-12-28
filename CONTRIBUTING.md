@@ -1,124 +1,89 @@
-# Using this template
+# Contributing to UrbanGrowlyst
 
-This is a **template repository**, not a collaborative product. The
-expected flow is:
+Thanks for your interest in improving UrbanGrowlyst. This guide covers the
+local setup, the checks we expect before a pull request, and how to report
+issues.
 
-1. **Fork** it to your own GitHub account or organisation.
-2. **Deploy** the fork — see [`docs/`](./docs/README.md).
-3. **Customise** your fork. Rebrand, add the features you need, remove
-   the ones you don't, swap hosting, change the schema.
+## Reporting bugs and requesting features
 
-You **don't** need to send changes back upstream. The fact that your
-fork diverges is the whole point — the upstream is deliberately
-opinionated about stack, UX, and scope, and your fork is where those
-opinions become yours.
+- Search [existing issues](https://github.com/kayyp2005-bit/urbangrowlyst/issues)
+  first so we don't duplicate work.
+- Open a bug report or feature request using the
+  [issue templates](https://github.com/kayyp2005-bit/urbangrowlyst/issues/new/choose).
+- Include the commit or version, your runtime (local dev, Docker, Vercel, or
+  another Node host), and the steps to reproduce. Scrub tokens and personal
+  data from logs and screenshots.
+- For security vulnerabilities, **do not open a public issue**. Follow the
+  private disclosure process in [`.github/SECURITY.md`](./.github/SECURITY.md).
 
-## Fork and run
+## Local development
+
+Requires Node.js 22.12+ and npm.
 
 ```bash
-# 1. Fork on GitHub: https://github.com/ArnasDon/wacrm → Fork
-# 2. Clone your fork
-git clone https://github.com/<your-username>/wacrm.git
-cd wacrm
-
-cp .env.example .env.local   # fill in Supabase + Meta creds
+git clone https://github.com/kayyp2005-bit/urbangrowlyst.git
+cd urbangrowlyst
 npm install
+cp .env.example .env.local   # fill in Supabase + Meta credentials
 npm run dev
 ```
 
-Full setup (Supabase migrations, WhatsApp Business API, deploy) lives in
-[`docs/`](./docs/README.md).
+Apply the SQL files in `supabase/migrations/` to your Supabase project in
+order. The app starts at <http://localhost:3000>.
 
-## Keeping your fork up to date
-
-Pull in upstream bug fixes and security patches periodically:
+The MCP server is a separate package in `mcp-server/`:
 
 ```bash
-git remote add upstream https://github.com/ArnasDon/wacrm.git  # once
-git fetch upstream
-git checkout main
-git merge upstream/main     # or: git rebase upstream/main
-# Resolve any conflicts (likely in areas you've customised), then push
-git push origin main
+cd mcp-server
+npm install
+npm run typecheck
+npm run build
 ```
 
-If you've made heavy local customisations, rebasing can surface
-conflicts every time you pull. Pinning to a specific upstream tag and
-updating on your schedule is a valid alternative.
+## Pull requests
 
-## Reporting bugs in the upstream template
+1. Branch from the latest `main` and keep each PR focused on one logical
+   change.
+2. Add or update tests for behavior changes. Bug fixes should include a test
+   that fails before the fix.
+3. Run the checks locally before pushing:
 
-If you find a bug in the upstream code — not one you introduced in your
-fork — please file it using the
-[bug report](https://github.com/ArnasDon/wacrm/issues/new?template=bug_report.yml)
-template. Including the commit SHA, the runtime (Hostinger / Vercel /
-local / other), and logs will get to a fix fastest.
+   ```bash
+   npm run test
+   npm run typecheck
+   npm run lint
+   ```
 
-## Reporting security issues
+   Run `npm run build` as well when you change routing, configuration, or
+   other build-sensitive code. If you touched `mcp-server/`, run its
+   `npm run typecheck` and `npm run build` too.
+4. Fill in the pull request template, especially the **Test plan** section.
+   Describe what you ran and what you observed.
+5. Keep commit messages concise and imperative on the first line; use the body
+   to explain *why* the change is needed.
 
-**Do not file security issues publicly.** Follow the private flow in
-[SECURITY.md](./.github/SECURITY.md).
-
-## Upstream pull requests
-
-Not the primary flow, but welcome in specific cases:
-
-- **Security fixes** — always welcome, please follow SECURITY.md first
-  for disclosure.
-- **Bug fixes** that match upstream intent (crash, correctness,
-  documentation errors, typos) — land quickly.
-- **Small improvements** (accessibility, obvious UX nits) — usually
-  welcome, open an issue first to check alignment.
-
-Less likely to land:
-
-- **New features.** The template's scope is intentionally narrow. A
-  "great idea for a CRM" is often a great idea for *your* CRM — i.e.
-  your fork — but would dilute the template for the next forker.
-- **Stack changes** (different ORM, different UI kit, different auth
-  provider). These belong in a fork, not upstream.
-- **Opinionated refactors** without a concrete correctness or
-  performance motivation.
-
-If you do send a PR, the usual rules apply:
-
-- Branch off the latest `main` (don't push to a merged branch — commits
-  end up orphaned).
-- Run `npm run typecheck` and `npm run format` locally first.
-- Fill in the PR template, especially the **Test plan**.
-- One logical change per PR.
-- Commit-message first line is imperative + terse; the body explains
-  the *why*, the diff shows the *what*.
-
-Expect a review within a few days. PRs opened without an issue may be
-closed — open the issue first to align.
-
-## If you maintain a public fork
-
-- Rebrand. The "CRM Template for WhatsApp" name, favicon, and
-  `wacrm.tech` URL belong to the upstream project; please swap them
-  for your own before putting your deployment in front of users.
-- Keep the MIT [`LICENSE`](./LICENSE) file — that's how the template's
-  permissions travel with the code. Attribution in a `README` section
-  is appreciated but not required.
-- You are free to re-license additions to your fork however you like.
-
-## Dev-loop reference
-
-Even if you never send a PR upstream, these are the scripts you'll use
-in your fork:
+## Development scripts
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Turbopack dev server on port 3000. |
-| `npm run build` | Production build. Next also runs its own typecheck here. |
-| `npm run typecheck` | `tsc --noEmit`. Fast TS-only pass. |
+| `npm run build` | Production build (includes Next.js type checks). |
+| `npm run test` | Run the Vitest suite once. |
+| `npm run test:watch` | Run Vitest in watch mode. |
+| `npm run typecheck` | Fast TypeScript check (`tsc --noEmit`). |
 | `npm run lint` | ESLint. |
 | `npm run format` | Prettier write. |
-| `npm run format:check` | Prettier in check-only mode. Useful in CI. |
+| `npm run format:check` | Prettier check mode. |
 
-## Licensing
+## Code style
 
-This template is MIT ([`LICENSE`](./LICENSE)). Anything you contribute
-upstream is assumed to be MIT too. Your fork's additions are yours to
-license however you like.
+- Keep changes consistent with the surrounding code and naming.
+- Prefer focused edits over wide refactors in a bug-fix PR.
+- New dependencies should be justified in the PR description.
+- When changing API behavior, update the relevant file in [`docs/`](./docs).
+
+## License
+
+UrbanGrowlyst is released under the MIT License ([`LICENSE`](./LICENSE)). By
+contributing, you agree that your contributions are licensed under the same
+terms. Please keep the [`LICENSE`](./LICENSE) file intact.

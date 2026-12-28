@@ -42,7 +42,7 @@ const ADMIN_ID = 'c4fae186-9816-4533-a0bd-5fd4e030a711';
 
 const ADMIN_SESSION = {
   ok: true as const,
-  user: { id: ADMIN_ID, email: 'admin@wacrm.local' },
+  user: { id: ADMIN_ID, email: 'admin@urbangrowlyst.local' },
 };
 const CLIENT_SESSION = {
   ok: true as const,
@@ -87,7 +87,7 @@ function post(id: string, body: unknown) {
 
 beforeEach(() => {
   __resetRateLimitForTests();
-  process.env.AGENCY_ADMIN_EMAILS = 'admin@wacrm.local';
+  process.env.AGENCY_ADMIN_EMAILS = 'admin@urbangrowlyst.local';
   h.session = ADMIN_SESSION;
   seed();
   defaultRpc = vi.fn(async (name: string, args: Record<string, unknown>) => {

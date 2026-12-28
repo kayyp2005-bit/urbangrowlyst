@@ -42,7 +42,7 @@ const DEMO_ID = 'b1a9e636-660d-4119-9bd2-bf7a729d7431';
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 const OWNER_ID = '2edbf94d-b4f4-45f4-9758-abf8750d44a1';
 const STAFF_ID = '11111111-2222-4333-8444-555555555555';
-const ADMIN_EMAIL = 'admin@wacrm.local';
+const ADMIN_EMAIL = 'admin@urbangrowlyst.local';
 
 const ADMIN_SESSION = {
   ok: true as const,
