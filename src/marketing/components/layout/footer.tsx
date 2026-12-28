@@ -116,11 +116,19 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-paper/20 py-5 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-paper/20 py-5 text-xs text-paper/50 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>
-          <p className="font-mono uppercase tracking-[0.12em]">Made in Mumbai</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/login" className="font-mono uppercase tracking-[0.12em] text-paper/70 transition-colors hover:text-marigold">
+              Log in
+            </Link>
+            <Link href="/signup" className="font-mono uppercase tracking-[0.12em] text-marigold transition-colors hover:text-paper">
+              Sign up
+            </Link>
+            <p className="font-mono uppercase tracking-[0.12em]">Made in Mumbai</p>
+          </div>
         </div>
       </div>
     </footer>

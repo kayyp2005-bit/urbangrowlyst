@@ -90,6 +90,13 @@ export default function HomePage() {
                 className="shadow-[4px_4px_0_var(--marigold)] hover:shadow-[5px_5px_0_var(--marigold)]"
               />
               <Link
+                href="/signup"
+                className="group inline-flex items-center justify-center gap-2.5 border-2 border-ink bg-marigold px-6 py-4 font-sans text-base font-bold leading-none text-ink shadow-[4px_4px_0_var(--paper-light)] transition-all duration-150 hover:-translate-y-px hover:bg-paper-light hover:shadow-[5px_5px_0_var(--paper-light)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--paper-light)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marigold/40 sm:text-lg"
+              >
+                Sign up
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+              <Link
                 href="/how-it-works"
                 className="inline-flex items-center gap-2 border-b-2 border-paper pb-1 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-paper transition-colors hover:border-marigold hover:text-marigold"
               >
