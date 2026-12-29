@@ -3,12 +3,41 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { createClient } from "@/lib/supabase/client";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { CheckCircle, KeyRound, ArrowLeft } from "lucide-react";
+
+// Password-recovery links have to work in whatever browser or device
+// opens the email (requested on a laptop, clicked in the phone's mail
+// app). The app's shared @supabase/ssr browser client is PKCE-only: it
+// binds the link to a one-time verifier kept in the requesting
+// browser's cookies, so a link opened anywhere else fails at
+// /auth/callback with "PKCE code verifier not found". Request the
+// recovery without a PKCE challenge (implicit flow) instead; Supabase
+// then returns the recovery session to /reset-password in the URL
+// fragment, which that page adopts no matter where the link was opened.
+// A distinct storage key keeps this throwaway client from colliding
+// with the session client.
+function sendPasswordResetEmail(email: string, redirectTo: string) {
+  const recovery = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      auth: {
+        flowType: "implicit",
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+        storageKey: "urbangrowlyst-password-recovery",
+      },
+    },
+  );
+
+  return recovery.auth.resetPasswordForEmail(email, { redirectTo });
+}
 
 export default function ForgotPasswordPage() {
   const t = useTranslations("ForgotPasswordPage");
@@ -16,21 +45,21 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const supabase = createClient();
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
-    // The emailed link returns to /auth/callback, which exchanges it for
-    // a recovery session and forwards to /reset-password (issue #592).
-    // Supabase must allow this origin under Authentication → URL
-    // Configuration → Redirect URLs, or it silently falls back to its
-    // Site URL; see docs/auth-emails.md.
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
-    });
+    // The emailed link returns to /auth/callback, which hands the
+    // recovery session to /reset-password (issue #592). Supabase must
+    // allow this origin under Authentication → URL Configuration →
+    // Redirect URLs, or it silently falls back to its Site URL; see
+    // docs/auth-emails.md.
+    const { error } = await sendPasswordResetEmail(
+      email,
+      `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
+    );
 
     if (error) {
       setError(error.message);

@@ -27,6 +27,8 @@ default `?code=` (PKCE) and `?token_hash=&type=` from a customised
 template — validates `next` so it can only point at a same-origin path,
 and redirects with a *relative* `Location`, so it works unchanged
 behind Cloudflare Tunnel, nginx, Hostinger, Vercel or any other proxy.
+Password-reset requests skip PKCE on purpose (see below) so the link
+works in whatever browser or device opens the email.
 
 ## What Supabase needs
 
@@ -85,18 +87,27 @@ additional_redirect_urls = ["http://localhost:3000/**"]
 
 ## Opening the link on another device
 
-The default flow is PKCE: the browser that *requested* the email holds
-a one-time code verifier in a cookie, and `/auth/callback` needs it to
-complete the exchange. Open the link on a different device or browser
-and the callback lands on `/login` with a message saying the link
-couldn't be used. Two things to know:
+**Password reset links work in any browser or device.** `/forgot-password`
+asks Supabase for the recovery email without a PKCE challenge (implicit
+flow), so nothing is bound to the browser that requested it. Supabase
+returns the recovery session in the URL fragment
+(`/reset-password#access_token=…`); `/auth/callback` forwards a
+credential-less `next=/reset-password` visit to `/reset-password`, and
+that page adopts the fragment into the normal cookie session and scrubs
+it from the address bar. Links are still single-use and time-limited,
+and opening the same link twice (or a mail scanner prefetching it)
+consumes the token — always use the newest email.
 
-- **Email confirmation still succeeded.** Supabase verified the address
-  before redirecting; the user can simply sign in.
-- **Password reset must be finished in the same browser** it was
-  requested from — or request a new link there.
+Sign-up confirmation links still use PKCE (the default
+`{{ .ConfirmationURL }}` template): the browser that created the account
+holds a one-time code verifier in a cookie that `/auth/callback` needs
+to mint a session. Open the link on a different device or browser and
+the callback lands on `/login` with a message saying the link couldn't
+be used — but **the email address is still confirmed**, so the user can
+simply sign in.
 
-To make links device-independent, switch the Supabase email templates
+To make *every* emailed link device-independent — including sign-up
+confirmation — switch the Supabase email templates
 (**Authentication → Email Templates**) to the token-hash form, which
 `/auth/callback` also accepts:
 
@@ -117,8 +128,8 @@ your production origin.
 |---|---|
 | Link in the email is `http://localhost:3000…` in production | Site URL still at its default and/or your origin missing from Redirect URLs (see above). On self-hosted: `SITE_URL` in the Docker `.env`. |
 | Link points at the right domain but a 404 | You're on a build older than the one that added `/auth/callback` and `/reset-password`. Update your fork. |
-| `/login` says the link expired | Links are single-use and time-limited (Supabase default: 1 hour for recovery). Request a new one. |
-| `/login` says the link couldn't be used | Opened in a different browser than the one that requested it (PKCE), or already used. See the section above. |
+| `/login` says the link expired | Links are single-use and time-limited (Supabase default: 1 hour for recovery). Request a new one, and open only the newest email. |
+| `/login` says the link couldn't be used | Already used, a reset link requested before the cross-browser reset fix (open the newest email), or a sign-up confirmation opened in a different browser than the one that signed up (the address is verified — just sign in). See the section above. |
 | Link works on localhost but not through a tunnel/proxy | Should not happen — the callback redirects with a relative `Location`. Check that your proxy forwards the `/auth/callback` path and its query string untouched. |
 
 ## Related

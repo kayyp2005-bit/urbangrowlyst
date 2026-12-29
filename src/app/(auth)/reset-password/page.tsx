@@ -3,12 +3,14 @@
 // ============================================================
 // /reset-password — the form the password-reset email leads to.
 //
-// The emailed link lands on /auth/callback, which exchanges it for a
-// session and 303s here. So on arrival the visitor either has a
-// recovery session (show the form) or doesn't (the link was spent,
-// expired, or opened in a browser without the PKCE verifier cookie —
-// say so, with a way to request a new one). Bouncing to /login with
-// no explanation was the locked-out experience issue #592 describes.
+// The emailed link lands on /auth/callback, which forwards to this
+// page. On arrival the visitor either has a recovery session (show the
+// form) or doesn't (the link was spent or expired — say so, with a way
+// to request a new one). Links requested by /forgot-password deliver
+// the session in the URL fragment (implicit flow, works in any
+// browser); PKCE / token-hash links arrive with the session in cookies
+// written by /auth/callback. Bouncing to /login with no explanation was
+// the locked-out experience issue #592 describes.
 //
 // Not gated by the middleware on purpose: the "expired" state must be
 // reachable signed-out, and a signed-in visitor must not be redirected
@@ -18,7 +20,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { parseRecoveryFragment } from "@/lib/auth/recovery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +33,43 @@ type Status = "checking" | "ready" | "expired" | "done";
 
 const FIELD_LABEL =
   "font-mono text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
+
+// Recovery adoption starts once per page load, even though React
+// StrictMode runs mount effects twice in development. The first run
+// parses and scrubs the hash synchronously, so without this cache the
+// second run would see no fragment and ask getUser() while setSession()
+// is still in flight — and wrongly report a valid link as expired.
+let recoveryAdoption: Promise<Status> | null = null;
+
+function adoptRecoveryFragment(supabase: SupabaseClient): Promise<Status> | null {
+  if (recoveryAdoption) return recoveryAdoption;
+
+  // Recovery links requested by /forgot-password arrive with the
+  // session in the URL fragment (implicit flow), so the link works in
+  // whatever browser or device opened the email. The shared SSR client
+  // is PKCE-only and ignores fragments, so adopt the tokens here.
+  const recovery = parseRecoveryFragment(window.location.hash);
+  if (!recovery) return null;
+
+  // Scrub the tokens from the address bar and history before any await.
+  window.history.replaceState(
+    window.history.state,
+    "",
+    window.location.pathname + window.location.search,
+  );
+
+  recoveryAdoption =
+    recovery.kind === "error"
+      ? Promise.resolve<Status>("expired")
+      : supabase.auth
+          .setSession({
+            access_token: recovery.accessToken,
+            refresh_token: recovery.refreshToken,
+          })
+          .then(({ error }) => (error ? "expired" : "ready"));
+
+  return recoveryAdoption;
+}
 
 export default function ResetPasswordPage() {
   const t = useTranslations("ResetPasswordPage");
@@ -42,11 +83,26 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     let cancelled = false;
-    // The callback wrote the session cookies server-side; the browser
-    // client reads them here. No user → the link didn't yield a session.
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!cancelled) setStatus(user ? "ready" : "expired");
-    });
+    const settle = (next: Status) => {
+      if (!cancelled) setStatus(next);
+    };
+
+    async function resolveSession() {
+      const adoption = adoptRecoveryFragment(supabase);
+      if (adoption) {
+        settle(await adoption);
+        return;
+      }
+
+      // PKCE / token-hash links were exchanged server-side by
+      // /auth/callback, which wrote the session cookies.
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      settle(user ? "ready" : "expired");
+    }
+
+    resolveSession();
     return () => {
       cancelled = true;
     };

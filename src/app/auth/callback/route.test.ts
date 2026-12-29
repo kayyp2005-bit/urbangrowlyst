@@ -98,6 +98,17 @@ describe('GET /auth/callback', () => {
     expect(res.headers.get('location')).toBe('/login?error=link_invalid');
   });
 
+  it('forwards a credential-less recovery pass-through to /reset-password so its fragment survives', async () => {
+    // Implicit-flow recovery links put the session in the URL fragment.
+    // The server cannot see it, so the browser must land on
+    // /reset-password for the page to adopt it.
+    const res = await GET(request('next=%2Freset-password'));
+
+    expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/reset-password');
+  });
+
   it('emits a relative Location so the redirect works behind a reverse proxy', async () => {
     const res = await GET(request('code=abc&next=%2Fjoin%2Ftoken-1'));
     expect(res.headers.get('location')).toBe('/join/token-1');
