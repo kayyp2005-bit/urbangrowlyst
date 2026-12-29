@@ -256,7 +256,7 @@ export default function AgencyAccountPage() {
           <CardContent>
             {owner ? (
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary-text">
                   {initialsOf(owner.name, owner.email)}
                 </div>
                 <div className="min-w-0">
@@ -266,7 +266,7 @@ export default function AgencyAccountPage() {
                   {owner.email ? (
                     <a
                       href={`mailto:${owner.email}`}
-                      className="mt-0.5 inline-flex items-center gap-1.5 text-sm break-all text-primary hover:underline"
+                      className="mt-0.5 inline-flex items-center gap-1.5 text-sm break-all text-primary-text hover:underline"
                     >
                       <Mail className="h-3.5 w-3.5 shrink-0" />
                       {owner.email}
@@ -338,7 +338,7 @@ export default function AgencyAccountPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
                 <Users className="h-4 w-4" />
               </span>
               {t('detail.membersTitle')}

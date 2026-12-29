@@ -185,7 +185,7 @@ export function InviteMemberDialog({
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-popover-foreground">
-                <Sparkles className="size-4 text-primary" />
+                <Sparkles className="size-4 text-primary-text" />
                 {t('inviteCreated')}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">
@@ -209,20 +209,18 @@ export function InviteMemberDialog({
                 <Button
                   type="button"
                   onClick={copyToClipboard}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground shrink-0"
                 >
                   <Copy className="size-4" />
                   {t('copy')}
                 </Button>
               </div>
 
-              {/* Higher-contrast amber than the original 10% / amber-200.
-                  Reviewed against slate-900 to meet WCAG AAA for body
-                  text (target ratio 7:1). Border bumped to /50, bg to
-                  /15, foreground promoted to amber-100 for the strong
-                  intro, amber-200 for the body. */}
-              <div className="rounded-md border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs text-amber-200">
-                <strong className="font-semibold text-amber-100">
+              {/* Warning notice: semantic warning tokens keep body copy
+                  and the strong intro legible on both Paper and Night
+                  press. */}
+              <div className="rounded-md border border-status-warning/50 bg-status-warning/10 px-3 py-2 text-xs text-foreground">
+                <strong className="font-semibold text-foreground">
                   {t('saveLinkNow')}
                 </strong>{' '}
                 {t('saveLinkHint')}
@@ -251,7 +249,7 @@ export function InviteMemberDialog({
             <DialogFooter className="bg-popover border-border">
               <Button
                 onClick={() => onOpenChange(false)}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                className="bg-primary hover:bg-primary-hover text-primary-foreground"
               >
                 {t('done')}
               </Button>
@@ -335,7 +333,7 @@ export function InviteMemberDialog({
               <Button
                 onClick={handleCreate}
                 disabled={submitting}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                className="bg-primary hover:bg-primary-hover text-primary-foreground"
               >
                 {submitting ? (
                   <>

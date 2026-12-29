@@ -43,16 +43,16 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
 const STAGE_COLORS = [
-  "#3b82f6",
-  "#6366f1",
-  "#8b5cf6",
-  "#ec4899",
-  "#f43f5e",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#14b8a6",
-  "#06b6d4",
+  "#2a6f7f",
+  "#17402f",
+  "#7a4a63",
+  "#a8452c",
+  "#d5482b",
+  "#b87a1e",
+  "#e8ac3a",
+  "#1f5c43",
+  "#4f7d6b",
+  "#9a8f80",
 ];
 
 interface PipelineSettingsProps {
@@ -249,9 +249,9 @@ export function PipelineSettings({
                 {t("cancel")}
               </Button>
               <Button
+                variant="destructive"
                 onClick={handleDeletePipeline}
                 disabled={deleting}
-                className="bg-red-600 text-white hover:bg-red-700"
               >
                 {deleting ? t("deleting") : t("deletePipelineBtn")}
               </Button>
@@ -358,8 +358,9 @@ export function PipelineSettings({
 
             <DialogFooter className="border-border bg-popover/50">
               <Button
+                variant="destructive"
                 onClick={() => setShowDeleteConfirm(true)}
-                className="mr-auto bg-red-600 text-white hover:bg-red-700"
+                className="mr-auto"
               >
                 {t("deletePipeline")}
               </Button>
@@ -373,7 +374,7 @@ export function PipelineSettings({
               <Button
                 onClick={handleSave}
                 disabled={saving || !name.trim()}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 {saving ? t("saving") : t("saveChanges")}
               </Button>

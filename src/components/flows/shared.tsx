@@ -112,7 +112,7 @@ export const NODE_META: Record<
   send_buttons: {
     slugSeed: 'Send buttons',
     icon: ListChecks,
-    color: 'text-primary',
+    color: 'text-primary-text',
     category: 'messaging',
   },
   send_list: {

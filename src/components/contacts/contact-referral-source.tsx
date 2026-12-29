@@ -45,7 +45,7 @@ export function ContactReferralSourceLine({
           href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="inline-flex shrink-0 items-center gap-0.5 font-medium text-foreground hover:text-primary"
+          className="inline-flex shrink-0 items-center gap-0.5 font-medium text-foreground hover:text-primary-text"
         >
           {sourceLabel}
           <ExternalLink className="size-3" />

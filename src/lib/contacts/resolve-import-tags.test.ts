@@ -210,7 +210,7 @@ describe('resolveImportTagIds', () => {
 
     expect(result.tagIdByKey.get('fresh')).toBe('t-new');
     expect(calls.inserts).toEqual([
-      [{ user_id: 'user', account_id: 'acc', name: 'fresh', color: '#3b82f6' }],
+      [{ user_id: 'user', account_id: 'acc', name: 'fresh', color: '#d5482b' }],
     ]);
     expect(calls.deletedIds).toEqual([]);
   });

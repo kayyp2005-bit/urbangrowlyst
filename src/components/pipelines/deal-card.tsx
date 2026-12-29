@@ -42,17 +42,17 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
         e.stopPropagation();
         onEdit(deal);
       }}
-      className={`group relative w-full cursor-pointer rounded-xl border border-border/50 bg-muted/70 pl-4 pr-3 py-3 text-left shadow-sm transition-all ${
+      className={`group relative w-full cursor-pointer rounded-lg border-2 border-foreground/20 bg-card pl-4 pr-3 py-3 text-left shadow-[2px_2px_0_0_var(--crm-shadow)] transition-all ${
         isOverlay
-          ? "shadow-xl"
-          : "hover:-translate-y-0.5 hover:border-border hover:bg-muted hover:shadow-lg"
+          ? "shadow-[5px_5px_0_0_var(--crm-shadow-strong)]"
+          : "hover:-translate-y-0.5 hover:border-foreground/85 hover:shadow-[3px_3px_0_0_var(--crm-shadow)]"
       }`}
     >
       {/* 4px left accent bar using stage color */}
       <span
         aria-hidden
-        className="absolute left-0 top-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: stage?.color ?? "#94a3b8" }}
+        className="absolute left-0 top-0 h-full w-1 rounded-l-[5px]"
+        style={{ backgroundColor: stage?.color ?? "var(--muted-foreground)" }}
       />
 
       <div className="flex items-start justify-between gap-2">
@@ -60,13 +60,13 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
           {deal.title}
         </h4>
         {deal.status === "won" && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-[2px] bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] text-primary-text uppercase">
             <Check className="h-3 w-3" />
             {t("won")}
           </span>
         )}
         {deal.status === "lost" && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold text-red-400">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-[2px] bg-red-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] text-red-400 uppercase">
             <X className="h-3 w-3" />
             {t("lost")}
           </span>
@@ -75,14 +75,14 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
 
       {/* Contact row */}
       <div className="mt-2 flex items-center gap-2">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-foreground">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full border border-border bg-muted font-mono text-[9px] font-semibold text-foreground">
           {initials(deal.contact?.name, deal.contact?.phone)}
         </span>
         <span className="truncate text-xs text-muted-foreground">{contactLabel}</span>
       </div>
 
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-sm font-bold text-primary">
+        <span className="font-display text-base leading-none font-extrabold tracking-[0.01em] text-primary-text">
           {formatCurrency(deal.value, deal.currency)}
         </span>
         {deal.expected_close_date && (
@@ -97,7 +97,7 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
         <div className="mt-2 flex items-center justify-end">
           <span
             title={assigneeLabel}
-            className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary"
+            className="flex h-5 w-5 items-center justify-center rounded-full border border-primary/30 bg-primary/15 font-mono text-[9px] font-semibold text-primary-text"
           >
             {initials(assigneeLabel)}
           </span>

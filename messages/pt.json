@@ -2108,12 +2108,12 @@
     },
     "appearance": {
       "title": "Aparência",
-      "description": "Defina o modo e a cor de destaque usados no app. As preferências são salvas neste dispositivo e aplicadas imediatamente.",
+      "description": "Defina o modo e a tinta usados em todo o app. As preferências são salvas neste dispositivo e aplicadas imediatamente.",
       "mode": "Modo",
       "colorMode": "Modo de cor",
       "useMode": "Usar o modo {mode}",
       "active": "Ativo",
-      "accentColor": "Cor de destaque",
+      "accentColor": "Tinta da casa",
       "useTheme": "Usar o tema {name}",
       "themeId": "ID do tema: {id}",
       "modes": {
@@ -2121,25 +2121,17 @@
         "dark": "escuro"
       },
       "themes": {
-        "violet": {
-          "name": "UrbanGrowlyst",
-          "tagline": "Roxo com verde de crescimento: a paleta da marca."
+        "tomato": {
+          "name": "Tomate da casa",
+          "tagline": "Vermelho de placa — a tinta padrão da Urban Growlyst, direto da vitrine."
         },
-        "emerald": {
-          "name": "Esmeralda",
-          "tagline": "Evoca crescimento e aplicativos de mensagens, sem copiar o verde do WhatsApp."
+        "forest": {
+          "name": "Verde-floresta",
+          "tagline": "Verde profundo de jardim para um balcão mais calmo e firme."
         },
-        "cobalt": {
-          "name": "Azul-cobalto",
-          "tagline": "Um azul sóbrio e tranquilo para aplicativos empresariais."
-        },
-        "amber": {
-          "name": "Âmbar",
-          "tagline": "Acolhedor e simpático — ideal para equipes de pequenas e médias empresas."
-        },
-        "rose": {
-          "name": "Rosa",
-          "tagline": "Marcante e moderno — para marcas de consumo, criadores de conteúdo e estilo de vida."
+        "marigold": {
+          "name": "Calêndula",
+          "tagline": "Dourado alegre de feira para um caixa mais iluminado."
         }
       }
     },

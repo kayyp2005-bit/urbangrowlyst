@@ -21,16 +21,16 @@ export function SettingsPanelHead({
   return (
     <div
       className={cn(
-        'mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between',
+        'mb-5 flex flex-col gap-3 border-b-2 border-foreground/85 pb-4 sm:flex-row sm:items-end sm:justify-between',
         className,
       )}
     >
       <div className="min-w-0">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">
+        <h2 className="font-display text-[1.7rem] leading-none font-extrabold tracking-[0.02em] text-foreground uppercase">
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">
+          <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
             {description}
           </p>
         ) : null}

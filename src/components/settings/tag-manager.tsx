@@ -28,14 +28,14 @@ import { useTranslations } from 'next-intl';
 import type { Tag } from '@/types';
 
 const PRESET_COLORS = [
-  { name: 'red', value: '#ef4444' },
-  { name: 'orange', value: '#f97316' },
-  { name: 'amber', value: '#f59e0b' },
-  { name: 'emerald', value: '#10b981' },
-  { name: 'cyan', value: '#06b6d4' },
-  { name: 'blue', value: '#3b82f6' },
-  { name: 'violet', value: '#8b5cf6' },
-  { name: 'pink', value: '#ec4899' },
+  { name: 'red', value: '#d5482b' },
+  { name: 'orange', value: '#c25a2a' },
+  { name: 'amber', value: '#e8ac3a' },
+  { name: 'emerald', value: '#1f5c43' },
+  { name: 'cyan', value: '#2a6f7f' },
+  { name: 'blue', value: '#375a6e' },
+  { name: 'violet', value: '#7a4a63' },
+  { name: 'pink', value: '#99434f' },
 ];
 
 /**
@@ -148,7 +148,7 @@ export function TagManager() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground">
-          <TagIcon className="size-4 text-primary" />
+          <TagIcon className="size-4 text-primary-text" />
           {t('tagsTitle')}
         </CardTitle>
         <CardDescription className="text-muted-foreground">
@@ -158,7 +158,7 @@ export function TagManager() {
       <CardContent className="space-y-4">
         {loading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="size-6 animate-spin text-primary" />
+            <Loader2 className="size-6 animate-spin text-primary-text" />
           </div>
         ) : (
           <>

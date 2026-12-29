@@ -3,19 +3,19 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Small status / role pill used across the settings redesign
+ * Small status / role tag used across the settings redesign
  * (Overview tiles, WhatsApp banner, the "Active" appearance markers).
  *
- * Status colours (emerald = good, amber = attention) follow the same
- * Tailwind palette the members tab already uses for role chips — they
- * are semantic accents, not neutrals, so they're intentionally not
- * tokenized. Neutrals stay on design tokens.
+ * Status colours ride the semantic Tailwind families (emerald = good,
+ * amber = attention), which the global palette remap pulls onto the
+ * Urban Growlyst marigold/forest inks in both modes. Neutrals stay on
+ * design tokens.
  */
 export type ChipVariant = 'owner' | 'admin' | 'ok' | 'warn' | 'muted';
 
 const VARIANTS: Record<ChipVariant, string> = {
   owner: 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300',
-  admin: 'border-primary-soft-2 bg-primary-soft text-primary',
+  admin: 'border-primary/40 bg-primary-soft text-primary-text',
   ok: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
   warn: 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300',
   muted: 'border-border bg-muted text-muted-foreground',
@@ -33,7 +33,7 @@ export function SettingsChip({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap [&_svg]:size-3.5',
+        'inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] whitespace-nowrap uppercase [&_svg]:size-3.5',
         VARIANTS[variant],
         className,
       )}

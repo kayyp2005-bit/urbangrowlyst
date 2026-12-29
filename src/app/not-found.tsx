@@ -19,7 +19,7 @@ export default function RootNotFound() {
       </p>
       <Link
         href="/"
-        className="mt-3 inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        className="mt-3 inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
       >
         Back to home
       </Link>

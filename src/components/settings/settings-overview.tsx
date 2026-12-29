@@ -225,7 +225,7 @@ export function SettingsOverview({
           {profile?.avatar_url ? (
             <AvatarImage src={profile.avatar_url} alt={displayName} />
           ) : null}
-          <AvatarFallback className="bg-primary/10 text-xl text-primary">
+          <AvatarFallback className="bg-[var(--marigold)] font-display text-2xl font-extrabold text-[var(--ink)]">
             {initial}
           </AvatarFallback>
         </Avatar>
@@ -258,15 +258,15 @@ export function SettingsOverview({
               type="button"
               onClick={() => onSelect(section)}
               className={cn(
-                'group flex items-start gap-3.5 rounded-xl border border-border bg-card p-4 text-left transition-colors',
-                'hover:border-primary-soft-2 hover:bg-card-2',
+                'group flex items-start gap-3.5 rounded-lg border-2 border-foreground/25 bg-card p-4 text-left shadow-[2px_2px_0_0_var(--crm-shadow)] transition-all',
+                'hover:-translate-y-px hover:border-foreground/85 hover:shadow-[3px_3px_0_0_var(--crm-shadow)]',
               )}
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-[3px] border border-foreground/15 bg-primary-soft text-primary-text">
                 <Icon className="size-4" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">
+                <span className="block font-display text-lg leading-none font-extrabold tracking-[0.015em] text-foreground uppercase">
                   {tSections(section)}
                 </span>
                 <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">

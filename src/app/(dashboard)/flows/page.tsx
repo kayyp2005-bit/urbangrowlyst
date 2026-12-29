@@ -206,7 +206,7 @@ export default function FlowsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-semibold text-foreground">{t("title")}</h1>
-            <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+            <span className="inline-flex items-center rounded-[2px] border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-amber-300 uppercase">
               {t("beta")}
             </span>
           </div>
@@ -271,9 +271,9 @@ export default function FlowsPage() {
                       type="button"
                       onClick={() => handleUseTemplate(template.slug)}
                       disabled={creating}
-                      className="flex flex-col gap-2.5 rounded-lg border border-border bg-background p-4 text-left transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
+                      className="flex flex-col gap-2.5 rounded-lg border-2 border-foreground/25 bg-card p-4 text-left shadow-[2px_2px_0_0_var(--crm-shadow)] transition-all hover:-translate-y-px hover:border-foreground/85 hover:shadow-[3px_3px_0_0_var(--crm-shadow)] disabled:opacity-50"
                     >
-                      <Icon className="h-5 w-5 text-primary" />
+                      <Icon className="h-5 w-5 text-primary-text" />
                       <span className="text-sm font-semibold text-popover-foreground">
                         {template.name}
                       </span>
@@ -335,11 +335,11 @@ function EmptyState({
 }) {
   const tGate = useTranslations("GatedButton");
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card/50 px-6 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+    <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-foreground/25 bg-card/60 px-6 py-16 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-foreground/75 bg-card shadow-[3px_3px_0_0_var(--crm-shadow-strong)]">
         <Workflow className="h-6 w-6 text-muted-foreground" />
       </div>
-      <h2 className="mt-4 text-base font-medium text-foreground">
+      <h2 className="mt-4 font-display text-2xl leading-none font-extrabold tracking-[0.02em] text-foreground uppercase">
         {t("emptyTitle")}
       </h2>
       <p className="mt-1 max-w-md text-sm text-muted-foreground">
@@ -377,11 +377,11 @@ function FlowCard({
         ? Archive
         : PauseCircle;
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-card p-4 transition-colors hover:border-border">
+    <div className="flex flex-col rounded-lg border-2 border-foreground/85 bg-card p-4 shadow-[3px_3px_0_0_var(--crm-shadow)] transition-colors">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <Workflow className="h-4 w-4 shrink-0 text-primary" />
-          <h3 className="truncate text-sm font-semibold text-foreground">
+          <Workflow className="h-4 w-4 shrink-0 text-primary-text" />
+          <h3 className="truncate font-display text-lg leading-none font-extrabold tracking-[0.015em] text-foreground uppercase">
             {flow.name}
           </h3>
         </div>
@@ -408,7 +408,7 @@ function FlowCard({
         </span>
       </div>
 
-      <div className="mt-4 flex items-center justify-end gap-2 border-t border-border pt-3">
+      <div className="mt-4 flex items-center justify-end gap-2 border-t border-dashed border-foreground/25 pt-3">
         <Button variant="ghost" size="sm" onClick={onEdit}>
           <Pencil className="h-3.5 w-3.5" />
           {t("edit")}

@@ -103,7 +103,7 @@ describe("merged marketing route wiring", () => {
   it("scopes landing CSS under .marketing-site and leaves CRM theming blocks intact", () => {
     const css = readFileSync(join(SRC, "app", "globals.css"), "utf8");
     expect(css).toMatch(/html\[data-mode="dark"\]\s*\{/);
-    expect(css).toMatch(/html\[data-theme="violet"\]\s*\{/);
+    expect(css).toMatch(/html\[data-theme="tomato"\]\s*\{/);
     expect(css).toMatch(/\.marketing-site\s*\{[^}]*--paper:\s*#f3ebdb/);
     expect(css).toMatch(/\.marketing-site\.grain::after/);
     expect(css).not.toMatch(

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Moon, Palette, SunMoon, Sun } from "lucide-react";
+import { Check, Moon, Palette, Sun, SunMoon } from "lucide-react";
 
 import { useTheme } from "@/hooks/use-theme";
 import { MODES, THEMES, type Mode, type ThemeId } from "@/lib/themes";
@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { SettingsPanelHead } from "./settings-panel-head";
 
 /**
- * Appearance panel — light/dark mode + accent-color picker.
+ * Appearance panel — Paper / Night press mode + house-ink picker.
  *
  * Two independent controls: a mode toggle (light / dark) and the
  * accent grid. Either applies + persists immediately. No save button:
@@ -25,22 +25,22 @@ export function AppearancePanel() {
   const t = useTranslations("Settings.appearance");
 
   return (
-    <section className="max-w-3xl animate-in fade-in-50 duration-200">
+    <section className="crm-scope max-w-3xl animate-in fade-in-50 duration-200">
       <SettingsPanelHead
         title={t("title")}
         description={t("description")}
       />
 
       <div className="space-y-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <SunMoon className="size-4 text-muted-foreground" />
+        <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <SunMoon className="size-3.5" />
           {t("mode")}
         </h3>
 
         <div
           role="radiogroup"
           aria-label={t("colorMode")}
-          className="grid max-w-md grid-cols-2 gap-3"
+          className="grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-2"
         >
           {MODES.map((m) => (
             <ModeCard
@@ -53,9 +53,11 @@ export function AppearancePanel() {
         </div>
       </div>
 
-      <div className="mt-8 space-y-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <Palette className="size-4 text-muted-foreground" />
+      <div className="crm-cut-line my-7" aria-hidden />
+
+      <div className="space-y-4">
+        <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <Palette className="size-3.5" />
           {t("accentColor")}
         </h3>
 
@@ -97,23 +99,34 @@ function ModeCard({
       aria-checked={isActive}
       aria-label={t("useMode", { mode: t(`modes.${mode}`) })}
       className={cn(
-        "flex items-center gap-3 rounded-lg border bg-card p-4 text-left transition-colors",
+        "group relative flex items-center gap-3 rounded-lg border-2 bg-card p-4 text-left transition-all",
         isActive
-          ? "border-primary/60 ring-2 ring-primary/40"
-          : "border-border hover:border-border hover:bg-muted/40",
+          ? "border-foreground shadow-[3px_3px_0_0_var(--crm-shadow-strong)]"
+          : "border-border hover:border-foreground/50 hover:shadow-[2px_2px_0_0_var(--crm-shadow)]",
       )}
     >
+      {/* Miniature of the mode: paper sheet vs night press sheet. */}
       <span
         aria-hidden
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
+        className={cn(
+          "flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border-2",
+          isLight
+            ? "border-foreground bg-[#f3ebdb] text-[#1c1913]"
+            : "border-foreground bg-[#111a15] text-[#f3ebdb]",
+        )}
       >
         <Icon className="h-4 w-4" />
       </span>
-      <span className="flex-1 text-sm font-semibold capitalize text-foreground">
-        {t(`modes.${mode}`)}
+      <span className="flex-1">
+        <span className="block text-sm font-bold text-foreground">
+          {t(`modes.${mode}`)}
+        </span>
+        <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          {isLight ? "Paper" : "Night press"}
+        </span>
       </span>
       {isActive && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+        <span className="inline-flex items-center gap-1 rounded-[2px] bg-foreground px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-background">
           <Check className="h-3 w-3" />
           {t("active")}
         </span>
@@ -145,42 +158,45 @@ function ThemeCard({
       aria-pressed={isActive}
       aria-label={t("useTheme", { name })}
       className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors",
+        "group relative flex flex-col gap-3 overflow-hidden rounded-lg border-2 bg-card p-4 text-left transition-all",
         isActive
-          ? "border-primary/60 ring-2 ring-primary/40"
-          : "border-border hover:border-border hover:bg-muted/40",
+          ? "border-foreground shadow-[3px_3px_0_0_var(--crm-shadow-strong)]"
+          : "border-border hover:border-foreground/50 hover:shadow-[2px_2px_0_0_var(--crm-shadow)]",
       )}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between">
         <span
           aria-hidden
-          className="h-8 w-8 shrink-0 rounded-full"
-          style={{
-            background: swatch,
-            boxShadow: "inset 0 0 0 1px oklch(1 0 0 / 0.15)",
-          }}
+          className="h-9 w-9 shrink-0 rounded-full border-2 border-foreground"
+          style={{ background: swatch }}
         />
         {isActive && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
-            <Check className="h-3 w-3" />
-            {t("active")}
+          <span className="crm-stamp text-foreground">
+            <span className="inline-flex items-center gap-1">
+              <Check className="h-3 w-3" />
+              {t("active")}
+            </span>
           </span>
         )}
       </div>
       <div>
-        <div className="text-sm font-semibold text-foreground">{name}</div>
-        <div className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        <div className="font-heading text-xl font-extrabold uppercase leading-none tracking-[0.02em] text-foreground">
+          {name}
+        </div>
+        <div className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
           {tagline}
         </div>
       </div>
+      {/* Ink strip: the active ink next to the fixed house colours. */}
       <div
-        className="mt-1 flex h-2 overflow-hidden rounded-full"
+        className="mt-auto flex h-2.5 overflow-hidden rounded-[1px] border border-foreground/60"
         aria-hidden
       >
         <span className="flex-1" style={{ background: swatch }} />
-        <span className="w-3 bg-muted-foreground/60" />
-        <span className="w-3 bg-muted" />
-        <span className="w-3 bg-card" />
+        <span className="w-6 bg-[#e8ac3a]" />
+        <span className="w-6 bg-[#0e2b20]" />
+        <span className="w-6 bg-[#f3ebdb]" />
+        <span className="w-6 bg-[#1c1913]" />
       </div>
       <span className="sr-only">{t("themeId", { id })}</span>
     </button>

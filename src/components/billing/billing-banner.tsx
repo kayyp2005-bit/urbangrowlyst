@@ -78,15 +78,15 @@ export function BillingBanner() {
       data-billing-state={blocked ? "suspended" : "overdue"}
       className={
         blocked
-          ? "mb-4 flex flex-col gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 sm:flex-row sm:items-center"
-          : "mb-4 flex flex-col gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 sm:flex-row sm:items-center"
+          ? "mb-4 flex flex-col gap-3 rounded-lg border-2 border-destructive/60 bg-destructive/10 p-4 shadow-[3px_3px_0_0_var(--crm-shadow)] sm:flex-row sm:items-center"
+          : "mb-4 flex flex-col gap-3 rounded-lg border-2 border-status-warning/60 bg-status-warning/10 p-4 shadow-[3px_3px_0_0_var(--crm-shadow)] sm:flex-row sm:items-center"
       }
     >
       <div
         className={
           blocked
-            ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-500/15 text-red-600 dark:text-red-400"
-            : "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400"
+            ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive/15 text-destructive"
+            : "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-status-warning/15 text-status-warning"
         }
       >
         {blocked ? (
@@ -99,19 +99,13 @@ export function BillingBanner() {
         <p
           className={
             blocked
-              ? "text-sm font-semibold text-red-700 dark:text-red-300"
-              : "text-sm font-semibold text-amber-800 dark:text-amber-300"
+              ? "text-sm font-bold text-destructive"
+              : "text-sm font-bold text-status-warning"
           }
         >
           {blocked ? t("banner.suspendedTitle") : t("banner.overdueTitle")}
         </p>
-        <p
-          className={
-            blocked
-              ? "mt-0.5 text-sm text-red-700/85 dark:text-red-300/85"
-              : "mt-0.5 text-sm text-amber-800/85 dark:text-amber-300/85"
-          }
-        >
+        <p className="mt-0.5 text-sm text-foreground/85">
           {blocked
             ? t("banner.suspendedBody")
             : t("banner.overdueBody", { date: graceEnds })}
@@ -119,11 +113,7 @@ export function BillingBanner() {
       </div>
       <Link
         href="/settings?tab=billing"
-        className={
-          blocked
-            ? "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
-            : "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-amber-700"
-        }
+        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-foreground bg-primary px-3 py-2 text-sm font-bold text-primary-foreground shadow-[2px_2px_0_0_var(--crm-shadow-strong)] transition-colors hover:bg-primary-hover"
       >
         {t("banner.viewBilling")}
         <ArrowRight className="h-4 w-4" />

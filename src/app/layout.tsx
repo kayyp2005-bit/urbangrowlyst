@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
-import { Inter } from "next/font/google";
+import { Big_Shoulders, Karla, Spline_Sans_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
@@ -15,9 +15,26 @@ import {
   THEME_IDS,
 } from "@/lib/themes";
 
-const inter = Inter({
-  variable: "--font-sans",
+// Same three typefaces the public website uses: Karla for body/UI,
+// Spline Sans Mono for eyebrows, labels and counters, Big Shoulders
+// for display headings. The marketing shell loads its own copies under
+// the same variable names, so nothing on the public site changes.
+const karla = Karla({
+  variable: "--font-karla",
   subsets: ["latin"],
+  display: "swap",
+});
+const spline = Spline_Sans_Mono({
+  variable: "--font-spline",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+const shoulders = Big_Shoulders({
+  variable: "--font-shoulders",
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
+  display: "swap",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,8 +65,11 @@ const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#020617",
-  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3ebdb" },
+    { media: "(prefers-color-scheme: dark)", color: "#111a15" },
+  ],
+  colorScheme: "light dark",
 };
 
 // Inline boot script — runs before React hydrates so the user's
@@ -97,7 +117,7 @@ export default async function RootLayout({
       lang={locale}
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${inter.variable} h-full antialiased`}
+      className={`${karla.variable} ${spline.variable} ${shoulders.variable} h-full antialiased`}
       // The `theme-boot` script below rewrites `data-theme` and
       // `data-mode` on <html> from localStorage before React hydrates,
       // so for any non-default choice the client DOM intentionally

@@ -233,9 +233,9 @@ export function ConversationList({
     // w-full on mobile so the list occupies the whole viewport when it's
     // the single pane showing; fixed 320px on desktop where it shares the
     // row with the thread + contact sidebar.
-    <div className="flex h-full w-full flex-col border-r border-border bg-card lg:w-80">
+    <div className="flex h-full w-full flex-col border-r-2 border-foreground/85 bg-card lg:w-80">
       {/* Search + Filter */}
-      <div className="space-y-2 border-b border-border p-3">
+      <div className="space-y-2 border-b-2 border-foreground/85 bg-card-2 p-3">
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -279,7 +279,7 @@ export function ConversationList({
                   className={cn(
                     "text-sm",
                     filter === opt.value
-                      ? "text-primary"
+                      ? "text-primary-text"
                       : "text-popover-foreground"
                   )}
                 >
@@ -295,7 +295,7 @@ export function ConversationList({
                 className={cn(
                   "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
                   selectedTagIds.length > 0
-                    ? "text-primary"
+                    ? "text-primary-text"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -337,7 +337,7 @@ export function ConversationList({
                 className={cn(
                   "inline-flex max-w-40 items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
                   selectedCompany
-                    ? "text-primary"
+                    ? "text-primary-text"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -353,7 +353,7 @@ export function ConversationList({
                   className={cn(
                     "text-sm",
                     selectedCompany === null
-                      ? "text-primary"
+                      ? "text-primary-text"
                       : "text-popover-foreground"
                   )}
                 >
@@ -366,7 +366,7 @@ export function ConversationList({
                     className={cn(
                       "text-sm",
                       selectedCompany === co
-                        ? "text-primary"
+                        ? "text-primary-text"
                         : "text-popover-foreground"
                     )}
                   >
@@ -482,12 +482,12 @@ function ConversationItem({
     <button
       onClick={handleClick}
       className={cn(
-        "flex w-full items-start gap-3 px-3 py-3 text-left transition-colors hover:bg-muted/50",
-        isActive && "border-l-2 border-primary bg-muted/70"
+        "flex w-full items-start gap-3 border-l-[3px] border-l-transparent px-3 py-3 text-left transition-colors hover:bg-muted/50",
+        isActive && "border-l-primary bg-muted/70"
       )}
     >
       {/* Avatar */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground/20 bg-muted text-sm font-semibold text-foreground">
         {contact?.avatar_url ? (
           <img
             src={contact.avatar_url}

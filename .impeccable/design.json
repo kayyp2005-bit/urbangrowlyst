@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T14:20:00.000Z",
+  "title": "Design System: UrbanGrowlyst CRM",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Counter Paper",
+        "canonical": "oklch(94.2% 0.023 85)",
+        "tonalRamp": ["#19160f", "#322d23", "#4d473c", "#696356", "#867f73", "#a49e90", "#cac3b5", "#ebe7e0"]
+      },
+      "paper-light": {
+        "role": "neutral",
+        "displayName": "Paper Light",
+        "canonical": "oklch(97.1% 0.017 88)",
+        "tonalRamp": ["#181611", "#312e26", "#4b473f", "#67635a", "#848076", "#a29e94", "#c8c4b9", "#eae8e2"]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Paper Deep",
+        "canonical": "oklch(90.1% 0.031 84)",
+        "tonalRamp": ["#1a150c", "#342d1f", "#4e4738", "#6b6252", "#887f6e", "#a79d8c", "#cdc3b1", "#ede7dd"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Press Ink",
+        "canonical": "oklch(21.5% 0.012 85)",
+        "tonalRamp": ["#181612", "#302d28", "#4a4741", "#66635c", "#838079", "#a29e97", "#c7c4bc", "#eae8e3"]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "oklch(47.2% 0.026 81)",
+        "tonalRamp": ["#1a150e", "#342d21", "#4e473a", "#6a6254", "#887f71", "#a69d8e", "#ccc3b4", "#ece7de"]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule Line",
+        "canonical": "oklch(82.5% 0.036 81)",
+        "tonalRamp": ["#1b150b", "#362c1c", "#504635", "#6d624e", "#8a7f6b", "#a99d88", "#cfc2ad", "#eee7db"]
+      },
+      "forest": {
+        "role": "secondary",
+        "displayName": "Forest Ink",
+        "canonical": "oklch(33.7% 0.055 163)",
+        "tonalRamp": ["#061b12", "#143527", "#2f5041", "#486c5b", "#658a78", "#83a996", "#a8cfbb", "#d8eee3"]
+      },
+      "forest-deep": {
+        "role": "secondary",
+        "displayName": "Forest Deep",
+        "canonical": "oklch(26.3% 0.041 166)",
+        "tonalRamp": ["#0b1a13", "#1c332a", "#364e43", "#4f6a5e", "#6c887b", "#8aa699", "#afccbf", "#dcece5"]
+      },
+      "forest-accent": {
+        "role": "secondary",
+        "displayName": "Forest Accent",
+        "canonical": "oklch(42.8% 0.076 163)",
+        "tonalRamp": ["#001c10", "#013824", "#22523e", "#3c7058", "#598d74", "#77ac92", "#9cd3b7", "#d3f0e1"]
+      },
+      "tomato": {
+        "role": "primary",
+        "displayName": "Brand Tomato",
+        "canonical": "oklch(59.5% 0.182 33)",
+        "tonalRamp": ["#390000", "#660000", "#881100", "#ab341b", "#ce543b", "#f17459", "#ff9a7e", "#ffd3c2"]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Tomato Press",
+        "canonical": "oklch(56.0% 0.173 34)",
+        "tonalRamp": ["#380000", "#640000", "#851800", "#aa361d", "#cc563d", "#ef755b", "#ff9c7f", "#ffd4c3"]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Tomato Press Hover",
+        "canonical": "oklch(49.9% 0.160 33)",
+        "tonalRamp": ["#360000", "#610000", "#811f0d", "#a53b28", "#c75a45", "#ea7963", "#ff9f87", "#ffd5c7"]
+      },
+      "primary-ink": {
+        "role": "primary",
+        "displayName": "Tomato Ink",
+        "canonical": "oklch(47.0% 0.141 33)",
+        "tonalRamp": ["#330000", "#5c0400", "#7b2718", "#9f4231", "#c0604d", "#e27f6a", "#ffa48f", "#ffd8cb"]
+      },
+      "primary-night": {
+        "role": "primary",
+        "displayName": "Tomato on Night",
+        "canonical": "oklch(76.1% 0.115 35)",
+        "tonalRamp": ["#2e0600", "#541404", "#733120", "#954b39", "#b56855", "#d78672", "#ffac96", "#ffdbcf"]
+      },
+      "marigold": {
+        "role": "secondary",
+        "displayName": "Marigold Stamp",
+        "canonical": "oklch(78.2% 0.143 79)",
+        "tonalRamp": ["#290e00", "#4c2100", "#693c00", "#895800", "#a87500", "#c99430", "#f0ba5b", "#ffe3b3"]
+      },
+      "marigold-ink": {
+        "role": "secondary",
+        "displayName": "Marigold Ink",
+        "canonical": "oklch(45.8% 0.087 83)",
+        "tonalRamp": ["#211300", "#402900", "#5b430f", "#795f2a", "#977c47", "#b69a65", "#ddc089", "#f6e6c8"]
+      },
+      "mint": {
+        "role": "neutral",
+        "displayName": "Sale Mint",
+        "canonical": "oklch(90.6% 0.023 137)",
+        "tonalRamp": ["#131811", "#293027", "#434a40", "#5e665b", "#7a8377", "#98a295", "#bec7ba", "#e4eae2"]
+      },
+      "harbour": {
+        "role": "tertiary",
+        "displayName": "Harbour Teal",
+        "canonical": "oklch(50.5% 0.072 216)",
+        "tonalRamp": ["#001a22", "#003541", "#16505d", "#316d7b", "#508a99", "#6ea9b8", "#93cfdf", "#ceeff7"]
+      },
+      "plum": {
+        "role": "tertiary",
+        "displayName": "Ledger Plum",
+        "canonical": "oklch(47.3% 0.074 348)",
+        "tonalRamp": ["#240d1a", "#442033", "#60394e", "#80546a", "#9e7087", "#be8ea6", "#e6b3cc", "#fcdfec"]
+      },
+      "destructive": {
+        "role": "critical",
+        "displayName": "Void Tomato",
+        "canonical": "oklch(50.1% 0.178 29)",
+        "tonalRamp": ["#390000", "#660000", "#87110d", "#ac3228", "#ce5245", "#f17263", "#ff9887", "#ffd2c7"]
+      },
+      "status-good": {
+        "role": "success",
+        "displayName": "Status Good",
+        "canonical": "oklch(52.1% 0.098 157)",
+        "tonalRamp": ["#001d0a", "#003a1c", "#155535", "#31724f", "#50906b", "#6eaf88", "#94d6ad", "#cef2db"]
+      },
+      "status-warning": {
+        "role": "warning",
+        "displayName": "Status Warning",
+        "canonical": "oklch(51.8% 0.105 77)",
+        "tonalRamp": ["#251000", "#462500", "#624000", "#815b18", "#a0783a", "#c09758", "#e7bc7d", "#fce4c2"]
+      },
+      "status-serious": {
+        "role": "warning",
+        "displayName": "Status Serious",
+        "canonical": "oklch(53.7% 0.143 40)",
+        "tonalRamp": ["#330000", "#5b0700", "#7b2903", "#9e4422", "#bf6240", "#e1815e", "#ffa683", "#ffd9c4"]
+      },
+      "status-critical": {
+        "role": "critical",
+        "displayName": "Status Critical",
+        "canonical": "oklch(50.1% 0.178 29)",
+        "tonalRamp": ["#390000", "#660000", "#87110d", "#ac3228", "#ce5245", "#f17263", "#ff9887", "#ffd2c7"]
+      },
+      "night-background": {
+        "role": "neutral",
+        "displayName": "Night Background",
+        "canonical": "oklch(20.7% 0.017 160)",
+        "tonalRamp": ["#121714", "#28302b", "#414a45", "#5c6660", "#79837d", "#97a19b", "#bcc7c1", "#e3eae6"]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "oklch(24.6% 0.022 161)",
+        "tonalRamp": ["#111814", "#26312b", "#3f4b44", "#5a675f", "#76847c", "#94a39a", "#b9c8c0", "#e2eae5"]
+      },
+      "night-card-raised": {
+        "role": "neutral",
+        "displayName": "Night Card Raised",
+        "canonical": "oklch(27.3% 0.025 161)",
+        "tonalRamp": ["#101814", "#24312a", "#3e4b44", "#58675f", "#75857c", "#93a39a", "#b8c9bf", "#e1ebe5"]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "oklch(71.9% 0.025 91)",
+        "tonalRamp": ["#19160e", "#322e22", "#4c473b", "#686355", "#858071", "#a49e8f", "#c9c4b4", "#ebe8df"]
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Night Rule",
+        "canonical": "oklch(35.8% 0.033 158)",
+        "tonalRamp": ["#0e1913", "#223228", "#3b4c42", "#56695d", "#728679", "#90a497", "#b5cabd", "#dfebe4"]
+      },
+      "night-sidebar": {
+        "role": "neutral",
+        "displayName": "Night Sidebar",
+        "canonical": "oklch(18.0% 0.017 168)",
+        "tonalRamp": ["#121815", "#27302c", "#414a46", "#5b6661", "#78837e", "#96a29c", "#bbc7c2", "#e3eae7"]
+      },
+      "night-destructive": {
+        "role": "critical",
+        "displayName": "Night Destructive",
+        "canonical": "oklch(71.1% 0.149 30)",
+        "tonalRamp": ["#340000", "#5e0000", "#7e2319", "#a13f32", "#c35d4e", "#e57c6b", "#ffa290", "#ffd6cb"]
+      },
+      "night-good": {
+        "role": "success",
+        "displayName": "Night Good",
+        "canonical": "oklch(75.2% 0.112 158)",
+        "tonalRamp": ["#001e09", "#003b1a", "#005633", "#23744c", "#459269", "#64b186", "#8ad8ab", "#caf4da"]
+      },
+      "night-warning": {
+        "role": "warning",
+        "displayName": "Night Warning",
+        "canonical": "oklch(78.2% 0.143 79)",
+        "tonalRamp": ["#290e00", "#4c2100", "#693c00", "#895800", "#a87500", "#c99430", "#f0ba5b", "#ffe3b3"]
+      },
+      "night-serious": {
+        "role": "warning",
+        "displayName": "Night Serious",
+        "canonical": "oklch(74.9% 0.127 46)",
+        "tonalRamp": ["#2f0500", "#561300", "#743106", "#964b23", "#b76942", "#d8875f", "#ffad84", "#ffdcc5"]
+      },
+      "night-critical": {
+        "role": "critical",
+        "displayName": "Night Critical",
+        "canonical": "oklch(71.1% 0.149 30)",
+        "tonalRamp": ["#340000", "#5e0000", "#7e2319", "#a13f32", "#c35d4e", "#e57c6b", "#ffa290", "#ffd6cb"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Poster Display",
+        "purpose": "CRM page titles and hero numbers only; always uppercase Big Shoulders."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "Settings, dialog and full-width page headings inside the shell."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Card and panel titles above dense content."
+      },
+      "body": {
+        "displayName": "Workhorse Body",
+        "purpose": "Forms, tables, messages, helper copy; Karla at 14px."
+      },
+      "body-lg": {
+        "displayName": "Reading Body",
+        "purpose": "Auth screens, onboarding and empty-state paragraphs."
+      },
+      "label": {
+        "displayName": "Ledger Label",
+        "purpose": "Tracked uppercase mono labels for field captions, nav groups and table heads."
+      },
+      "badge": {
+        "displayName": "Stamp Badge",
+        "purpose": "Status chips, role tags and unread counters."
+      },
+      "micro": {
+        "displayName": "Micro Mark",
+        "purpose": "Sidebar role chips and in-card status marks at 9px mono."
+      },
+      "micro-label": {
+        "displayName": "Micro Label",
+        "purpose": "Logo sub-label only, 8px mono with wide 0.3em tracking."
+      },
+      "caption": {
+        "displayName": "Marketing Caption",
+        "purpose": "Public website ghost links; unchanged from the marketing site."
+      },
+      "meta": {
+        "displayName": "Meta Copy",
+        "purpose": "Flow description fields and dense helper copy at 13px Karla."
+      },
+      "button-sm": {
+        "displayName": "Button Small",
+        "purpose": "Small-size button labels at 0.8rem Karla bold."
+      },
+      "title": {
+        "displayName": "Brand Wordmark",
+        "purpose": "Sidebar brand lockup at 1.35rem Big Shoulders."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Attention-row counts at 1.6rem Big Shoulders."
+      },
+      "headline": {
+        "displayName": "Panel Heading",
+        "purpose": "Page and settings-panel headings and mobile header title at 1.7rem."
+      },
+      "stat-lg": {
+        "displayName": "Stat Large",
+        "purpose": "Agency-account summary totals at 1.8rem Big Shoulders."
+      },
+      "kpi-xl": {
+        "displayName": "KPI XL",
+        "purpose": "The single loud dashboard KPI figure at 2.15rem."
+      },
+      "display-xl": {
+        "displayName": "Display XL",
+        "purpose": "Auth-screen hero headings at 2.35rem on sm+."
+      }
+    },
+    "shadows": [
+      { "name": "card", "value": "3px 3px 0 0 var(--crm-shadow, rgba(28, 25, 19, 0.14))", "purpose": "Resting hard-offset shadow under paper cards and list tiles." },
+      { "name": "button", "value": "2px 2px 0 0 var(--crm-shadow-strong, rgba(28, 25, 19, 0.9))", "purpose": "Print-stamp base shadow under primary/secondary buttons." },
+      { "name": "button-hover", "value": "3px 3px 0 0 var(--crm-shadow-strong, rgba(28, 25, 19, 0.9))", "purpose": "Hover state shadow as the button lifts 1px." },
+      { "name": "panel", "value": "6px 6px 0 0 var(--crm-panel-shadow, rgba(28, 25, 19, 0.82))", "purpose": "Overlay shadow for dialogs, sheets, dropdowns, popovers and toasts." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Default colour and shadow transitions on controls." },
+      { "name": "ease-settle", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "Overlay enter/exit and press lift settle; short, no bounce." },
+      { "name": "press", "value": "120ms cubic-bezier(0.2, 0, 0, 1)", "purpose": "Active press translates buttons 1px, 1px and drops their shadow." },
+      { "name": "state", "value": "150ms cubic-bezier(0.4, 0, 0, 1)", "purpose": "Hover/background/border colour changes on buttons, inputs and nav items." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Tomato-filled confirm action with an ink border and 2px hard stamp shadow.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>SAVE CHANGES</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 2px solid var(--ink, #1c1913); border-radius: 4px; background: var(--primary, #c54125); color: var(--paper-light, #faf5e9); font-family: Karla, ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 2px 2px 0 0 var(--crm-shadow-strong, rgba(28, 25, 19, 0.9)); transition: background 150ms cubic-bezier(0.4, 0, 0, 1), transform 120ms cubic-bezier(0.2, 0, 0, 1), box-shadow 120ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-primary:hover { background: var(--primary-hover, #ab331d); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--crm-shadow-strong, rgba(28, 25, 19, 0.9)); } .ds-btn-primary:active { transform: translate(1px, 1px); box-shadow: none; } .ds-btn-primary:focus-visible { outline: 2px solid var(--ring, #c54125); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Paper-light secondary action with an ink rule that sharpens on hover.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">CANCEL</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 2px solid rgba(28, 25, 19, 0.3); border-radius: 4px; background: var(--card, #faf5e9); color: var(--ink, #1c1913); font-family: Karla, ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 2px 2px 0 0 var(--crm-shadow, rgba(28, 25, 19, 0.14)); transition: background 150ms cubic-bezier(0.4, 0, 0, 1), border-color 150ms cubic-bezier(0.4, 0, 0, 1), transform 120ms cubic-bezier(0.2, 0, 0, 1), box-shadow 120ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-outline:hover { border-color: var(--ink, #1c1913); background: var(--card-2, #f4ecdd); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 var(--crm-shadow, rgba(28, 25, 19, 0.14)); } .ds-btn-outline:active { transform: translate(1px, 1px); box-shadow: none; } .ds-btn-outline:focus-visible { outline: 2px solid var(--ring, #c54125); outline-offset: 2px; border-color: var(--ink, #1c1913); }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Soft destructive action: tinted paper fill, destructive rule and text, never a solid red slab.",
+      "html": "<button class=\"ds-btn-destructive\" type=\"button\">DELETE CAMPAIGN</button>",
+      "css": ".ds-btn-destructive { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 2px solid rgba(179, 38, 30, 0.4); border-radius: 4px; background: rgba(179, 38, 30, 0.1); color: var(--destructive, #b3261e); font-family: Karla, ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; transition: background 150ms cubic-bezier(0.4, 0, 0, 1), border-color 150ms cubic-bezier(0.4, 0, 0, 1); } .ds-btn-destructive:hover { background: rgba(179, 38, 30, 0.2); } .ds-btn-destructive:active { transform: translate(1px, 1px); } .ds-btn-destructive:focus-visible { outline: 2px solid rgba(179, 38, 30, 0.4); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "32px paper-light field with a 2px rule and a tomato focus ring.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">CUSTOMER NAME</span><input class=\"ds-input\" type=\"text\" placeholder=\"e.g. Brew Bean Cafe\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; } .ds-field-label { font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink, #1c1913); } .ds-input { height: 32px; width: 100%; padding: 4px 10px; border: 2px solid var(--input, #c7b79c); border-radius: 4px; background: var(--card, #faf5e9); color: var(--ink, #1c1913); font-family: Karla, ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 1.5; outline: none; transition: border-color 150ms cubic-bezier(0.4, 0, 0, 1), box-shadow 150ms cubic-bezier(0.4, 0, 0, 1); } .ds-input::placeholder { color: var(--ink-muted, #635a4b); } .ds-input:hover { border-color: rgba(28, 25, 19, 0.45); } .ds-input:focus-visible { border-color: var(--ring, #c54125); box-shadow: 0 0 0 2px rgba(197, 65, 37, 0.3); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Mono uppercase stamp chip; tomato default plus paper-deep secondary.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-solid\">LIVE</span><span class=\"ds-badge ds-badge-soft\">DRAFT</span></div>",
+      "css": ".ds-badge-row { display: flex; gap: 8px; align-items: center; } .ds-badge { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 2px 6px; border: 1px solid transparent; border-radius: 2px; font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; } .ds-badge-solid { background: var(--primary, #c54125); color: var(--paper-light, #faf5e9); } .ds-badge-soft { background: var(--paper-deep, #e8ddc8); border-color: rgba(28, 25, 19, 0.15); color: var(--ink, #1c1913); }"
+    },
+    {
+      "name": "Paper Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat paper-light sheet with a 2px ink rule, 4px corners and a hard 3px offset shadow.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-head\"><h3 class=\"ds-card-title\">OPEN PIPELINE</h3><span class=\"ds-badge ds-badge-solid\">Q3</span></div><p class=\"ds-card-body\">14 deals worth ₹2.4L are waiting on a follow-up this week.</p><div class=\"ds-card-foot\"><button class=\"ds-btn-outline\" type=\"button\">VIEW BOARD</button></div></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid rgba(28, 25, 19, 0.2); border-radius: 4px; background: var(--card, #faf5e9); color: var(--ink, #1c1913); font-family: Karla, ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 1.5; box-shadow: 3px 3px 0 0 var(--crm-shadow, rgba(28, 25, 19, 0.14)); } .ds-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; } .ds-card-title { margin: 0; font-family: 'Big Shoulders', 'Arial Narrow', ui-sans-serif, sans-serif; font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; } .ds-card-body { margin: 0; color: var(--ink, #1c1913); } .ds-card-foot { padding-top: 12px; border-top: 1px solid rgba(28, 25, 19, 0.15); } .ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; border: 2px solid rgba(28, 25, 19, 0.3); border-radius: 4px; background: var(--card, #faf5e9); color: var(--ink, #1c1913); font-family: Karla, ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 2px 2px 0 0 var(--crm-shadow, rgba(28, 25, 19, 0.14)); transition: background 150ms cubic-bezier(0.4, 0, 0, 1), border-color 150ms cubic-bezier(0.4, 0, 0, 1); } .ds-btn-outline:hover { border-color: var(--ink, #1c1913); background: var(--card-2, #f4ecdd); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ring, #c54125); outline-offset: 2px; } .ds-badge { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 2px 6px; border-radius: 2px; background: var(--primary, #c54125); color: var(--paper-light, #faf5e9); font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Forest-deep rail with paper text; the active item sits on forest with a 3px marigold left bar.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Primary\"><div class=\"ds-rail-brand\">URBAN GROWLYST</div><a class=\"ds-nav-item ds-nav-active\" href=\"#\" aria-current=\"page\">Dashboard</a><a class=\"ds-nav-item\" href=\"#\">Inbox</a><a class=\"ds-nav-item\" href=\"#\">Contacts</a></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 4px; width: 240px; padding: 16px 12px; border-radius: 4px; background: var(--forest-deep, #0e2b20); font-family: Karla, ui-sans-serif, system-ui, sans-serif; } .ds-rail-brand { margin: 0 8px 12px; font-family: 'Big Shoulders', 'Arial Narrow', ui-sans-serif, sans-serif; font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: 0.04em; color: var(--paper-light, #faf5e9); } .ds-nav-item { display: flex; align-items: center; height: 36px; padding: 0 12px; border-left: 3px solid transparent; border-radius: 4px; color: rgba(243, 235, 219, 0.88); font-size: 14px; font-weight: 700; text-decoration: none; transition: background 150ms cubic-bezier(0.4, 0, 0, 1), color 150ms cubic-bezier(0.4, 0, 0, 1); } .ds-nav-item:hover { background: rgba(250, 245, 233, 0.08); color: var(--paper-light, #faf5e9); } .ds-nav-item:focus-visible { outline: 2px solid var(--marigold, #e8ac3a); outline-offset: 2px; } .ds-nav-active { background: var(--forest, #17402f); border-left-color: var(--marigold, #e8ac3a); color: var(--paper-light, #faf5e9); }"
+    },
+    {
+      "name": "KPI Tile",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Ledger stat tile: mono uppercase caption, loud display number and a trend note.",
+      "html": "<div class=\"ds-kpi\"><span class=\"ds-kpi-caption\">NEW LEADS THIS WEEK</span><strong class=\"ds-kpi-value\">128</strong><span class=\"ds-kpi-delta\">+14% vs last week</span></div>",
+      "css": ".ds-kpi { display: flex; flex-direction: column; gap: 8px; width: 220px; padding: 16px; border: 1px solid rgba(28, 25, 19, 0.2); border-radius: 4px; background: var(--card, #faf5e9); color: var(--ink, #1c1913); font-family: Karla, ui-sans-serif, system-ui, sans-serif; box-shadow: 3px 3px 0 0 var(--crm-shadow, rgba(28, 25, 19, 0.14)); } .ds-kpi-caption { font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted, #635a4b); } .ds-kpi-value { font-family: 'Big Shoulders', 'Arial Narrow', ui-sans-serif, sans-serif; font-size: 40px; font-weight: 800; line-height: 0.98; letter-spacing: 0.012em; color: var(--ink, #1c1913); } .ds-kpi-delta { font-size: 13px; color: var(--primary-ink, #9a3320); }"
+    },
+    {
+      "name": "Message Bubbles",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Inbox conversation bubbles: paper card inbound, solid tomato outbound with a crisp 3px tail corner.",
+      "html": "<div class=\"ds-chat\"><div class=\"ds-bubble-in\">Hi! Is the cold brew back in stock?</div><div class=\"ds-bubble-out\">Yes — brewed fresh this morning. Want us to hold two bottles?</div></div>",
+      "css": ".ds-chat { display: flex; flex-direction: column; gap: 8px; width: 320px; font-family: Karla, ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 1.5; } .ds-bubble-in { align-self: flex-start; max-width: 85%; padding: 8px 12px; border: 2px solid var(--ink, #1c1913); border-radius: 4px; border-bottom-left-radius: 3px; background: var(--card, #faf5e9); color: var(--ink, #1c1913); box-shadow: 2px 2px 0 0 var(--crm-shadow, rgba(28, 25, 19, 0.14)); } .ds-bubble-out { align-self: flex-end; max-width: 85%; padding: 8px 12px; border: 2px solid rgba(28, 25, 19, 0.85); border-radius: 4px; border-bottom-right-radius: 3px; background: var(--primary, #c54125); color: var(--paper-light, #faf5e9); box-shadow: 2px 2px 0 0 var(--crm-shadow, rgba(28, 25, 19, 0.9)); }"
+    },
+    {
+      "name": "Rubber Stamp",
+      "kind": "custom",
+      "description": "Signature rotated double-rule stamp for record states and marketing accents.",
+      "html": "<span class=\"ds-stamp\">PAID IN FULL</span>",
+      "css": ".ds-stamp { display: inline-block; padding: 5px 8px 4px; border: 2px solid currentColor; border-radius: 2px; font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary, #c54125); transform: rotate(-2deg); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Counter Ledger",
+    "overview": "The CRM is the working ledger of a neighbourhood business — the cream counter, the till book, the rubber stamp and the ink pad. Every screen sits on warm paper (`#f3ebdb`) with ink text (`#1c1913`), and a forest-green sidebar (`#0e2b20`) holds the navigation like the counter's dark painted frame. Tomato, marigold and forest are the only three house inks; nothing neon or app-generic is allowed in.\n\nSurfaces are flat paper cards with crisp 4px corners, 2px ink rules and hard, unblurred offset shadows — never soft glass or blurred floating panels. Big Shoulders carries every page title in loud condensed caps; Karla carries the reading and form text; Spline Sans Mono whispers uppercase labels, table headers, badges and status chips. A fine paper grain sits over the whole CRM surface.\n\nThe default mode is light (\"Paper\"). Dark mode (\"Night press\") is an optional ink-green evening edition with the same structure and accents lifted one step lighter for contrast. The public marketing site is a separate visual world and must not be restyled from here.",
+    "keyCharacteristics": [
+      "Warm cream paper ground, ink-black type, forest-green sidebar in both modes.",
+      "Three house accent inks — tomato (default), forest, marigold — no other accents.",
+      "Flat cards with 2px ink borders and hard 2–3px offset shadows, no blur.",
+      "Big Shoulders condensed uppercase display type; mono uppercase labels/badges.",
+      "Print-shop details: stamps, ledger rules, dot fields, paper grain."
+    ],
+    "rules": [
+      {
+        "name": "The Three-Ink Rule",
+        "body": "Only tomato, forest and marigold act as accents. Legacy Tailwind hues (amber, red, emerald, blue, violet, slate…) are remapped to these inks and their harbour/plum/sage neighbours in `globals.css`; never introduce a raw stock Tailwind colour on a CRM surface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text-Safe Accent Rule",
+        "body": "Accent-coloured words and links on paper use `primary-text` (deep ink variants), not the raw fill colour. The raw `primary` fill is reserved for solid surfaces (buttons, bubbles, badges) with their paired foreground.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper-First Rule",
+        "body": "Paper is the default mode and the design reference. Night press is a faithful re-inking of the same layout, never a separate theme.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Whisper Rule",
+        "body": "Mono type never shouts: it appears uppercase at 10–11px with 0.08–0.16em tracking, or as short ID/code fragments. Never set paragraphs in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Poster Title Rule",
+        "body": "Page-level headings use Big Shoulders uppercase; cards inside a page use mono labels or Karla titles so only one voice shouts per screen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hard Shadow Rule",
+        "body": "Shadows are solid offsets (0 blur, 0 spread). Never apply blurred or coloured-glow shadows in the CRM; a surface is either flat or hard-offset.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Press On Click Rule",
+        "body": "Buttons translate `1px, 1px` on active while their shadow compresses; nothing bounces or scales.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep Paper (light) as the default mode and design every screen there first.",
+      "Do use 2px ink borders and hard offset shadows for cards and primary buttons.",
+      "Do set page titles in Big Shoulders uppercase and labels/badges in tracked Spline Sans Mono uppercase.",
+      "Do use `status-warning` / `status-good` / `destructive` tinted panels for inline alerts (10% fill, 50% border, ink text, coloured icon) instead of dark translucent slabs.",
+      "Do keep the website's `#d5482b` tomato and `#e8ac3a` marigold as the brand anchors; interactive values are derived from them.",
+      "Do preserve focus rings on every interactive control and keep 390px layouts free of horizontal overflow."
+    ],
+    "donts": [
+      "Don't edit or restyle anything under the marketing site (`src/marketing`, `.marketing-site`) from the CRM design system.",
+      "Don't use blurred drop shadows, glassmorphism, large radii (≥12px) or generic SaaS purple/indigo accents.",
+      "Don't put raw tomato text on paper for links or labels — use `primary-text`.",
+      "Don't use solid `bg-red-600 text-white` destructive CTAs; use the soft destructive variant or `bg-destructive` with a mode-safe foreground.",
+      "Don't remove legacy theme ids or rewrite `data-mode` values — internal ids stay `light`/`dark` and `tomato`/`forest`/`marigold`, only labels change.",
+      "Don't add new accent hues without first confirming they belong to the palette; legacy Tailwind hues are remapped, never used raw."
+    ]
+  }
+}

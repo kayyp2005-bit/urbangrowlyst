@@ -42,8 +42,11 @@ export function ThemedToaster() {
       toastOptions={{
         style: {
           background: "var(--popover)",
-          border: "1px solid var(--border)",
+          border: "2px solid var(--foreground)",
           color: "var(--popover-foreground)",
+          borderRadius: "4px",
+          boxShadow: "4px 4px 0 0 var(--crm-shadow-strong)",
+          fontFamily: "var(--font-sans)",
         },
       }}
     />

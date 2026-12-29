@@ -2108,12 +2108,12 @@
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Set the mode and accent colour used across the app. Saved to this device — try it, it changes live.",
+      "description": "Pick the mode and ink used across the app. Saved to this device — try it, it changes live.",
       "mode": "Mode",
       "colorMode": "Color mode",
       "useMode": "Use {mode} mode",
       "active": "Active",
-      "accentColor": "Accent color",
+      "accentColor": "House ink",
       "useTheme": "Use {name} theme",
       "themeId": "Theme id: {id}",
       "modes": {
@@ -2121,25 +2121,17 @@
         "dark": "dark"
       },
       "themes": {
-        "violet": {
-          "name": "UrbanGrowlyst",
-          "tagline": "Purple meets growth green — the house palette."
+        "tomato": {
+          "name": "House tomato",
+          "tagline": "Signboard red — the default Urban Growlyst ink, straight off the shopfront."
         },
-        "emerald": {
-          "name": "Emerald",
-          "tagline": "Growth-coded, nods at messaging without copying WhatsApp green."
+        "forest": {
+          "name": "Forest green",
+          "tagline": "Deep garden green for a calmer, grounded counter."
         },
-        "cobalt": {
-          "name": "Cobalt",
-          "tagline": "Clean B2B-SaaS blue — calm and product-y."
-        },
-        "amber": {
-          "name": "Amber",
-          "tagline": "Warm and friendly — feels good for SMB teams."
-        },
-        "rose": {
-          "name": "Rose",
-          "tagline": "Bold and modern — D2C, creator-economy, lifestyle."
+        "marigold": {
+          "name": "Marigold",
+          "tagline": "Sunny market-stall gold for a brighter till."
         }
       }
     },

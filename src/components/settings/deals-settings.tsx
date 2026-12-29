@@ -78,7 +78,7 @@ export function DealsSettings() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
-            <Coins className="size-4 text-primary" />
+            <Coins className="size-4 text-primary-text" />
             {t("defaultCurrency")}
           </CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -111,7 +111,7 @@ export function DealsSettings() {
             <Button
               onClick={handleSave}
               disabled={saving || !dirty}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              className="bg-primary text-primary-foreground hover:bg-primary-hover"
             >
               {saving ? (
                 <>

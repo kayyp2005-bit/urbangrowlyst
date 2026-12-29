@@ -163,7 +163,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
 
   if (!contact) {
     return (
-      <div className="flex h-full w-70 items-center justify-center border-l border-border bg-card">
+      <div className="flex h-full w-70 items-center justify-center border-l-2 border-foreground/85 bg-card">
         <p className="text-sm text-muted-foreground">{tThread("selectConversation")}</p>
       </div>
     );
@@ -173,7 +173,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
   const initials = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="flex h-full w-70 flex-col border-l border-border bg-card">
+    <div className="flex h-full w-70 flex-col border-l-2 border-foreground/85 bg-card">
       <ScrollArea className="flex-1">
         <div className="p-4">
           {/* Contact Info */}
@@ -209,7 +209,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 {contactHandle(contact)}
               </span>
               {copied ? (
-                <Check className="h-3 w-3 text-primary" />
+                <Check className="h-3 w-3 text-primary-text" />
               ) : (
                 <Copy className="h-3 w-3 text-muted-foreground" />
               )}
@@ -238,7 +238,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                   <DropdownMenuTrigger
                     disabled={savingTags}
                     style={{ cursor: savingTags ? "not-allowed" : "pointer" }}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-primary-text transition-colors hover:bg-primary/10 disabled:opacity-50"
                   >
                     <Plus className="h-3 w-3" />
                     {tSidebar("addTags")}
@@ -372,7 +372,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 />
                 <Button
                   size="sm"
-                  className="h-auto bg-primary px-2 hover:bg-primary/90"
+                  className="h-auto bg-primary px-2 hover:bg-primary-hover"
                   onClick={handleAddNote}
                   disabled={!newNote.trim() || addingNote}
                 >

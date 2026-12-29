@@ -54,7 +54,7 @@ export function WhatsAppHealthBanner() {
       </div>
       <Link
         href="/settings?tab=whatsapp"
-        className="shrink-0 rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="shrink-0 rounded font-medium text-primary-text underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {t('pausedLink')}
       </Link>

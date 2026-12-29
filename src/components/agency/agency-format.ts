@@ -44,7 +44,7 @@ export function todayDateInput(): string {
 export const BILLING_STATUS_BADGE: Record<string, string> = {
   active:
     'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-  trial: 'border-primary/40 bg-primary/10 text-primary',
+  trial: 'border-primary/40 bg-primary/10 text-primary-text',
   overdue:
     'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
   suspended: 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300',

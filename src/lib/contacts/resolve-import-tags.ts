@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-const DEFAULT_TAG_COLOR = '#3b82f6';
+const DEFAULT_TAG_COLOR = '#d5482b';
 
 const NAME_LOOKUP_CHUNK_SIZE = 50;
 

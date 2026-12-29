@@ -2108,12 +2108,12 @@
     },
     "appearance": {
       "title": "Apariencia",
-      "description": "Define el modo y el color de acento que se usan en toda la app. Se guarda en este dispositivo; pruébalo, cambia al instante.",
+      "description": "Elige el modo y la tinta que se usan en toda la app. Se guarda en este dispositivo; pruébalo, cambia al instante.",
       "mode": "Modo",
       "colorMode": "Modo de color",
       "useMode": "Usar el modo {mode}",
       "active": "Activo",
-      "accentColor": "Color de acento",
+      "accentColor": "Tinta de la casa",
       "useTheme": "Usar el tema {name}",
       "themeId": "ID del tema: {id}",
       "modes": {
@@ -2121,25 +2121,17 @@
         "dark": "oscuro"
       },
       "themes": {
-        "violet": {
-          "name": "UrbanGrowlyst",
-          "tagline": "Morado con verde crecimiento: la paleta de la casa."
+        "tomato": {
+          "name": "Tomate de la casa",
+          "tagline": "Rojo de cartel: la tinta predeterminada de Urban Growlyst, directa del escaparate."
         },
-        "emerald": {
-          "name": "Esmeralda",
-          "tagline": "Evoca crecimiento y mensajería sin copiar el verde de WhatsApp."
+        "forest": {
+          "name": "Verde bosque",
+          "tagline": "Verde profundo de jardín para un mostrador más tranquilo y con los pies en la tierra."
         },
-        "cobalt": {
-          "name": "Azul cobalto",
-          "tagline": "Un azul sobrio y tranquilo para aplicaciones empresariales."
-        },
-        "amber": {
-          "name": "Ámbar",
-          "tagline": "Cálido y cercano: ideal para equipos de pequeñas y medianas empresas."
-        },
-        "rose": {
-          "name": "Rosa",
-          "tagline": "Atrevido y moderno: para marcas de consumo, creadores y estilo de vida."
+        "marigold": {
+          "name": "Caléndula",
+          "tagline": "Dorado soleado de mercado para una caja más luminosa."
         }
       }
     },

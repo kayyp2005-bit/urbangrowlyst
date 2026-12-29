@@ -40,11 +40,11 @@ import { useTranslations } from "next-intl";
 // message keys under `Pipelines.page.defaultStages` so the seeded
 // stages come out in the UI language.
 const SPEC_DEFAULT_STAGES = [
-  { nameKey: "newLead", color: "#3b82f6", position: 0 }, // blue
-  { nameKey: "qualified", color: "#eab308", position: 1 }, // yellow
-  { nameKey: "proposalSent", color: "#f97316", position: 2 }, // orange
-  { nameKey: "negotiation", color: "#8b5cf6", position: 3 }, // purple
-  { nameKey: "won", color: "#22c55e", position: 4 }, // green
+  { nameKey: "newLead", color: "#2a6f7f", position: 0 }, // harbour
+  { nameKey: "qualified", color: "#e8ac3a", position: 1 }, // marigold
+  { nameKey: "proposalSent", color: "#d5482b", position: 2 }, // tomato
+  { nameKey: "negotiation", color: "#7a4a63", position: 3 }, // plum
+  { nameKey: "won", color: "#1f5c43", position: 4 }, // forest
 ] as const;
 
 export default function PipelinesPage() {
@@ -324,9 +324,9 @@ export default function PipelinesPage() {
           {/* Pipeline selector dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors data-[popup-open]:bg-muted"
+              className="inline-flex items-center gap-2 rounded-[3px] border-2 border-foreground/85 bg-card px-3 py-2 text-sm text-foreground shadow-[2px_2px_0_0_var(--crm-shadow)] transition-all hover:-translate-y-px hover:shadow-[3px_3px_0_0_var(--crm-shadow)] data-[popup-open]:bg-muted"
             >
-              <GitBranch className="h-4 w-4 text-primary" />
+              <GitBranch className="h-4 w-4 text-primary-text" />
               <span className="font-semibold">
                 {selectedPipeline?.name ?? t("selectPipeline")}
               </span>
@@ -347,7 +347,7 @@ export default function PipelinesPage() {
                   onClick={() => setSelectedPipelineId(p.id)}
                   className={
                     p.id === selectedPipelineId
-                      ? "text-primary"
+                      ? "text-primary-text"
                       : "text-popover-foreground"
                   }
                 >
@@ -385,7 +385,7 @@ export default function PipelinesPage() {
             gateReason={tGate("reasons.createDeals")}
             disabled={!selectedPipelineId || stages.length === 0}
             onClick={() => handleAddDeal()}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
+            className="bg-primary text-primary-foreground hover:bg-primary-hover"
           >
             <Plus className="mr-1 h-4 w-4" />
             {t("addDeal")}
@@ -395,7 +395,7 @@ export default function PipelinesPage() {
 
       {/* Board */}
       {pipelines.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-20">
+        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-foreground/25 py-20">
           <GitBranch className="h-12 w-12 text-muted-foreground" />
           <h3 className="mt-4 text-lg font-medium text-foreground">
             {t("noPipelinesYet")}
@@ -407,7 +407,7 @@ export default function PipelinesPage() {
             canAct={canEditSettings}
             gateReason={tGate("reasons.createPipelines")}
             onClick={() => setNewPipelineOpen(true)}
-            className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
+            className="mt-4 bg-primary text-primary-foreground hover:bg-primary-hover"
           >
             <Plus className="mr-1 h-4 w-4" />
             {t("createPipeline")}
@@ -458,7 +458,7 @@ export default function PipelinesPage() {
             <Button
               onClick={handleCreatePipeline}
               disabled={creating || !newPipelineName.trim()}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              className="bg-primary text-primary-foreground hover:bg-primary-hover"
             >
               {creating ? t("creating") : t("createPipelineBtn")}
             </Button>

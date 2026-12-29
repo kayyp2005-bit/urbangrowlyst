@@ -110,7 +110,7 @@ export default function AgencyPage() {
             </h1>
             <Badge
               variant="outline"
-              className="border-primary/40 bg-primary/10 text-primary"
+              className="border-primary/50 bg-primary-soft text-primary-text"
             >
               <Building2 className="h-3 w-3" />
               {t('badge')}
@@ -261,10 +261,10 @@ export default function AgencyPage() {
 }
 
 const SUMMARY_TONES: Record<string, string> = {
-  neutral: 'bg-muted text-muted-foreground',
-  emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-  primary: 'bg-primary/10 text-primary',
-  red: 'bg-red-500/10 text-red-600 dark:text-red-400',
+  neutral: 'border-foreground/15 bg-muted text-muted-foreground',
+  emerald: 'border-emerald-600/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  primary: 'border-primary/30 bg-primary-soft text-primary-text',
+  red: 'border-red-600/30 bg-red-500/10 text-red-600 dark:text-red-400',
 };
 
 function SummaryCard({
@@ -283,17 +283,17 @@ function SummaryCard({
       <CardContent className="flex items-center gap-3 p-4">
         <div
           className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+            'flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] border',
             SUMMARY_TONES[tone],
           )}
         >
           <Icon className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
             {label}
           </p>
-          <p className="text-xl font-semibold tabular-nums text-foreground">
+          <p className="font-display text-[1.8rem] leading-none font-extrabold tracking-[0.01em] tabular-nums text-foreground">
             {value}
           </p>
         </div>
@@ -325,7 +325,7 @@ function AgencyAccountRow({
       <TableCell>
         <Link
           href={`/agency/${account.id}`}
-          className="font-medium text-foreground hover:text-primary hover:underline"
+          className="font-semibold text-foreground underline-offset-4 hover:text-primary-text hover:underline"
         >
           {account.name}
         </Link>

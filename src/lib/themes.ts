@@ -6,24 +6,20 @@
  * theme tokens into. This module only carries the metadata the UI
  * (settings picker, no-flash boot script) needs.
  *
- * Adding a new theme is a two-step change:
+ * The three accents are the Urban Growlyst "house inks": colours
+ * lifted straight from the public website palette. Adding another is
+ * a two-step change:
  *   1. Append the new `html[data-theme="<id>"]` block in globals.css
- *      with every token from an existing theme (use violet as the
- *      shape reference).
+ *      with every token from an existing theme (tomato is the shape
+ *      reference).
  *   2. Add an entry below. The order here drives the picker grid.
  */
 
-export const THEME_IDS = [
-  "violet",
-  "emerald",
-  "cobalt",
-  "amber",
-  "rose",
-] as const;
+export const THEME_IDS = ["tomato", "forest", "marigold"] as const;
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "violet";
+export const DEFAULT_THEME: ThemeId = "tomato";
 
 export const STORAGE_KEY = "urbangrowlyst.theme";
 
@@ -32,18 +28,18 @@ export const STORAGE_KEY = "urbangrowlyst.theme";
  *
  * The CSS variables live in `src/app/globals.css` under
  * `html[data-mode="..."]` blocks (neutral surfaces only). Applied
- * at runtime via `document.documentElement.dataset.mode`. Dark is
- * the historical default and stays the app's identity; light is the
- * opt-in eye-strain-friendly alternative.
+ * at runtime via `document.documentElement.dataset.mode`. Light is
+ * the "Paper" mode that matches the public website and is the
+ * default; dark is the optional "Night press" for late shifts.
  *
  * Persisted under its own localStorage key so it composes freely
- * with the accent choice (you can run Violet-light or Violet-dark).
+ * with the accent choice (you can run Tomato-night or Forest-paper).
  */
 export const MODES = ["light", "dark"] as const;
 
 export type Mode = (typeof MODES)[number];
 
-export const DEFAULT_MODE: Mode = "dark";
+export const DEFAULT_MODE: Mode = "light";
 
 export const MODE_STORAGE_KEY = "urbangrowlyst.mode";
 
@@ -68,35 +64,23 @@ export interface ThemeMeta {
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
-    id: "violet",
-    name: "UrbanGrowlyst",
-    tagline: "Purple meets growth green — the house palette.",
-    swatch:
-      "linear-gradient(135deg, oklch(0.526 0.247 293), oklch(0.72 0.17 162))",
+    id: "tomato",
+    name: "House tomato",
+    tagline:
+      "Signboard red — the default Urban Growlyst ink, straight off the shopfront.",
+    swatch: "#c54125",
   },
   {
-    id: "emerald",
-    name: "Emerald",
-    tagline: "Growth-coded, nods at messaging without copying WhatsApp green.",
-    swatch: "oklch(0.62 0.16 162)",
+    id: "forest",
+    name: "Forest green",
+    tagline: "Deep garden green for a calmer, grounded counter.",
+    swatch: "#1f513c",
   },
   {
-    id: "cobalt",
-    name: "Cobalt",
-    tagline: "Clean B2B-SaaS blue — calm and product-y.",
-    swatch: "oklch(0.585 0.2 254)",
-  },
-  {
-    id: "amber",
-    name: "Amber",
-    tagline: "Warm and friendly — feels good for SMB teams.",
-    swatch: "oklch(0.745 0.16 65)",
-  },
-  {
-    id: "rose",
-    name: "Rose",
-    tagline: "Bold and modern — D2C, creator-economy, lifestyle.",
-    swatch: "oklch(0.645 0.22 16)",
+    id: "marigold",
+    name: "Marigold",
+    tagline: "Sunny market-stall gold for a brighter till.",
+    swatch: "#e8ac3a",
   },
 ];
 

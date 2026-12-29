@@ -2108,12 +2108,12 @@
     },
     "appearance": {
       "title": "화면 설정",
-      "description": "앱 전체에서 사용할 모드와 강조 색상을 설정합니다. 이 기기에 저장되며, 바로 적용되니 자유롭게 시도해보세요.",
+      "description": "앱 전체에서 사용할 모드와 잉크 색상을 선택하세요. 이 기기에 저장되며, 바로 적용됩니다.",
       "mode": "모드",
       "colorMode": "색상 모드",
       "useMode": "{mode} 모드 사용",
       "active": "사용 중",
-      "accentColor": "강조 색상",
+      "accentColor": "하우스 잉크",
       "useTheme": "{name} 테마 사용",
       "themeId": "테마 ID: {id}",
       "modes": {
@@ -2121,25 +2121,17 @@
         "dark": "다크"
       },
       "themes": {
-        "violet": {
-          "name": "UrbanGrowlyst",
-          "tagline": "퍼플과 성장의 그린 — 브랜드 팔레트."
+        "tomato": {
+          "name": "하우스 토마토",
+          "tagline": "간판의 빨간색 — 가게 정면에서 가져온 Urban Growlyst의 기본 잉크입니다."
         },
-        "emerald": {
-          "name": "에메랄드",
-          "tagline": "성장과 메시징을 떠올리게 하면서 WhatsApp의 녹색과는 차별화했습니다."
+        "forest": {
+          "name": "포레스트 그린",
+          "tagline": "차분하고 안정적인 카운터를 위한 깊은 정원 녹색입니다."
         },
-        "cobalt": {
-          "name": "코발트",
-          "tagline": "기업용 앱에 어울리는 깔끔하고 차분한 파란색입니다."
-        },
-        "amber": {
-          "name": "앰버",
-          "tagline": "따뜻하고 친근한 분위기로 중소기업 팀에 잘 어울립니다."
-        },
-        "rose": {
-          "name": "로즈",
-          "tagline": "소비자 브랜드, 크리에이터, 라이프스타일에 어울리는 대담하고 현대적인 색상입니다."
+        "marigold": {
+          "name": "메리골드",
+          "tagline": "더 밝은 계산대를 위한 햇살 같은 시장 금색입니다."
         }
       }
     },

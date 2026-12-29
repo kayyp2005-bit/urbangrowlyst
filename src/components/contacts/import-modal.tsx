@@ -44,7 +44,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-const DEFAULT_TAG_COLOR = '#3b82f6';
+const DEFAULT_TAG_COLOR = '#d5482b';
 const PREVIEW_LIMIT = 5;
 
 function truncateFilename(name: string, max = 48): string {
@@ -555,7 +555,7 @@ export function ImportModal({
             {file ? (
               <>
                 <div className="bg-primary/15 ring-primary/25 flex size-10 items-center justify-center rounded-lg ring-1">
-                  <FileText className="text-primary size-5" />
+                  <FileText className="text-primary-text size-5" />
                 </div>
                 <p
                   className="max-w-full truncate px-2 text-sm font-medium text-popover-foreground"
@@ -601,7 +601,7 @@ export function ImportModal({
                 <div className="flex flex-wrap items-center gap-1.5">
                   {tagStats.rowsWithTags > 0 && (
                     <span className="inline-flex items-center gap-1 rounded-md bg-muted/90 px-2 py-0.5 text-[11px] text-muted-foreground">
-                      <Tag className="text-primary/80 size-3" />
+                      <Tag className="text-primary-text size-3" />
                       {t('previewTags', { tags: tagStats.unique, contacts: tagStats.rowsWithTags })}
                     </span>
                   )}
@@ -705,7 +705,7 @@ export function ImportModal({
               <p className="text-sm font-medium text-popover-foreground">{t('importComplete')}</p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {result.imported > 0 && (
-                  <div className="text-primary flex items-center gap-1.5 text-sm">
+                  <div className="text-primary-text flex items-center gap-1.5 text-sm">
                     <CheckCircle className="size-4 shrink-0" />
                     {t('resultImported', { count: result.imported })}
                   </div>
@@ -779,7 +779,7 @@ export function ImportModal({
               type="button"
               disabled={parsedRows.length === 0 || importing}
               onClick={handleImport}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
+              className="bg-primary hover:bg-primary-hover text-primary-foreground"
             >
               {importing && <Loader2 className="size-4 animate-spin" />}
               {parsedRows.length > 0 ? t('importBtn', { count: parsedRows.length }) : t('importBtn', { count: 0 })}

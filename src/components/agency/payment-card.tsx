@@ -103,7 +103,7 @@ export function PaymentCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
             <IndianRupee className="h-4 w-4" />
           </span>
           {t('detail.paymentTitle')}

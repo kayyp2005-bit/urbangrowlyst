@@ -401,7 +401,7 @@ export default function ContactsPage() {
             canAct={canEdit}
             gateReason={tGate('reasons.addOrImportContacts')}
             onClick={openAddForm}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground"
+            className="bg-primary hover:bg-primary-hover text-primary-foreground"
           >
             <Plus className="size-4" />
             {t('addContactBtn')}
@@ -564,7 +564,7 @@ export default function ContactsPage() {
       )}
 
       {/* Table */}
-      <div className="rounded-lg border border-border overflow-hidden">
+      <div className="overflow-hidden rounded-lg border-2 border-foreground/85 bg-card shadow-[3px_3px_0_0_var(--crm-shadow)]">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
@@ -591,7 +591,7 @@ export default function ContactsPage() {
               <TableRow className="border-border">
                 <TableCell colSpan={8} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="size-6 animate-spin text-primary" />
+                    <Loader2 className="size-6 animate-spin text-primary-text" />
                     <p className="text-sm text-muted-foreground">{t('loading')}</p>
                   </div>
                 </TableCell>

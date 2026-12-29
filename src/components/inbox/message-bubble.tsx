@@ -253,7 +253,7 @@ function MessageContent({
               "mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
               isAgent
                 ? "bg-primary-foreground/20 text-primary-foreground"
-                : "bg-primary/20 text-primary",
+                : "bg-primary/20 text-primary-text",
             )}
           >
             <LayoutTemplate className="h-3 w-3" />
@@ -299,7 +299,7 @@ function MessageContent({
                       "flex items-center justify-center gap-1.5 border-t py-1.5 text-sm font-medium first:border-t-0",
                       isAgent
                         ? "border-primary-foreground/20 text-primary-foreground"
-                        : "border-border text-primary",
+                        : "border-border text-primary-text",
                     )}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -397,10 +397,10 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          "relative rounded-lg border-2 px-3 py-2 shadow-[2px_2px_0_0_var(--crm-shadow)]",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-muted text-foreground",
+            ? "rounded-br-[3px] border-foreground/85 bg-primary text-primary-foreground"
+            : "rounded-bl-[3px] border-foreground/15 bg-card text-foreground",
         )}
       >
         {reply && (

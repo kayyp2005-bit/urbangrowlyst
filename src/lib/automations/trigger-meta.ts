@@ -21,7 +21,7 @@ export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
     pillClass: 'border-purple-500/30 bg-purple-500/10 text-purple-300',
   },
   new_contact_created: {
-    pillClass: 'border-primary/30 bg-primary/10 text-primary',
+    pillClass: 'border-primary/30 bg-primary/10 text-primary-text',
   },
   conversation_assigned: {
     pillClass: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',

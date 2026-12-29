@@ -31,11 +31,11 @@ export const templateStatusConfig: Record<
   },
   APPROVED: {
     label: t('APPROVED'),
-    classes: 'bg-primary/20 text-primary border-primary/30',
+    classes: 'bg-primary/20 text-primary-text border-primary/30',
   },
   REJECTED: {
     label: t('REJECTED'),
-    classes: 'bg-red-600/20 text-red-400 border-red-600/30',
+    classes: 'bg-destructive/10 text-destructive border-destructive/40',
   },
   PAUSED: {
     label: t('PAUSED'),
@@ -43,7 +43,7 @@ export const templateStatusConfig: Record<
   },
   DISABLED: {
     label: t('DISABLED'),
-    classes: 'bg-red-900/30 text-red-500 border-red-900/40',
+    classes: 'bg-destructive/15 text-destructive border-destructive/40',
   },
   IN_APPEAL: {
     label: t('IN_APPEAL'),

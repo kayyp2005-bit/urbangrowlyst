@@ -11,9 +11,9 @@ import { cn } from '@/lib/utils'
 import { Skeleton } from './skeleton'
 
 const TONE_CLASS = {
-  good: 'bg-status-good/12 text-status-good',
-  bad: 'bg-status-critical/12 text-status-critical',
-  neutral: 'bg-muted text-muted-foreground',
+  good: 'border-status-good/35 bg-status-good/12 text-status-good',
+  bad: 'border-status-critical/35 bg-status-critical/12 text-status-critical',
+  neutral: 'border-border bg-muted text-muted-foreground',
 } as const
 
 export function DeltaBadge({ change }: { change: Change }) {
@@ -30,7 +30,7 @@ export function DeltaBadge({ change }: { change: Change }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums',
+        'inline-flex items-center gap-0.5 rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.04em] tabular-nums',
         TONE_CLASS[change.tone],
       )}
     >
@@ -60,7 +60,7 @@ export function KpiTile({
 }) {
   return (
     <Card size="sm" className="gap-2 px-4">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+      <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
         <span className="truncate">{title}</span>
         <Tooltip>
           <TooltipTrigger
@@ -72,9 +72,9 @@ export function KpiTile({
           <TooltipContent>{info}</TooltipContent>
         </Tooltip>
       </div>
-      <p className="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
+      <p className="font-display text-[2.15rem] leading-none font-extrabold tracking-[0.01em] text-foreground tabular-nums">
         {value}
-        {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
+        {unit ? <span className="ml-1.5 font-sans text-sm font-semibold tracking-normal text-muted-foreground">{unit}</span> : null}
       </p>
       <div className="flex items-center justify-between gap-2">
         <DeltaBadge change={change} />
@@ -103,12 +103,12 @@ export function TargetBar({ value, target }: { value: number | null; target: num
   const onTarget = value != null && value <= target
   return (
     <div className="pt-1.5" role="img" aria-label={t('target', { minutes: target })}>
-      <div className="relative h-2 rounded-full bg-muted">
+      <div className="relative h-2 rounded-[2px] border border-foreground/15 bg-muted">
         <div
-          className={cn('absolute inset-y-0 left-0 rounded-full', onTarget ? 'bg-status-good' : 'bg-status-serious')}
+          className={cn('absolute inset-y-0 left-0 rounded-[1px]', onTarget ? 'bg-status-good' : 'bg-status-serious')}
           style={{ width: `${fill}%` }}
         />
-        <div className="absolute -inset-y-1 left-1/2 w-0.5 rounded-full bg-foreground/70" />
+        <div className="absolute -inset-y-1.5 left-1/2 w-0.5 bg-foreground/70" />
       </div>
       <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground tabular-nums">
         <span>0</span>

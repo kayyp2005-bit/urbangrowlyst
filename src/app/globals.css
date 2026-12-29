@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-spline), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-shoulders), "Arial Narrow", ui-sans-serif, sans-serif;
   --font-display: var(--font-shoulders), "Arial Narrow", ui-sans-serif, sans-serif;
   --color-paper: var(--paper);
   --color-paper-light: var(--paper-light);
@@ -53,8 +53,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   /* Text-safe accent for links / emphasis (contrast ≥ 4.5:1 on card
-   * surfaces in both modes). Derived from --primary per mode so it
-   * follows the selected accent theme. */
+   * surfaces in both modes). Derived from the active theme's ink pair. */
   --color-primary-text: var(--primary-text);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -83,190 +82,367 @@
 }
 
 /* ============================================================
- * THEMING — two orthogonal dimensions
+ * URBAN GROWLYST CRM — "THE COUNTER"
  *
- *   1. MODE   (light / dark)  → neutral surfaces. Selected with
- *      `document.documentElement.dataset.mode`. Defaults to dark.
- *   2. ACCENT (violet / …)    → the primary color only. Selected
- *      with `document.documentElement.dataset.theme`.
+ * The website (urbangrowlyst.in) is the visual source of truth:
+ * cream paper, ink, forest green, tomato, marigold. The CRM is a
+ * working print shop built from the same inks:
  *
- * The two compose: any accent works in either mode. Neutral
- * tokens (background / card / border / muted / sidebar surfaces /
- * neutral charts / radius) live in the MODE blocks below; accent
- * tokens (--primary*, --ring, --chart-1, --sidebar-primary*,
- * --sidebar-ring) live in the ACCENT blocks. They set disjoint
- * variables, so cascade order between them doesn't matter.
+ *   • MODE   — `light` = Paper (default), `dark` = Night press.
+ *   • ACCENT — `tomato` (default), `forest`, `marigold`: three house
+ *     inks taken straight from the brand palette.
  *
- * `:root` carries the dark-mode + violet defaults so a visitor
- * renders correctly before JS runs; the boot script in
- * layout.tsx replays the saved mode + accent before first paint.
- *
- * The three `--primary-*` extras (hover / soft / soft-2) feed
- * hovered primary buttons and tinted-primary surfaces (sidebar
- * active pill, validation badges).
- *
- * Token shapes come straight from the design handoff at
- * project/Color Themes.html — change one, change the other.
+ * Both attributes live on <html>, applied by the boot script in
+ * layout.tsx before first paint. `:root` carries the Paper + Tomato
+ * default so the very first server render already looks right.
  * ============================================================ */
+
+/* Brand constants — available to every CRM surface in both modes.
+ * (.marketing-site re-declares the same values locally, so the public
+ * website is untouched.) */
+:root {
+  --paper: #f3ebdb;
+  --paper-light: #faf5e9;
+  --paper-deep: #e8ddc8;
+  --ink: #1c1913;
+  --forest: #17402f;
+  --forest-deep: #0e2b20;
+  --tomato: #d5482b;
+  --tomato-dark: #ab331d;
+  --marigold: #e8ac3a;
+  --mint: #d9e4d5;
+  --line: #d2c4ac;
+}
 
 /* ---- MODE: neutral surfaces ---- */
 
 :root,
-html[data-mode="dark"] {
-  --background: oklch(0.13 0.01 260);
-  --foreground: oklch(0.985 0 0);
-  /* Text-safe accent: mixing the active --primary 25% toward white
-     lifts every accent to ≥ 4.5:1 on --card in dark mode (violet is
-     the worst case at ~5.3:1). */
-  --primary-text: color-mix(in oklab, var(--primary) 75%, white);
-  --card: oklch(0.18 0.01 260);
-  --card-2: oklch(0.205 0.01 260);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0.01 260);
-  --popover-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.22 0.01 260);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.22 0.01 260);
-  --muted-foreground: oklch(0.65 0.01 260);
-  --accent: oklch(0.22 0.01 260);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.28 0.01 260);
-  --input: oklch(0.28 0.01 260);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.16 0.01 260);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.22 0.01 260);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.28 0.01 260);
-  --status-good: #0ca30c;
-  --status-warning: #fab219;
-  --status-serious: #ec835a;
-  --status-critical: #e05252;
-  /* Brand duo — purple carries the product, green carries "growth".
-     `-text` variants are tuned for readable wordmark text per mode. */
-  --brand-purple: oklch(0.6 0.24 293);
-  --brand-green: oklch(0.72 0.17 162);
-  --brand-purple-text: oklch(0.78 0.16 293);
-  --brand-green-text: oklch(0.8 0.15 162);
-}
-
 html[data-mode="light"] {
-  --background: oklch(0.99 0.002 260);
-  --foreground: oklch(0.21 0.01 260);
-  /* Light-mode counterpart: 30% toward black clears 4.5:1 on white
-     for every accent (amber is the worst case at ~5.6:1). */
-  --primary-text: color-mix(in oklab, var(--primary) 70%, black);
-  --card: oklch(1 0 0);
-  --card-2: oklch(0.985 0.002 260);
-  --card-foreground: oklch(0.21 0.01 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.01 260);
-  --secondary: oklch(0.967 0.003 260);
-  --secondary-foreground: oklch(0.25 0.01 260);
-  --muted: oklch(0.967 0.003 260);
-  --muted-foreground: oklch(0.52 0.015 260);
-  --accent: oklch(0.96 0.004 260);
-  --accent-foreground: oklch(0.25 0.01 260);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.004 260);
-  --input: oklch(0.922 0.004 260);
-  --chart-2: oklch(0.6 0.1 260);
-  --chart-3: oklch(0.7 0.06 260);
-  --chart-4: oklch(0.8 0.04 260);
-  --chart-5: oklch(0.87 0.03 260);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.002 260);
-  --sidebar-foreground: oklch(0.21 0.01 260);
-  --sidebar-accent: oklch(0.96 0.004 260);
-  --sidebar-accent-foreground: oklch(0.25 0.01 260);
-  --sidebar-border: oklch(0.922 0.004 260);
-  --status-good: #0b7f0b;
-  --status-warning: #946100;
-  --status-serious: #c2532a;
-  --status-critical: #c43232;
-  /* Brand duo, light-mode contrast variants. */
-  --brand-purple: oklch(0.55 0.24 293);
-  --brand-green: oklch(0.62 0.15 162);
-  --brand-purple-text: oklch(0.48 0.22 293);
-  --brand-green-text: oklch(0.48 0.13 162);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper-light);
+  --card-2: #f4ecdd;
+  --card-foreground: var(--ink);
+  --popover: var(--paper-light);
+  --popover-foreground: var(--ink);
+  --secondary: var(--paper-deep);
+  --secondary-foreground: var(--ink);
+  --muted: #ece2d0;
+  --muted-foreground: #635a4b;
+  --accent: var(--paper-deep);
+  --accent-foreground: var(--ink);
+  --destructive: #b3261e;
+  --border: var(--line);
+  --input: #c7b79c;
+  --primary-text: var(--primary-ink);
+  --radius: 0.25rem;
+  --sidebar: var(--forest-deep);
+  --sidebar-foreground: var(--paper);
+  --sidebar-accent: var(--forest);
+  --sidebar-accent-foreground: var(--paper-light);
+  --sidebar-border: rgba(243, 235, 219, 0.14);
+  --sidebar-ring: var(--marigold);
+  --sidebar-primary: var(--marigold);
+  --sidebar-primary-foreground: var(--ink);
+  --chart-2: #2f6b4f;
+  --chart-3: #e8ac3a;
+  --chart-4: #6e8b72;
+  --chart-5: #8a6f4c;
+  --status-good: #2f7a52;
+  --status-warning: #8a5f0c;
+  --status-serious: #b04a22;
+  --status-critical: #b3261e;
+  /* Hard offset shadows used on cards / buttons / panels. */
+  --crm-shadow: rgba(28, 25, 19, 0.14);
+  --crm-shadow-strong: rgba(28, 25, 19, 0.9);
+  --crm-panel-shadow: rgba(28, 25, 19, 0.82);
+  --crm-dot: rgba(28, 25, 19, 0.16);
+  --crm-dot-light: rgba(243, 235, 219, 0.16);
 }
 
-/* ---- ACCENT: primary color ---- */
+html[data-mode="dark"] {
+  --background: #111a15;
+  --foreground: var(--paper);
+  --card: #17241d;
+  --card-2: #1c2b23;
+  --card-foreground: var(--paper);
+  --popover: #19271f;
+  --popover-foreground: var(--paper);
+  --secondary: #223229;
+  --secondary-foreground: var(--paper);
+  --muted: #1f2e26;
+  --muted-foreground: #aaa493;
+  --accent: #24362c;
+  --accent-foreground: var(--paper-light);
+  --destructive: #f07a68;
+  --border: #2e4236;
+  --input: #3a5042;
+  --primary-text: var(--primary-on-night);
+  --radius: 0.25rem;
+  --sidebar: #0a1410;
+  --sidebar-foreground: var(--paper);
+  --sidebar-accent: #142a20;
+  --sidebar-accent-foreground: var(--paper-light);
+  --sidebar-border: rgba(243, 235, 219, 0.1);
+  --sidebar-ring: var(--marigold);
+  --sidebar-primary: var(--marigold);
+  --sidebar-primary-foreground: var(--ink);
+  --chart-2: #e8ac3a;
+  --chart-3: #7fa88a;
+  --chart-4: #e2604f;
+  --chart-5: #8a6f4c;
+  --status-good: #6cc493;
+  --status-warning: #e8ac3a;
+  --status-serious: #ef9366;
+  --status-critical: #f07a68;
+  --crm-shadow: rgba(0, 0, 0, 0.5);
+  --crm-shadow-strong: rgba(0, 0, 0, 0.85);
+  --crm-panel-shadow: rgba(0, 0, 0, 0.65);
+  --crm-dot: rgba(243, 235, 219, 0.12);
+  --crm-dot-light: rgba(243, 235, 219, 0.14);
+}
+
+/* ---- ACCENT: the three house inks ---- */
 
 :root,
-html[data-theme="violet"] {
-  --primary: oklch(0.526 0.247 293);
-  --primary-foreground: oklch(0.985 0 0);
-  --primary-hover: oklch(0.6 0.22 293);
-  --primary-soft: oklch(0.526 0.247 293 / 0.12);
-  --primary-soft-2: oklch(0.526 0.247 293 / 0.2);
-  --ring: oklch(0.526 0.247 293);
-  --chart-1: oklch(0.526 0.247 293);
-  --chart-2: oklch(0.72 0.17 162);
-  --sidebar-primary: oklch(0.526 0.247 293);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-ring: oklch(0.526 0.247 293);
+html[data-theme="tomato"] {
+  /* "Tomato press" — one step deeper than the website's #d5482b so
+   * paper-light button labels clear 4.5:1. */
+  --primary: #c54125;
+  --primary-foreground: var(--paper-light);
+  --primary-hover: #ab331d;
+  --primary-soft: color-mix(in srgb, #c54125 13%, transparent);
+  --primary-soft-2: color-mix(in srgb, #c54125 24%, transparent);
+  --ring: #c54125;
+  --chart-1: #c54125;
+  --primary-ink: #9a3320;
+  --primary-on-night: #f1967f;
 }
 
-html[data-theme="emerald"] {
-  --primary: oklch(0.62 0.16 162);
-  --primary-foreground: oklch(0.16 0.02 162);
-  --primary-hover: oklch(0.68 0.15 162);
-  --primary-soft: oklch(0.62 0.16 162 / 0.12);
-  --primary-soft-2: oklch(0.62 0.16 162 / 0.22);
-  --ring: oklch(0.62 0.16 162);
-  --chart-1: oklch(0.62 0.16 162);
-  --chart-2: oklch(0.7 0.14 195);
-  --sidebar-primary: oklch(0.62 0.16 162);
-  --sidebar-primary-foreground: oklch(0.16 0.02 162);
-  --sidebar-ring: oklch(0.62 0.16 162);
+html[data-theme="forest"] {
+  --primary: #1f513c;
+  --primary-foreground: var(--paper-light);
+  --primary-hover: #17402f;
+  --primary-soft: color-mix(in srgb, #1f513c 13%, transparent);
+  --primary-soft-2: color-mix(in srgb, #1f513c 24%, transparent);
+  --ring: #1f513c;
+  --chart-1: #1f513c;
+  --primary-ink: #1b4636;
+  --primary-on-night: #a7d2b9;
 }
 
-html[data-theme="cobalt"] {
-  --primary: oklch(0.585 0.2 254);
-  --primary-foreground: oklch(0.985 0 0);
-  --primary-hover: oklch(0.66 0.18 254);
-  --primary-soft: oklch(0.585 0.2 254 / 0.12);
-  --primary-soft-2: oklch(0.585 0.2 254 / 0.22);
-  --ring: oklch(0.585 0.2 254);
-  --chart-1: oklch(0.585 0.2 254);
-  --chart-2: oklch(0.7 0.15 220);
-  --sidebar-primary: oklch(0.585 0.2 254);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-ring: oklch(0.585 0.2 254);
+html[data-theme="marigold"] {
+  --primary: #e8ac3a;
+  --primary-foreground: var(--ink);
+  --primary-hover: #d59625;
+  --primary-soft: color-mix(in srgb, #e8ac3a 18%, transparent);
+  --primary-soft-2: color-mix(in srgb, #e8ac3a 32%, transparent);
+  --ring: #b98220;
+  --chart-1: #e8ac3a;
+  --primary-ink: #6f5210;
+  --primary-on-night: #f0c66a;
 }
 
-html[data-theme="amber"] {
-  --primary: oklch(0.745 0.16 65);
-  --primary-foreground: oklch(0.18 0.03 65);
-  --primary-hover: oklch(0.8 0.15 65);
-  --primary-soft: oklch(0.745 0.16 65 / 0.12);
-  --primary-soft-2: oklch(0.745 0.16 65 / 0.22);
-  --ring: oklch(0.745 0.16 65);
-  --chart-1: oklch(0.745 0.16 65);
-  --chart-2: oklch(0.7 0.15 35);
-  --sidebar-primary: oklch(0.745 0.16 65);
-  --sidebar-primary-foreground: oklch(0.18 0.03 65);
-  --sidebar-ring: oklch(0.745 0.16 65);
+/* ============================================================
+ * LEGACY PALETTE REMAP
+ *
+ * Older CRM screens lean on Tailwind's stock palette (red-400,
+ * amber-500, emerald-300, blue-400, purple-400…). Rather than let
+ * that foreign SaaS rainbow leak through the redesign, every hue is
+ * pulled back onto the Urban Growlyst inks:
+ *
+ *   amber / yellow / orange → marigold + burnt ochre
+ *   red / rose / pink       → tomato + brick
+ *   emerald / teal / lime   → forest + sage
+ *   blue / sky / cyan       → harbour teal
+ *   purple / violet / fuchsia → plum
+ *   slate                   → warm stone
+ *
+ * Utilities compile to var(--color-<hue>-<shade>), so the dark-mode
+ * block below re-points the same classes at night-press tints. Text
+ * shades (300/400) stay readable on BOTH paper and night surfaces:
+ * in Paper they resolve to deep ink tones, in Night press to light
+ * tints. Nothing in the marketing site uses these default families.
+ * ============================================================ */
+
+@theme {
+  --color-amber-50: #fbf4e3;
+  --color-amber-100: #f7e8c6;
+  --color-amber-200: #f0d596;
+  --color-amber-300: #7e5a11;
+  --color-amber-400: #946915;
+  --color-amber-500: #a9771b;
+  --color-amber-600: #8f6415;
+  --color-amber-700: #745011;
+  --color-amber-800: #5c3f0e;
+  --color-amber-900: #47300b;
+  --color-amber-950: #2c1e07;
+  --color-yellow-400: #c08a1f;
+  --color-yellow-500: #a9771b;
+  --color-yellow-600: #8f6415;
+  --color-orange-400: #c25a2a;
+  --color-orange-500: #b04a22;
+  --color-orange-600: #96401f;
+
+  --color-red-50: #fbeae5;
+  --color-red-100: #f6d5cc;
+  --color-red-200: #eeb2a3;
+  --color-red-300: #9e3522;
+  --color-red-400: #b83f28;
+  --color-red-500: #c94327;
+  --color-red-600: #ab331d;
+  --color-red-700: #8f2a18;
+  --color-red-800: #742314;
+  --color-red-900: #5e1e12;
+  --color-red-950: #33100a;
+  --color-rose-400: #bd4a37;
+  --color-rose-500: #a83c2c;
+  --color-pink-300: #99434f;
+  --color-pink-400: #ab4d59;
+  --color-pink-500: #9a4250;
+  --color-pink-600: #7e3540;
+
+  --color-emerald-50: #eaf2ec;
+  --color-emerald-100: #d6e4da;
+  --color-emerald-200: #b4ccbe;
+  --color-emerald-300: #2f6b4f;
+  --color-emerald-400: #357a58;
+  --color-emerald-500: #256d4b;
+  --color-emerald-600: #1f5a3e;
+  --color-emerald-700: #1b4636;
+  --color-emerald-800: #163a2d;
+  --color-emerald-900: #123024;
+  --color-emerald-950: #0a1d16;
+  --color-green-500: #2f7a52;
+  --color-lime-400: #7d9a45;
+  --color-lime-500: #637f34;
+  --color-lime-600: #4c6527;
+  --color-teal-300: #1f6560;
+  --color-teal-400: #297670;
+  --color-teal-500: #237068;
+  --color-teal-600: #1c5a54;
+
+  --color-sky-300: #236b7a;
+  --color-sky-400: #2c7c8b;
+  --color-cyan-300: #1f6a70;
+  --color-cyan-400: #297e84;
+  --color-cyan-500: #2a757c;
+  --color-cyan-600: #225f66;
+  --color-blue-50: #e8f0f1;
+  --color-blue-100: #d2e2e4;
+  --color-blue-200: #abc8cc;
+  --color-blue-300: #215a63;
+  --color-blue-400: #2a6a74;
+  --color-blue-500: #2c6570;
+  --color-blue-600: #234f58;
+  --color-blue-700: #1c3f47;
+  --color-blue-800: #18343b;
+  --color-blue-900: #142b31;
+  --color-blue-950: #0a181c;
+  --color-indigo-400: #3b5f86;
+  --color-indigo-500: #335377;
+
+  --color-violet-500: #6f4d7a;
+  --color-purple-300: #7a4a64;
+  --color-purple-400: #8a5573;
+  --color-purple-500: #7c4a66;
+  --color-purple-600: #683c55;
+  --color-fuchsia-400: #a04a78;
+  --color-fuchsia-500: #8b3d67;
+
+  --color-slate-500: #8b8374;
+  --color-slate-600: #6d6558;
+  --color-slate-700: #524b40;
 }
 
-html[data-theme="rose"] {
-  --primary: oklch(0.645 0.22 16);
-  --primary-foreground: oklch(0.985 0 0);
-  --primary-hover: oklch(0.71 0.2 16);
-  --primary-soft: oklch(0.645 0.22 16 / 0.12);
-  --primary-soft-2: oklch(0.645 0.22 16 / 0.22);
-  --ring: oklch(0.645 0.22 16);
-  --chart-1: oklch(0.645 0.22 16);
-  --chart-2: oklch(0.7 0.18 340);
-  --sidebar-primary: oklch(0.645 0.22 16);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-ring: oklch(0.645 0.22 16);
+html[data-mode="dark"] {
+  --color-amber-50: #2a2110;
+  --color-amber-100: #3a2c12;
+  --color-amber-200: #5a4115;
+  --color-amber-300: #f2c469;
+  --color-amber-400: #eab04a;
+  --color-amber-500: #e8ac3a;
+  --color-amber-600: #d59625;
+  --color-amber-700: #b37a1d;
+  --color-amber-800: #8f6018;
+  --color-amber-900: #6b4715;
+  --color-amber-950: #3d2a0d;
+  --color-yellow-400: #f0c66a;
+  --color-yellow-500: #e8ac3a;
+  --color-yellow-600: #d59625;
+  --color-orange-400: #ef9366;
+  --color-orange-500: #e8845a;
+  --color-orange-600: #d27048;
+
+  --color-red-50: #2e1712;
+  --color-red-100: #3f1c15;
+  --color-red-200: #5e2419;
+  --color-red-300: #f6a691;
+  --color-red-400: #f18d74;
+  --color-red-500: #ea785c;
+  --color-red-600: #c44d35;
+  --color-red-700: #a53c28;
+  --color-red-800: #8a3324;
+  --color-red-900: #742d21;
+  --color-red-950: #401b14;
+  --color-rose-400: #f0937e;
+  --color-rose-500: #e27e6a;
+  --color-pink-300: #f2a1b0;
+  --color-pink-400: #e98b9d;
+  --color-pink-500: #d97387;
+  --color-pink-600: #bd5c70;
+
+  --color-emerald-50: #14261d;
+  --color-emerald-100: #1b3427;
+  --color-emerald-200: #274a37;
+  --color-emerald-300: #8fd0ae;
+  --color-emerald-400: #71bf96;
+  --color-emerald-500: #55a87e;
+  --color-emerald-600: #3f8a66;
+  --color-emerald-700: #327055;
+  --color-emerald-800: #2a5a45;
+  --color-emerald-900: #224838;
+  --color-emerald-950: #12261e;
+  --color-green-500: #6cc493;
+  --color-lime-400: #b4d482;
+  --color-lime-500: #9dbf68;
+  --color-lime-600: #82a352;
+  --color-teal-300: #8fd3cb;
+  --color-teal-400: #6fc1b8;
+  --color-teal-500: #51a69d;
+  --color-teal-600: #3d8a82;
+
+  --color-sky-300: #8ed2e0;
+  --color-sky-400: #6fc0d0;
+  --color-cyan-300: #8fd6da;
+  --color-cyan-400: #6bc4c9;
+  --color-cyan-500: #4fa9af;
+  --color-cyan-600: #3c8b92;
+  --color-blue-50: #122227;
+  --color-blue-100: #183038;
+  --color-blue-200: #21454f;
+  --color-blue-300: #8cc7d0;
+  --color-blue-400: #6cb2bd;
+  --color-blue-500: #4f99a5;
+  --color-blue-600: #3c7f8a;
+  --color-blue-700: #316872;
+  --color-blue-800: #2a555e;
+  --color-blue-900: #24464e;
+  --color-blue-950: #132529;
+  --color-indigo-400: #93b4dc;
+  --color-indigo-500: #7295c2;
+
+  --color-violet-500: #c39bd1;
+  --color-purple-300: #e0a8c6;
+  --color-purple-400: #cd8fb0;
+  --color-purple-500: #b67899;
+  --color-purple-600: #9a627f;
+  --color-fuchsia-400: #e79ac4;
+  --color-fuchsia-500: #d27dab;
+
+  --color-slate-500: #8f8a7d;
+  --color-slate-600: #a8a294;
+  --color-slate-700: #c2bcad;
 }
 
 @layer base {
@@ -276,12 +452,132 @@ html[data-theme="rose"] {
   body {
     @apply bg-background text-foreground;
   }
-  .recharts-cartesian-axis-tick-value {
-    fill: var(--muted-foreground);
-  }
   html {
     @apply font-sans;
   }
+  ::selection {
+    background: var(--tomato);
+    color: var(--paper-light);
+  }
+  .recharts-cartesian-axis-tick-value {
+    fill: var(--muted-foreground);
+  }
+}
+
+/* ============================================================
+ * CRM CHARACTER LAYER ("the counter")
+ *
+ * Small, reusable pieces of the website's print language: display
+ * headings, mono labels, stamps, dot fields, hard-shadow panels and
+ * the paper grain. Everything is prefixed `crm-` so it never collides
+ * with the marketing site's scoped classes.
+ * ============================================================ */
+
+.crm-scope {
+  font-family: var(--font-sans);
+  font-feature-settings: "kern" 1;
+}
+
+.crm-scope h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+}
+
+/* Paper tooth over the whole CRM surface. Never intercepts a click. */
+.crm-scope.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+html[data-mode="dark"] .crm-scope.grain::after {
+  opacity: 0.07;
+  mix-blend-mode: soft-light;
+}
+
+.crm-stamp {
+  display: inline-block;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  padding: 0.28rem 0.5rem 0.22rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+.crm-dot-field {
+  background-image: radial-gradient(var(--crm-dot) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+
+.crm-dot-field-light {
+  background-image: radial-gradient(var(--crm-dot-light) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+.crm-ledger-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--foreground) 9%, transparent) 0px,
+    color-mix(in srgb, var(--foreground) 9%, transparent) 1px,
+    transparent 1px,
+    transparent 32px
+  );
+}
+
+.crm-cut-line {
+  border-top: 1px dashed color-mix(in srgb, var(--foreground) 32%, transparent);
+}
+
+/* Browser surfaces that belong to the brand: caret, selection, scrollbars,
+ * focus rings. Scoped under .crm-scope so the public website keeps its own. */
+.crm-scope {
+  caret-color: var(--primary);
+  scrollbar-color: color-mix(in srgb, var(--foreground) 30%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}
+
+.crm-scope ::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.crm-scope ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.crm-scope ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.crm-scope ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--foreground) 26%, transparent);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+.crm-scope ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--foreground) 45%, transparent);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+.crm-scope :focus-visible {
+  outline-color: var(--ring);
 }
 
 /* ============================================================

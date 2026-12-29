@@ -12,7 +12,7 @@ import { notificationText } from '@/lib/notifications/notification-text';
 import { ModeToggle } from '@/components/layout/mode-toggle';
 import { AppearancePanel } from '@/components/settings/appearance-panel';
 
-const themeState = vi.hoisted(() => ({ mode: 'dark', theme: 'violet' }));
+const themeState = vi.hoisted(() => ({ mode: 'dark', theme: 'tomato' }));
 vi.mock('@/hooks/use-theme', () => ({
   useTheme: () => ({
     ...themeState,
@@ -118,12 +118,12 @@ describe('Portuguese messages in their UI context', () => {
     );
     expect(html).toContain('aria-label="Usar o modo claro"');
     expect(html).toContain('aria-label="Usar o modo escuro"');
-    expect(html).toContain('Usar o tema Azul-cobalto');
-    expect(html).toContain('Usar o tema UrbanGrowlyst');
+    expect(html).toContain('Usar o tema Tomate da casa');
+    expect(html).toContain('Usar o tema Calêndula');
     expect(html).toContain(
-      'Roxo com verde de crescimento: a paleta da marca.'
+      'Vermelho de placa — a tinta padrão da Urban Growlyst, direto da vitrine.'
     );
-    expect(html).not.toMatch(/Growth-coded|product-y|Use light|Use dark/);
+    expect(html).not.toMatch(/Growth-coded|product-y|Use light|Use dark|Azul-cobalto/);
   });
 
   it('formats month names and durations in Brazilian Portuguese', () => {

@@ -213,7 +213,7 @@ export default function JoinPage() {
     return (
       <Card className="w-full max-w-md border-border bg-card">
         <CardContent className="flex flex-col items-center gap-3 py-12">
-          <Loader2 className="size-6 animate-spin text-primary" />
+          <Loader2 className="size-6 animate-spin text-primary-text" />
           <p className="text-sm text-muted-foreground">{t('verifying')}</p>
         </CardContent>
       </Card>
@@ -248,7 +248,7 @@ export default function JoinPage() {
             <>
               <Button
                 onClick={loadPeekAndAuth}
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                className="w-full bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 {t('tryAgain')}
               </Button>
@@ -264,7 +264,7 @@ export default function JoinPage() {
           ) : (
             <>
               <Link href="/signup">
-                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary-hover">
                   {t('createNewAccount')}
                 </Button>
               </Link>
@@ -287,7 +287,7 @@ export default function JoinPage() {
   const inviteHeader = (
     <CardHeader className="items-center text-center">
       <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-        <UsersRound className="h-6 w-6 text-primary" />
+        <UsersRound className="h-6 w-6 text-primary-text" />
       </div>
       <CardTitle className="text-xl text-foreground">
         {t.rich('invitedTo', {
@@ -305,7 +305,7 @@ export default function JoinPage() {
           }),
           badge: (chunks) => (
             <span className="inline-flex items-center gap-1 text-foreground">
-              <ShieldCheck className="size-3.5 text-primary" />
+              <ShieldCheck className="size-3.5 text-primary-text" />
               {chunks}
             </span>
           ),
@@ -324,7 +324,7 @@ export default function JoinPage() {
             <Button
               onClick={handleAccept}
               disabled={accepting}
-              className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+              className="w-full bg-primary text-primary-foreground hover:bg-primary-hover"
             >
               {accepting ? (
                 <>
@@ -385,7 +385,7 @@ export default function JoinPage() {
               <Button
                 onClick={handleSignOutAndRetry}
                 disabled={signingOut}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 {signingOut ? (
                   <>
@@ -409,7 +409,7 @@ export default function JoinPage() {
       {inviteHeader}
       <CardContent className="flex flex-col gap-2">
         <Link href={`/signup?invite=${encodeURIComponent(token!)}`}>
-          <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button className="w-full bg-primary text-primary-foreground hover:bg-primary-hover">
             {t('createAndJoin')}
           </Button>
         </Link>

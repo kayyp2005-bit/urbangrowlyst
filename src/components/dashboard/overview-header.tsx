@@ -72,12 +72,15 @@ export function OverviewHeader({
       <div className="min-w-0">
         {data ? (
           <>
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <p className="mb-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-primary-text uppercase">
+              Counter ledger
+            </p>
+            <h2 className="font-display text-[2rem] leading-[0.92] font-extrabold tracking-[0.015em] text-foreground uppercase">
               {firstName
                 ? t(`greeting.${partOfDay(new Date(now))}`, { name: firstName })
                 : t(`greetingNoName.${partOfDay(new Date(now))}`)}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{context}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{context}</p>
           </>
         ) : (
           <>

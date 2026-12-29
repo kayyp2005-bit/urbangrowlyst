@@ -51,12 +51,14 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
     i === 0 || totalLoaded > PAGE_SIZES[i - 1]
 
   return (
-    <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
-      <header className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="text-base font-medium text-foreground">{t('title')}</h2>
+    <section className="overflow-hidden rounded-lg border-2 border-foreground/85 bg-card shadow-[3px_3px_0_0_var(--crm-shadow)]">
+      <header className="flex items-center justify-between gap-3 border-b-2 border-foreground/85 bg-card-2 px-5 py-3.5">
+        <h2 className="font-display text-xl leading-none font-extrabold tracking-[0.02em] text-foreground uppercase">
+          {t('title')}
+        </h2>
         <Link
           href="/inbox"
-          className="text-xs font-medium text-primary hover:text-primary/80"
+          className="font-mono text-[10px] font-semibold tracking-[0.14em] text-primary-text uppercase underline-offset-4 hover:underline"
         >
           {t('viewAll')}
         </Link>
@@ -87,7 +89,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
               const stripe = i % 2 === 0 ? 'bg-transparent' : 'bg-muted/40'
               const row = (
                 <div className="flex items-center gap-3 px-5 py-2.5">
-                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-[3px] border border-border bg-muted text-muted-foreground">
                     <Icon className="h-3.5 w-3.5" />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm text-foreground">
@@ -111,7 +113,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
               )
             })}
           </ul>
-          <footer className="flex items-center justify-between border-t border-border px-5 py-3 text-xs">
+          <footer className="flex items-center justify-between border-t-2 border-foreground/85 bg-card-2 px-5 py-3 text-xs">
             <span className="text-muted-foreground tabular-nums">
               {t('showingOf', { visible: visible.length, totalLoaded, plus: totalLoaded === 50 ? '+' : '' })}
             </span>
@@ -126,7 +128,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
                     onClick={() => setPageSize(size)}
                     disabled={disabled}
                     className={cn(
-                      'rounded-md px-2 py-1 font-medium tabular-nums transition-colors',
+                      'rounded-[2px] px-2 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors',
                       pageSize === size
                         ? 'bg-secondary text-secondary-foreground'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground',

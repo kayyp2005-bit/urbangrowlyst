@@ -152,7 +152,7 @@ export default function AutomationsPage() {
   if (automations === null) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary-text" />
       </div>
     )
   }
@@ -172,7 +172,7 @@ export default function AutomationsPage() {
           canAct={canCreate}
           gateReason={tGate("reasons.createAutomations")}
           onClick={() => router.push("/automations/new")}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
+          className="bg-primary text-primary-foreground hover:bg-primary-hover"
         >
           <Plus className="h-4 w-4" />
           {t("create")}
@@ -181,7 +181,7 @@ export default function AutomationsPage() {
 
       {showTemplates && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{t("templatesTitle")}</h2>
+          <h2 className="mb-3 font-mono text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">{t("templatesTitle")}</h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
             {TEMPLATE_ORDER.map((slug) => {
               const t = AUTOMATION_TEMPLATES[slug]
@@ -190,12 +190,12 @@ export default function AutomationsPage() {
                 <button
                   key={slug}
                   onClick={() => startFromTemplate(slug)}
-                  className="group flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50 hover:bg-card/80"
+                  className="group flex flex-col items-start rounded-lg border-2 border-foreground/25 bg-card p-4 text-left shadow-[2px_2px_0_0_var(--crm-shadow)] transition-all hover:-translate-y-px hover:border-foreground/85 hover:shadow-[3px_3px_0_0_var(--crm-shadow)]"
                 >
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/15">
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-[3px] border border-foreground/15 bg-primary-soft text-primary-text">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <div className="text-sm font-semibold text-foreground">{t.name}</div>
+                  <div className="font-display text-lg leading-none font-extrabold tracking-[0.015em] text-foreground uppercase">{t.name}</div>
                   <p className="mt-1 text-xs text-muted-foreground">{t.description}</p>
                 </button>
               )
@@ -205,9 +205,9 @@ export default function AutomationsPage() {
       )}
 
       {automations.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Zap className="h-6 w-6 text-primary" />
+        <div className="flex h-48 flex-col items-center justify-center rounded-lg border-2 border-dashed border-foreground/25 bg-card/60">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[3px] border-2 border-foreground/20 bg-primary-soft">
+            <Zap className="h-6 w-6 text-primary-text" />
           </div>
           <p className="mt-3 text-sm font-medium text-foreground">{t("emptyTitle")}</p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -286,13 +286,13 @@ function AutomationCard({
     ? tTriggers(`${automation.trigger_type}.label`)
     : automation.trigger_type
   return (
-    <li className="rounded-xl border border-border bg-card transition-colors hover:border-border">
+    <li className="rounded-lg border-2 border-foreground/85 bg-card shadow-[3px_3px_0_0_var(--crm-shadow)] transition-colors">
       <div className="flex items-center gap-4 p-4">
         <div
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10"
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[3px] border border-foreground/15 bg-primary-soft"
           aria-hidden
         >
-          <Zap className="h-5 w-5 text-primary" />
+          <Zap className="h-5 w-5 text-primary-text" />
         </div>
 
         <button
@@ -301,7 +301,7 @@ function AutomationCard({
           className="min-w-0 flex-1 text-left"
         >
           <div className="flex items-center gap-2">
-            <span className="truncate text-sm font-semibold text-foreground">
+            <span className="truncate font-display text-lg leading-none font-extrabold tracking-[0.015em] text-foreground uppercase">
               {automation.name}
             </span>
             {automation.is_active && (
@@ -317,7 +317,7 @@ function AutomationCard({
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span
               className={cn(
-                "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                "inline-flex items-center rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase",
                 meta.pillClass,
               )}
             >

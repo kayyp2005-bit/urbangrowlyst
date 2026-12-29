@@ -40,8 +40,10 @@ export default function AgentsPage() {
 
   return (
     <div>
-      <div className="flex items-center gap-2">
-        <Bot className="h-6 w-6 text-primary" />
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-[3px] border-2 border-foreground/85 bg-[var(--marigold)] text-[var(--ink)] shadow-[2px_2px_0_0_var(--crm-shadow-strong)]">
+          <Bot className="h-5 w-5" />
+        </span>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           {t('title')}
         </h1>

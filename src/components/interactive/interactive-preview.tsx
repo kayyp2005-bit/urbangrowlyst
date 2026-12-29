@@ -69,7 +69,7 @@ export function InteractivePreview({
               key={b.id || i}
               type="button"
               disabled
-              className="flex items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary first:border-t-0"
+              className="flex items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary-text first:border-t-0"
             >
               <Reply className="h-3.5 w-3.5" />
               <span className="truncate">{b.title || buttonLabel}</span>
@@ -80,7 +80,7 @@ export function InteractivePreview({
         <button
           type="button"
           disabled
-          className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary"
+          className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary-text"
         >
           <List className="h-3.5 w-3.5" />
           <span className="truncate">{payload.button_label || menuLabel}</span>

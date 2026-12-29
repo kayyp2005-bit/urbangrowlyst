@@ -54,7 +54,7 @@ const KNOWN_METHODS = [
 const STATUS_STYLES: Record<string, string> = {
   active:
     'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-  trial: 'border-primary/40 bg-primary/10 text-primary',
+  trial: 'border-primary/40 bg-primary/10 text-primary-text',
   overdue:
     'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
   suspended: 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300',
@@ -224,7 +224,7 @@ function BillingContent({
         </div>
       ) : billing.status === 'trial' ? (
         <div className="flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" />
           <div>
             <p className="text-sm font-semibold text-foreground">
               {t('panel.trialTitle')}
@@ -248,7 +248,7 @@ function BillingContent({
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
               <CreditCard className="h-4 w-4" />
             </div>
             <div>
@@ -317,7 +317,7 @@ function BillingContent({
       </Card>
 
       <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" />
         <div>
           <p className="text-sm font-semibold text-foreground">
             {t('panel.paymentNoteTitle')}
@@ -330,7 +330,7 @@ function BillingContent({
 
       <Card>
         <CardHeader className="flex flex-row items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
             <ReceiptText className="h-4 w-4" />
           </div>
           <CardTitle className="text-base">{t('panel.historyTitle')}</CardTitle>

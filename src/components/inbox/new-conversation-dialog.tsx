@@ -172,7 +172,7 @@ export function NewConversationDialog({
           <div className="max-h-[50vh] min-h-32 overflow-y-auto">
             {status === "loading" ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <Loader2 className="h-5 w-5 animate-spin text-primary-text" />
               </div>
             ) : status === "error" ? (
               <div
@@ -287,7 +287,7 @@ function ContactOption({
         )}
       </div>
       {opening ? (
-        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
+        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary-text" />
       ) : (
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
       )}

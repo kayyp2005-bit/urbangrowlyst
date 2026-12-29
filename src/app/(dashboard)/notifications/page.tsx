@@ -188,7 +188,7 @@ export default function NotificationsPage() {
   if (notifications === null) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary-text" />
       </div>
     );
   }
@@ -218,9 +218,9 @@ export default function NotificationsPage() {
       </div>
 
       {notifications.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Bell className="h-6 w-6 text-primary" />
+        <div className="flex h-48 flex-col items-center justify-center rounded-lg border-2 border-dashed border-foreground/25 bg-card/60">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[3px] border-2 border-foreground/20 bg-primary-soft">
+            <Bell className="h-6 w-6 text-primary-text" />
           </div>
           <p className="mt-3 text-sm font-medium text-foreground">
             {t("emptyTitle")}
@@ -244,15 +244,15 @@ export default function NotificationsPage() {
                   type="button"
                   onClick={() => handleClick(n)}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors",
+                    "flex w-full items-start gap-3 rounded-lg border-2 p-4 text-left transition-all",
                     isUnread
-                      ? "border-primary/30 bg-primary/5 hover:border-primary/50"
-                      : "border-border bg-card hover:border-border/70",
+                      ? "border-primary/50 bg-primary-soft shadow-[3px_3px_0_0_var(--crm-shadow)]"
+                      : "border-foreground/20 bg-card shadow-[2px_2px_0_0_var(--crm-shadow)] hover:-translate-y-px hover:border-foreground/60",
                   )}
                 >
                   <div
                     className={cn(
-                      "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg",
+                      "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[3px] border border-foreground/15",
                       isUnread ? "bg-primary/15" : "bg-muted",
                     )}
                     aria-hidden
@@ -260,7 +260,7 @@ export default function NotificationsPage() {
                     <Icon
                       className={cn(
                         "h-5 w-5",
-                        isUnread ? "text-primary" : "text-muted-foreground",
+                        isUnread ? "text-primary-text" : "text-muted-foreground",
                       )}
                     />
                   </div>
@@ -277,7 +277,7 @@ export default function NotificationsPage() {
                       {isUnread && (
                         <span
                           aria-label={t("unread")}
-                          className="h-2 w-2 flex-shrink-0 rounded-full bg-primary"
+                          className="h-2 w-2 flex-shrink-0 rounded-[1px] bg-primary"
                         />
                       )}
                     </div>
