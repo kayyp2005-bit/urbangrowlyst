@@ -116,6 +116,37 @@ const nextConfig: NextConfig = {
   ],
 
   /**
+   * The WACRM and WhatsApp Marketing Agent pages used to live under
+   * `/wacrm-draft` and `/wa-marketing-agent-draft`. Send those old
+   * addresses to the final pages permanently (308) so shared links keep
+   * working. Both rules match the bare folder and every page inside it.
+   */
+  async redirects() {
+    return [
+      {
+        source: "/wacrm-draft",
+        destination: "/wacrm",
+        permanent: true,
+      },
+      {
+        source: "/wacrm-draft/:path*",
+        destination: "/wacrm/:path*",
+        permanent: true,
+      },
+      {
+        source: "/wa-marketing-agent-draft",
+        destination: "/whatsapp-marketing-agent",
+        permanent: true,
+      },
+      {
+        source: "/wa-marketing-agent-draft/:path*",
+        destination: "/whatsapp-marketing-agent/:path*",
+        permanent: true,
+      },
+    ];
+  },
+
+  /**
    * Cache-Control policy.
    *
    * Why this exists:

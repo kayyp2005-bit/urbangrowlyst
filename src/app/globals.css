@@ -641,10 +641,10 @@ html[data-mode="dark"] .crm-scope.grain::after {
   font-feature-settings: "kern" 1;
 }
 
-/* Draft previews: body and small text run 10% larger so the pages are easier to
- * read in review; display headings keep their designed sizes. Main site is not
- * affected because only the draft layouts add .draft-type. */
-.marketing-site.draft-type {
+/* Product pages: body and small text run 10% larger for easier reading;
+ * display headings keep their designed sizes. Main site is not affected
+ * because only the product layouts add .product-type. */
+.marketing-site.product-type {
   --text-xs: 0.825rem; /* 12px -> 13.2px */
   --text-sm: 0.9625rem; /* 14px -> 15.4px */
   --text-base: 1.1rem; /* 16px -> 17.6px */
@@ -793,16 +793,16 @@ html[data-mode="dark"] .crm-scope.grain::after {
     }
   }
 
-  .marketing-site.draft-type .label,
-  .marketing-site.draft-type .stamp {
+  .marketing-site.product-type .label,
+  .marketing-site.product-type .stamp {
     font-size: 0.75625rem; /* 11px -> 12.1px */
   }
 
-  .marketing-site.draft-type .btn-primary {
+  .marketing-site.product-type .btn-primary {
     font-size: 1.1rem; /* 16px -> 17.6px */
   }
 
-  .marketing-site.draft-type .btn-ghost {
+  .marketing-site.product-type .btn-ghost {
     font-size: 0.825rem; /* 12px -> 13.2px */
   }
 

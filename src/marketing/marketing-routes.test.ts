@@ -18,6 +18,22 @@ const MARKETING_ROUTES = [
   "terms",
 ];
 
+const PRODUCT_ROUTES = [
+  "wacrm",
+  "wacrm/gbp-agent",
+  "wacrm/wa-agent",
+  "wacrm/whatsapp-marketing-agent",
+  "wacrm/how-it-works",
+  "wacrm/pricing",
+  "wacrm/faq",
+  "whatsapp-marketing-agent",
+  "whatsapp-marketing-agent/where-it-fits",
+  "whatsapp-marketing-agent/example",
+  "whatsapp-marketing-agent/how-it-works",
+  "whatsapp-marketing-agent/pricing",
+  "whatsapp-marketing-agent/faq",
+];
+
 function walk(dir: string, acc: string[] = []): string[] {
   if (!existsSync(dir)) return acc;
   for (const entry of readdirSync(dir)) {
@@ -113,15 +129,37 @@ describe("merged marketing route wiring", () => {
 });
 
 describe("merged SEO routes", () => {
-  it("sitemap lists the 10 marketing pages on https://urbangrowlyst.in", async () => {
+  it("sitemap lists the 10 marketing pages and 13 product pages on https://urbangrowlyst.in", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
     vi.resetModules();
     const { default: sitemap } = await import("@/app/sitemap");
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls).toHaveLength(10);
+    expect(urls).toHaveLength(23);
     expect([...urls].sort()).toEqual(
-      MARKETING_ROUTES.map((route) => `https://urbangrowlyst.in${route ? `/${route}` : ""}`).sort(),
+      [...MARKETING_ROUTES, ...PRODUCT_ROUTES]
+        .map((route) => `https://urbangrowlyst.in${route ? `/${route}` : ""}`)
+        .sort(),
     );
+  });
+
+  it("replaces the retired draft folders with the final product routes", () => {
+    expect(existsSync(join(SRC, "app", "wacrm", "page.tsx"))).toBe(true);
+    expect(existsSync(join(SRC, "app", "whatsapp-marketing-agent", "page.tsx"))).toBe(true);
+    expect(existsSync(join(SRC, "app", "wacrm-draft"))).toBe(false);
+    expect(existsSync(join(SRC, "app", "wa-marketing-agent-draft"))).toBe(false);
+  });
+
+  it("permanently redirects the retired draft addresses to the final product pages", () => {
+    const config = readFileSync(join(ROOT, "next.config.ts"), "utf8");
+    for (const [source, destination] of [
+      ["/wacrm-draft", "/wacrm"],
+      ["/wacrm-draft/:path*", "/wacrm/:path*"],
+      ["/wa-marketing-agent-draft", "/whatsapp-marketing-agent"],
+      ["/wa-marketing-agent-draft/:path*", "/whatsapp-marketing-agent/:path*"],
+    ]) {
+      expect(config).toContain(`source: "${source}"`);
+      expect(config).toContain(`destination: "${destination}"`);
+    }
   });
 
   it("robots points crawlers at the .in sitemap and host", async () => {
