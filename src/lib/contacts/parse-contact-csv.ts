@@ -107,8 +107,8 @@ export interface ParseContactCsvResult {
 export function parseContactCsv(text: string): ParseContactCsvResult {
   // Excel's "CSV UTF-8" starts with a byte-order mark, which would make the
   // first header "\ufeffphone" and hide the phone column.
-  const lines = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
-  if (lines.length < 2) {
+  const cleaned = text.replace(/^\uFEFF/, '').trim();
+  if (!cleaned) {
     return {
       rows: [],
       hasPhoneColumn: false,
@@ -118,8 +118,23 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
     };
   }
 
-  const delimiter = detectDelimiter(lines[0]);
-  const headers = parseCsvLine(lines[0], delimiter).map((h) =>
+  // Detect the delimiter from the header (always one physical line), then
+  // parse the whole document so quoted fields may span newlines and carry
+  // escaped quotes ("" → ").
+  const headerLine = cleaned.split(/\r?\n/, 1)[0];
+  const delimiter = detectDelimiter(headerLine);
+  const records = parseCsvRows(cleaned, delimiter);
+  if (records.length < 2) {
+    return {
+      rows: [],
+      hasPhoneColumn: false,
+      hasTagsColumn: false,
+      hasCompanyColumn: false,
+      hasOptInColumn: false,
+    };
+  }
+
+  const headers = records[0].map((h) =>
     h.trim().toLowerCase().replace(/["']/g, '')
   );
 
@@ -144,35 +159,28 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
 
   const rows: ParsedContactRow[] = [];
 
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
+  for (let i = 1; i < records.length; i++) {
+    const values = records[i];
+    // Skip blank physical lines (a record with no cells).
+    if (values.length === 1 && values[0] === '') continue;
 
-    const values = parseCsvLine(line, delimiter);
     // A row with no usable phone is pushed through rather than dropped
     // here — dedupeByPhone (shared with the webhook/manual-form paths)
     // already treats an empty normalized key as invalid, and counting
     // it there means the import result can tell the user "N contacts
     // had no phone" instead of the row just vanishing with the total
     // row count silently short of what's actually in the file.
-    const phone = values[phoneIdx]?.replace(/["']/g, '').trim() ?? '';
+    const phone = values[phoneIdx]?.trim() ?? '';
 
     rows.push({
       phone,
       name:
-        nameIdx >= 0
-          ? values[nameIdx]?.replace(/["']/g, '').trim() || undefined
-          : undefined,
+        nameIdx >= 0 ? values[nameIdx]?.trim() || undefined : undefined,
       email:
-        emailIdx >= 0
-          ? values[emailIdx]?.replace(/["']/g, '').trim() || undefined
-          : undefined,
+        emailIdx >= 0 ? values[emailIdx]?.trim() || undefined : undefined,
       company:
-        companyIdx >= 0
-          ? values[companyIdx]?.replace(/["']/g, '').trim() || undefined
-          : undefined,
-      tagNames:
-        tagsIdx >= 0 ? parseTagCell(values[tagsIdx]?.replace(/["']/g, '')) : [],
+        companyIdx >= 0 ? values[companyIdx]?.trim() || undefined : undefined,
+      tagNames: tagsIdx >= 0 ? parseTagCell(values[tagsIdx]) : [],
       ...(optInIdx >= 0
         ? { optInStatus: parseOptInCell(values[optInIdx]) }
         : {}),
@@ -205,22 +213,87 @@ function detectDelimiter(header: string): string {
   return best;
 }
 
-/** Simple CSV line parse (handles quoted fields). */
-function parseCsvLine(line: string, delimiter = ','): string[] {
-  const values: string[] = [];
-  let current = '';
-  let inQuotes = false;
+/**
+ * Excel-style single-quoted cells (`'Acme'`, `'+15551234567'`) leave the
+ * quotes in place once we stop stripping every apostrophe. Remove one
+ * matching outer pair only, so an inner or unmatched apostrophe (`O'Brien`,
+ * `'Tis the Season`) is preserved.
+ */
+function stripOuterSingleQuotes(value: string): string {
+  if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) {
+    return value.slice(1, -1);
+  }
+  return value;
+}
 
-  for (const char of line) {
-    if (char === '"') {
-      inQuotes = !inQuotes;
-    } else if (char === delimiter && !inQuotes) {
-      values.push(current.trim());
-      current = '';
+/**
+ * RFC-4180-style CSV parse over the whole document:
+ *  - delimiters and newlines inside a quoted field are literal
+ *  - "" inside a quoted field is an escaped double quote
+ *  - quotes only open a quoted field at the start of a cell
+ *  - \r\n, \n and \r all terminate a record
+ */
+function parseCsvRows(text: string, delimiter = ','): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let inQuotes = false;
+  let atFieldStart = true;
+
+  const pushField = () => {
+    row.push(stripOuterSingleQuotes(field.trim()).trim());
+    field = '';
+    atFieldStart = true;
+  };
+  const pushRow = () => {
+    pushField();
+    rows.push(row);
+    row = [];
+  };
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (inQuotes) {
+      if (char === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += char;
+      }
+      continue;
+    }
+
+    if (atFieldStart && (char === ' ' || char === '\t')) {
+      // Ignore leading whitespace before a cell / its opening quote.
+      continue;
+    }
+
+    if (char === '"' && atFieldStart) {
+      inQuotes = true;
+      atFieldStart = false;
+      continue;
+    }
+
+    atFieldStart = false;
+
+    if (char === delimiter) {
+      pushField();
+    } else if (char === '\r' || char === '\n') {
+      if (char === '\r' && text[i + 1] === '\n') i++;
+      pushRow();
     } else {
-      current += char;
+      field += char;
     }
   }
-  values.push(current.trim());
-  return values;
+
+  // Flush the final row unless the input ended exactly on a newline.
+  if (field.length > 0 || row.length > 0 || !atFieldStart) {
+    pushRow();
+  }
+  return rows;
 }

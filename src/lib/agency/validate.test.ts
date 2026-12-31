@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isUuid,
   validateBillingPatch,
+  validateCreateClientInput,
   validatePaymentInput,
 } from './validate';
 
@@ -230,5 +231,84 @@ describe('validatePaymentInput', () => {
     expectError(validatePaymentInput({ ...valid, months: 37 }));
     expectError(validatePaymentInput({ ...valid, months: 1.5 }));
     expectError(validatePaymentInput({ ...valid, months: 'x' }));
+  });
+});
+
+describe('validateCreateClientInput', () => {
+  const valid = {
+    workspaceName: 'Sugar & Crumb Cake Studio',
+    ownerName: 'Meera Kapoor',
+    ownerEmail: 'owner@example.com',
+  };
+
+  it('trims names and lowercases the owner email', () => {
+    const res = validateCreateClientInput({
+      workspaceName: '  Sugar & Crumb  ',
+      ownerName: ' Meera Kapoor ',
+      ownerEmail: ' Owner@Example.COM ',
+    });
+    expect(res).toEqual({
+      ok: true,
+      value: {
+        workspaceName: 'Sugar & Crumb',
+        ownerName: 'Meera Kapoor',
+        ownerEmail: 'owner@example.com',
+      },
+    });
+  });
+
+  it('rejects non-object bodies', () => {
+    expectError(validateCreateClientInput(null));
+    expectError(validateCreateClientInput('x'));
+    expectError(validateCreateClientInput([valid]));
+  });
+
+  it('requires workspace name and owner name up to 80 characters', () => {
+    expectError(validateCreateClientInput({ ...valid, workspaceName: '   ' }));
+    expectError(validateCreateClientInput({ ...valid, workspaceName: 42 }));
+    expectError(validateCreateClientInput({ ...valid, workspaceName: 'x'.repeat(81) }));
+    expectError(validateCreateClientInput({ ...valid, ownerName: '' }));
+    expectError(validateCreateClientInput({ ...valid, ownerName: 'x'.repeat(81) }));
+  });
+
+  it('requires a valid owner email up to 254 characters', () => {
+    expectError(validateCreateClientInput({ ...valid, ownerEmail: '' }));
+    expectError(validateCreateClientInput({ ...valid, ownerEmail: 'not-an-email' }));
+    expectError(
+      validateCreateClientInput({ ...valid, ownerEmail: `${'a'.repeat(250)}@x.co` }),
+    );
+  });
+
+  it('returns the exact server messages', () => {
+    const long = 'x'.repeat(81);
+    const longEmail = `${'a'.repeat(250)}@x.co`;
+    expect(validateCreateClientInput({ ...valid, workspaceName: ' ' })).toEqual({
+      ok: false,
+      error: 'workspaceName is required',
+    });
+    expect(validateCreateClientInput({ ...valid, workspaceName: long })).toEqual({
+      ok: false,
+      error: 'workspaceName must be at most 80 characters',
+    });
+    expect(validateCreateClientInput({ ...valid, ownerName: ' ' })).toEqual({
+      ok: false,
+      error: 'ownerName is required',
+    });
+    expect(validateCreateClientInput({ ...valid, ownerName: long })).toEqual({
+      ok: false,
+      error: 'ownerName must be at most 80 characters',
+    });
+    expect(validateCreateClientInput({ ...valid, ownerEmail: ' ' })).toEqual({
+      ok: false,
+      error: 'ownerEmail is required',
+    });
+    expect(validateCreateClientInput({ ...valid, ownerEmail: 'nope' })).toEqual({
+      ok: false,
+      error: 'ownerEmail must be a valid email address',
+    });
+    expect(validateCreateClientInput({ ...valid, ownerEmail: longEmail })).toEqual({
+      ok: false,
+      error: 'ownerEmail must be at most 254 characters',
+    });
   });
 });

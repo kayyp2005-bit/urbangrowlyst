@@ -56,6 +56,7 @@ import type {
 } from '@/types';
 import { templateStatusConfig } from '@/lib/template-status';
 import {
+  extractTemplateVariables,
   extractVariableIndices,
   TEMPLATE_LIMITS,
 } from '@/lib/whatsapp/template-validators';
@@ -165,17 +166,19 @@ export function TemplateManager() {
   const [uploadingHeader, setUploadingHeader] = useState(false);
   const headerFileRef = useRef<HTMLInputElement>(null);
 
-  // Body variable indices — `[1, 2, 3]` for "{{1}} {{2}} {{3}}". We
-  // re-run the extractor on every render to keep the sample-value rows
-  // in sync with what the user typed.
-  const bodyVarCount = useMemo(
-    () => extractVariableIndices(form.body_text).length,
+  // Body variable keys — `["1", "2", "3"]` for "{{1}} {{2}} {{3}}" or
+  // sorted names for "{{first_name}} {{order_number}}". We re-run the
+  // extractor on every render to keep the sample-value rows in sync with
+  // what the user typed.
+  const bodyVars = useMemo(
+    () => extractTemplateVariables(form.body_text),
     [form.body_text],
   );
+  const bodyVarCount = bodyVars.length;
   const headerVarCount = useMemo(
     () =>
       form.header_format === 'text'
-        ? extractVariableIndices(form.header_content).length
+        ? extractTemplateVariables(form.header_content).length
         : 0,
     [form.header_format, form.header_content],
   );
@@ -929,12 +932,13 @@ export function TemplateManager() {
                   </Label>
                   {form.body_samples.map((val, i) => {
                     const inputId = `template-body-sample-${i}`;
+                    const varLabel = `{{${bodyVars[i] ?? i + 1}}}`;
                     return (
                       <Input
                         key={i}
                         id={inputId}
-                        aria-label={t('sampleAria', { var: `{{${i + 1}}}` })}
-                        placeholder={t('samplePlaceholder', { var: `{{${i + 1}}}` })}
+                        aria-label={t('sampleAria', { var: varLabel })}
+                        placeholder={t('samplePlaceholder', { var: varLabel })}
                         value={val}
                         onChange={(e) => {
                           const next = [...form.body_samples];

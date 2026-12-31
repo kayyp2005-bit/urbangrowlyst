@@ -148,20 +148,6 @@ function LoginPageInner() {
           {loading ? t("signingIn") : t("signIn")}
         </Button>
       </form>
-
-      <p className="mt-6 border-t border-dashed border-foreground/20 pt-5 text-center text-sm text-muted-foreground">
-        {t("noAccount")}{" "}
-        <Link
-          href={
-            inviteToken
-              ? `/signup?invite=${encodeURIComponent(inviteToken)}`
-              : "/signup"
-          }
-          className="font-semibold text-primary-text underline underline-offset-4 hover:text-primary-text/80"
-        >
-          {t("createAccount")}
-        </Link>
-      </p>
     </AuthShell>
   );
 }

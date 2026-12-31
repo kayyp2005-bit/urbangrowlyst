@@ -31,6 +31,14 @@ import { isWithinTimeWindow } from './time-of-day'
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
 
+/**
+ * Built-in contact columns an automation may write (update_contact_field) or
+ * read (contact_field conditions). The operand is user-supplied, so it stays
+ * allowlisted instead of becoming an arbitrary PostgREST column selector on
+ * the service-role client.
+ */
+const CONTACT_FIELD_COLUMNS = new Set(['name', 'email', 'company'])
+
 // ------------------------------------------------------------
 // Public API
 // ------------------------------------------------------------
@@ -950,8 +958,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         return `custom field updated`
       }
 
-      const allowed = new Set(['name', 'email', 'company'])
-      if (!allowed.has(cfg.field)) {
+      if (!CONTACT_FIELD_COLUMNS.has(cfg.field)) {
         return `field ${cfg.field} not writable from automations`
       }
       // Defense in depth: scope the service-role write to the account so
@@ -1174,7 +1181,14 @@ async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): P
       return (count ?? 0) > 0
     }
     case 'contact_field': {
-      if (!args.contactId || !cfg.operand || !(cfg.value ?? '').trim()) return false
+      if (
+        !args.contactId ||
+        !cfg.operand ||
+        !CONTACT_FIELD_COLUMNS.has(cfg.operand) ||
+        !(cfg.value ?? '').trim()
+      ) {
+        return false
+      }
       // Scope to the account so the condition can't be turned into a
       // cross-tenant read oracle via the service-role client.
       const { data } = await db

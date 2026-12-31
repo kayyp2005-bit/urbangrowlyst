@@ -21,6 +21,7 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
+  UserPlus,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -42,6 +43,7 @@ import type {
 } from '@/lib/agency/types';
 import { cn } from '@/lib/utils';
 
+import AddClientDialog from '@/components/agency/add-client-dialog';
 import { formatBillingDate } from '@/components/agency/agency-format';
 import { AgencyStatusBadge } from '@/components/agency/agency-status-badge';
 
@@ -53,6 +55,7 @@ export default function AgencyPage() {
   const [state, setState] = useState<LoadState>('loading');
   const [data, setData] = useState<AgencyAccountsResponse | null>(null);
   const [query, setQuery] = useState('');
+  const [addOpen, setAddOpen] = useState(false);
 
   const load = useCallback(async () => {
     setState('loading');
@@ -121,18 +124,28 @@ export default function AgencyPage() {
           </p>
         </div>
         {state !== 'forbidden' ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void load()}
-            disabled={state === 'loading'}
-          >
-            <RefreshCw
-              className={cn('h-4 w-4', state === 'loading' && 'animate-spin')}
-            />
-            {t('refresh')}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setAddOpen(true)}
+            >
+              <UserPlus className="h-4 w-4" />
+              {t('addClient.button')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void load()}
+              disabled={state === 'loading'}
+            >
+              <RefreshCw
+                className={cn('h-4 w-4', state === 'loading' && 'animate-spin')}
+              />
+              {t('refresh')}
+            </Button>
+          </div>
         ) : null}
 
       </div>
@@ -256,6 +269,14 @@ export default function AgencyPage() {
           </Card>
         </>
       )}
+
+      {state !== 'forbidden' ? (
+        <AddClientDialog
+          open={addOpen}
+          onOpenChange={setAddOpen}
+          onCreated={() => void load()}
+        />
+      ) : null}
     </div>
   );
 }

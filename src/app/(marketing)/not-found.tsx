@@ -33,7 +33,7 @@ export default function MarketingNotFound() {
           </div>
           <div className="flex flex-col items-center gap-4 px-6 py-10 text-center">
             <span className="stamp rotate-[-4deg] border-tomato px-4 py-2 text-[0.8rem] text-tomato">No such page</span>
-            <Scissors className="size-8 text-ink/30" aria-hidden="true" />
+            <Scissors className="size-8 text-ink/65" aria-hidden="true" />
             <p className="font-display text-3xl font-extrabold uppercase leading-none text-ink">
               Nothing on this shelf.
             </p>

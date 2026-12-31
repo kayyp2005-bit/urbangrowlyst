@@ -26,7 +26,7 @@ export function BenefitGrid({
               <span className={"font-mono text-[0.6rem] font-semibold uppercase tracking-[0.16em] " + (dark ? "text-marigold" : "text-tomato")}>
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <Icon className={"size-5 " + (dark ? "text-paper/50" : "text-forest/70")} aria-hidden="true" />
+              <Icon className={"size-5 " + (dark ? "text-paper/65" : "text-forest/70")} aria-hidden="true" />
             </div>
             <h3 className={"font-display text-[1.55rem] font-extrabold uppercase leading-none " + (dark ? "text-paper" : "text-ink")}>
               {title}

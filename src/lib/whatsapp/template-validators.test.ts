@@ -61,6 +61,21 @@ describe('validateBody', () => {
   it('accepts contiguous variables', () => {
     expect(validateBody('Hi {{1}} {{2}}')).toEqual([1, 2]);
   });
+  it('accepts named variables', () => {
+    expect(validateBody('Hi {{first_name}}')).toEqual([]);
+  });
+  it('accepts lowercase named variables with underscores', () => {
+    expect(validateBody('Hi {{first_name}} and {{order_id}}')).toEqual([]);
+  });
+  it('rejects named variables that break Meta naming rules', () => {
+    expect(() => validateBody('Hi {{First_Name}}')).toThrow(/Invalid template variable/);
+    expect(() => validateBody('Hi {{1a}}')).toThrow(/Invalid template variable/);
+    expect(() => validateBody('Hi {{first-name}}')).toThrow(/Invalid template variable/);
+    expect(() => validateBody('Hi {{ first_name }}')).toThrow(/Invalid template variable/);
+  });
+  it('rejects mixing positional and named variables', () => {
+    expect(() => validateBody('Hi {{1}} {{first_name}}')).toThrow(/mix/i);
+  });
 });
 
 describe('validateFooter', () => {
@@ -72,6 +87,9 @@ describe('validateFooter', () => {
   });
   it('rejects variables in footer', () => {
     expect(() => validateFooter('Powered by {{1}}')).toThrow(/cannot contain/);
+  });
+  it('rejects named variables in footer', () => {
+    expect(() => validateFooter('Powered by {{brand_name}}')).toThrow(/cannot contain/);
   });
 });
 
@@ -95,6 +113,26 @@ describe('validateHeader', () => {
     expect(() =>
       validateHeader({ header_type: 'text', header_content: 'Hello {{2}}' }),
     ).toThrow(/must be \{\{1\}\}/);
+  });
+  it('text header accepts a single named variable', () => {
+    expect(
+      validateHeader({ header_type: 'text', header_content: 'Hi {{first_name}}' }),
+    ).toEqual({ variableCount: 1 });
+  });
+  it('text header rejects more than one named variable', () => {
+    expect(() =>
+      validateHeader({ header_type: 'text', header_content: '{{a_name}} {{b_name}}' }),
+    ).toThrow(/at most one variable/);
+  });
+  it('text header rejects mixing positional and named variables', () => {
+    expect(() =>
+      validateHeader({ header_type: 'text', header_content: 'Hi {{1}} {{first_name}}' }),
+    ).toThrow(/mix/i);
+  });
+  it('text header rejects invalid named variable names', () => {
+    expect(() =>
+      validateHeader({ header_type: 'text', header_content: 'Hi {{First_Name}}' }),
+    ).toThrow(/Invalid template variable/);
   });
   it('image header requires a URL or handle', () => {
     expect(() => validateHeader({ header_type: 'image' })).toThrow(
@@ -223,6 +261,30 @@ describe('validateButtons', () => {
       ]),
     ).toThrow(/must be \{\{1\}\}/);
   });
+  it('rejects named variables in URL buttons', () => {
+    expect(() =>
+      validateButtons([
+        {
+          type: 'URL',
+          text: 'Track',
+          url: 'https://x/{{order_id}}',
+          example: '42',
+        },
+      ]),
+    ).toThrow(/named variable/);
+  });
+  it('rejects malformed variable names in URL buttons', () => {
+    expect(() =>
+      validateButtons([
+        {
+          type: 'URL',
+          text: 'Track',
+          url: 'https://x/{{order-id}}',
+          example: '42',
+        },
+      ]),
+    ).toThrow(/Invalid template variable/);
+  });
   it('rejects PHONE_NUMBER without phone_number', () => {
     expect(() =>
       validateButtons([
@@ -290,6 +352,96 @@ describe('validateTemplatePayload — integration', () => {
         body_text: 'Hi {{1}}',
       }),
     ).toThrow(/exactly 1 sample/);
+  });
+});
+
+describe('validateTemplatePayload — named variables', () => {
+  it('requires sample values for named body variables', () => {
+    expect(() =>
+      validateTemplatePayload({
+        ...baseValid,
+        body_text: 'Hi {{customer_name}}, order {{order_number}} is ready.',
+      }),
+    ).toThrow(/Body has 2 variable/);
+  });
+
+  it('accepts named body variables with matching samples', () => {
+    expect(
+      validateTemplatePayload({
+        ...baseValid,
+        body_text: 'Hi {{customer_name}}, order {{order_number}} is ready.',
+        sample_values: { body: ['Ana', 'A-42'] },
+      }),
+    ).toEqual({ bodyVarCount: 2, headerVarCount: 0 });
+  });
+
+  it('counts a named header variable and requires a header sample', () => {
+    expect(() =>
+      validateTemplatePayload({
+        ...baseValid,
+        header_type: 'text',
+        header_content: 'Sale for {{sale_date}}',
+      }),
+    ).toThrow(/Header has 1 variable/);
+    expect(
+      validateTemplatePayload({
+        ...baseValid,
+        header_type: 'text',
+        header_content: 'Sale for {{sale_date}}',
+        sample_values: { header: ['December 1st'] },
+      }),
+    ).toEqual({ bodyVarCount: 0, headerVarCount: 1 });
+  });
+
+  it('rejects mixing named body and positional header variables', () => {
+    expect(() =>
+      validateTemplatePayload({
+        ...baseValid,
+        body_text: 'Hi {{customer_name}}',
+        sample_values: { body: ['Ana'], header: ['Order'] },
+        header_type: 'text',
+        header_content: 'Order {{1}}',
+      }),
+    ).toThrow(/mix/i);
+  });
+
+  it('rejects mixing a named body with a positional URL button variable', () => {
+    expect(() =>
+      validateTemplatePayload({
+        ...baseValid,
+        body_text: 'Hi {{customer_name}}',
+        sample_values: { body: ['Ana'] },
+        buttons: [
+          { type: 'URL', text: 'Track', url: 'https://x/{{1}}', example: '42' },
+        ],
+      }),
+    ).toThrow(/mix/i);
+  });
+
+  it('rejects a named variable in a URL button', () => {
+    expect(() =>
+      validateTemplatePayload({
+        ...baseValid,
+        body_text: 'Hi {{customer_name}}',
+        sample_values: { body: ['Ana'] },
+        buttons: [
+          { type: 'URL', text: 'Track', url: 'https://x/{{order_id}}', example: '42' },
+        ],
+      }),
+    ).toThrow(/named variable/);
+  });
+
+  it('accepts a positional URL button variable alongside a positional body', () => {
+    expect(
+      validateTemplatePayload({
+        ...baseValid,
+        body_text: 'Hi {{1}}',
+        sample_values: { body: ['Ana'] },
+        buttons: [
+          { type: 'URL', text: 'Track', url: 'https://x/{{1}}', example: '42' },
+        ],
+      }),
+    ).toEqual({ bodyVarCount: 1, headerVarCount: 0 });
   });
 });
 

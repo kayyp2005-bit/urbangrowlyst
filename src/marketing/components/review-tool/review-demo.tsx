@@ -62,8 +62,8 @@ export function ReviewDemo() {
         </span>
 
         <div className="flex items-center justify-between border-b-2 border-ink pb-2.5">
-          <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/50">Customer&apos;s phone</p>
-          <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/40">
+          <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">Customer&apos;s phone</p>
+          <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">
             Step {step === "drafting" ? 3 : Math.max(current + 1, 1)} / 4
           </p>
         </div>
@@ -173,7 +173,7 @@ export function ReviewDemo() {
                 className="flex flex-col gap-3.5"
               >
                 <p className="label text-tomato">03 · Read &amp; edit</p>
-                <div className="flex gap-0.5" aria-label="5 stars">
+                <div className="flex gap-0.5" role="img" aria-label="5 stars">
                   {[0, 1, 2, 3, 4].map((i) => (
                     <Star key={i} className="size-5 fill-marigold text-marigold" aria-hidden="true" />
                   ))}
@@ -187,7 +187,7 @@ export function ReviewDemo() {
                   rows={7}
                   className="w-full resize-none border border-ink/30 bg-paper p-3 font-sans text-sm leading-relaxed text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/20"
                 />
-                <p className="font-mono text-[0.55rem] uppercase leading-relaxed tracking-[0.08em] text-ink/45">
+                <p className="font-mono text-[0.55rem] uppercase leading-relaxed tracking-[0.08em] text-ink/65">
                   Useful words: café in Bandra · best cafés near Bandra
                 </p>
                 <button
@@ -235,8 +235,8 @@ export function ReviewDemo() {
         </div>
 
         <div className="mt-2 flex items-center justify-between border-t border-ink/15 pt-2">
-          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/35">Brew &amp; Bean · Bandra</span>
-          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/35">Google review</span>
+          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/65">Brew &amp; Bean · Bandra</span>
+          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/65">Google review</span>
         </div>
       </div>
     </div>
@@ -267,7 +267,7 @@ export function ReplyDemo() {
           </div>
           <div>
             <p className="font-sans text-sm font-bold">Rahul M.</p>
-            <div className="mt-0.5 flex gap-0.5" aria-label="4 stars">
+            <div className="mt-0.5 flex gap-0.5" role="img" aria-label="4 stars">
               {[0, 1, 2, 3].map((i) => (
                 <Star key={i} className="size-3 fill-marigold text-marigold" aria-hidden="true" />
               ))}
@@ -275,7 +275,7 @@ export function ReplyDemo() {
             </div>
           </div>
         </div>
-        <span className="font-mono text-[0.5rem] uppercase tracking-[0.12em] text-ink/40">Google review</span>
+        <span className="font-mono text-[0.5rem] uppercase tracking-[0.12em] text-ink/65">Google review</span>
       </div>
 
       <p className="py-4 font-sans text-sm leading-relaxed text-ink/85">
@@ -291,7 +291,7 @@ export function ReplyDemo() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="inline-flex items-center gap-2 border border-ink/25 bg-paper px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink/60"
+              className="inline-flex items-center gap-2 border border-ink/25 bg-paper px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink/65"
             >
               <span className="size-1.5 animate-pulse bg-tomato" aria-hidden="true" />
               New review received
@@ -304,7 +304,7 @@ export function ReplyDemo() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="inline-flex items-center gap-2 border border-ink/25 bg-paper px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink/60"
+              className="inline-flex items-center gap-2 border border-ink/25 bg-paper px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink/65"
             >
               <Loader2 className="size-3.5 animate-spin text-tomato" aria-hidden="true" />
               Writing a reply…
@@ -332,7 +332,7 @@ export function ReplyDemo() {
                     setStage("waiting")
                     setRun((n) => n + 1)
                   }}
-                  className="inline-flex items-center gap-1.5 border-b border-ink/40 pb-0.5 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/60 hover:text-tomato"
+                  className="inline-flex items-center gap-1.5 border-b border-ink/40 pb-0.5 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65 hover:text-tomato"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
                   Watch again

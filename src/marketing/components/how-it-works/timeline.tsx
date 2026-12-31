@@ -51,7 +51,7 @@ export function Timeline() {
               </span>
               <div className="flex flex-1 flex-col gap-2 pb-7 lg:px-6 lg:pb-0">
                 {showGroupLabel && (
-                  <span className="mb-1 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/45 lg:hidden">
+                  <span className="mb-1 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/65 lg:hidden">
                     {growth ? "Tool 01 · Review tool" : "Tool 02 · Loyalty card"}
                   </span>
                 )}

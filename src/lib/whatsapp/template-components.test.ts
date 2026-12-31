@@ -32,6 +32,51 @@ describe('buildMetaTemplatePayload', () => {
     expect(body?.example?.body_text).toEqual([['John', 'ORD-42']]);
   });
 
+  it('emits body_text_named_params and parameter_format for named variables', () => {
+    const payload = buildMetaTemplatePayload({
+      ...base,
+      body_text: 'Your order {{order_number}} is ready, {{customer_name}}!',
+      sample_values: { body: ['Ana', 'A-42'] },
+    });
+    expect(payload.parameter_format).toBe('named');
+    const body = payload.components.find((c) => c.type === 'BODY');
+    expect(body?.example).toEqual({
+      body_text_named_params: [
+        { param_name: 'customer_name', example: 'Ana' },
+        { param_name: 'order_number', example: 'A-42' },
+      ],
+    });
+  });
+
+  it('emits header_text_named_params for a named variable in a text header', () => {
+    const payload = buildMetaTemplatePayload({
+      ...base,
+      header_type: 'text',
+      header_content: 'Sale for {{sale_date}}',
+      sample_values: { header: ['December 1st'] },
+    });
+    expect(payload.parameter_format).toBe('named');
+    expect(payload.components[0]).toEqual({
+      type: 'HEADER',
+      format: 'TEXT',
+      text: 'Sale for {{sale_date}}',
+      example: {
+        header_text_named_params: [
+          { param_name: 'sale_date', example: 'December 1st' },
+        ],
+      },
+    });
+  });
+
+  it('omits parameter_format for positional templates', () => {
+    const payload = buildMetaTemplatePayload({
+      ...base,
+      body_text: 'Hi {{1}}',
+      sample_values: { body: ['Ana'] },
+    });
+    expect(payload.parameter_format).toBeUndefined();
+  });
+
   it('emits TEXT header in canonical first position', () => {
     const payload = buildMetaTemplatePayload({
       ...base,
@@ -106,6 +151,16 @@ describe('buildMetaTemplatePayload', () => {
       { type: 'PHONE_NUMBER', text: 'Call', phone_number: '+15551234567' },
       { type: 'COPY_CODE', text: 'Copy', example: ['SUMMER20'] },
     ]);
+  });
+
+  it('sets parameter_format when a URL button carries a named variable', () => {
+    const payload = buildMetaTemplatePayload({
+      ...base,
+      buttons: [
+        { type: 'URL', text: 'Track', url: 'https://x/{{order_id}}', example: '42' },
+      ],
+    });
+    expect(payload.parameter_format).toBe('named');
   });
 
   it('orders components HEADER → BODY → FOOTER → BUTTONS', () => {

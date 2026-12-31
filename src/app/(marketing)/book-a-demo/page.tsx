@@ -40,7 +40,7 @@ export default function BookDemoPage() {
         description="Fill in the form and we'll call you within 24 hours to find a time. We'll show you both tools working for a business like yours, then you can decide."
         aside={
           <div className="mx-auto w-full max-w-[270px] rotate-[2deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[7px_7px_0_var(--marigold)] lg:ml-auto">
-            <p className="border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/45">
+            <p className="border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">
               What happens next
             </p>
             <ol className="mt-1">
@@ -113,7 +113,7 @@ export default function BookDemoPage() {
             <div className="border-2 border-ink bg-paper-light shadow-[8px_8px_0_var(--forest)]">
               <div className="flex items-center justify-between gap-4 border-b-2 border-ink px-5 py-3.5 sm:px-7">
                 <p className="font-display text-2xl font-extrabold uppercase leading-none text-ink">Booking slip</p>
-                <span className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/45">We call you</span>
+                <span className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/65">We call you</span>
               </div>
               <div className="p-5 sm:p-7">
                 <DemoForm variant="full" />

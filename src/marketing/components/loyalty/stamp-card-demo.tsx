@@ -20,7 +20,7 @@ export function StampCardDemo() {
 
         <div className="flex items-start justify-between gap-4 border-b-2 border-ink pb-3">
           <div>
-            <p className="font-mono text-[0.52rem] uppercase tracking-[0.16em] text-ink/45">Digital loyalty card</p>
+            <p className="font-mono text-[0.52rem] uppercase tracking-[0.16em] text-ink/65">Digital loyalty card</p>
             <p className="mt-1 font-display text-[1.85rem] font-extrabold uppercase leading-[0.85]">Brew &amp; Bean</p>
             <p className="mt-1 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-tomato-dark">
               Bandra West · Est. 2019
@@ -62,7 +62,7 @@ export function StampCardDemo() {
                     ? "border-forest bg-forest text-paper"
                     : isReward
                       ? "border-dashed border-tomato text-tomato"
-                      : "border-dashed border-ink/30 text-ink/25",
+                      : "border-dashed border-ink/30 text-ink/65",
                 )}
               >
                 <AnimatePresence>
@@ -127,7 +127,7 @@ export function StampCardDemo() {
                   <Stamp className="size-4" aria-hidden="true" />
                   Add a visit stamp
                 </button>
-                <p className="text-center font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/40">
+                <p className="text-center font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">
                   Tap to simulate a customer visit
                 </p>
               </motion.div>
@@ -136,7 +136,7 @@ export function StampCardDemo() {
         </div>
 
         <div className="mt-2 flex items-center justify-between border-t border-ink/15 pt-3">
-          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/35">Card no. 0042</span>
+          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/65">Card no. 0042</span>
           <div className="h-5 w-20 bg-[repeating-linear-gradient(90deg,var(--ink)_0,var(--ink)_1.5px,transparent_1.5px,transparent_4px)] opacity-60" aria-hidden="true" />
         </div>
       </div>

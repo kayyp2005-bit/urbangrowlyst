@@ -49,7 +49,7 @@ export default function FaqPage() {
         description="Everything you need to know about Urban Growlyst, in plain words. If something is still unclear, call us and ask."
         aside={
           <div className="mx-auto w-full max-w-[260px] rotate-[-2deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[7px_7px_0_var(--marigold)] lg:ml-auto">
-            <p className="border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/45">
+            <p className="border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">
               The short version
             </p>
             <dl className="mt-1">
@@ -62,7 +62,7 @@ export default function FaqPage() {
                 </div>
               ))}
             </dl>
-            <p className="mt-3 font-mono text-[0.5rem] uppercase leading-relaxed tracking-[0.08em] text-ink/40">
+            <p className="mt-3 font-mono text-[0.5rem] uppercase leading-relaxed tracking-[0.08em] text-ink/65">
               Prices per branch, exclusive of GST.
             </p>
           </div>
@@ -72,7 +72,7 @@ export default function FaqPage() {
       <section className="border-b-2 border-ink bg-paper py-16 sm:py-24">
         <Container className="max-w-4xl">
           <div className="flex flex-col gap-3 border-b-2 border-ink pb-5 sm:flex-row sm:items-end sm:justify-between">
-            <p className="label text-tomato">The questions</p>
+            <h2 className="label text-tomato">The questions</h2>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
               Six things owners ask us most, answered without a sales pitch.
             </p>
@@ -134,7 +134,7 @@ export default function FaqPage() {
                 </a>
                 <a
                   href={`mailto:${siteConfig.email}`}
-                  className="inline-flex items-center gap-2.5 px-1 py-1 font-mono text-[0.6rem] lowercase tracking-[0.04em] text-ink/55 transition-colors hover:text-tomato-dark"
+                  className="inline-flex items-center gap-2.5 px-1 py-1 font-mono text-[0.6rem] lowercase tracking-[0.04em] text-ink/65 transition-colors hover:text-tomato-dark"
                 >
                   <Mail className="size-3.5" aria-hidden="true" />
                   {siteConfig.email}

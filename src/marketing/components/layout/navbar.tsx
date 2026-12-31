@@ -69,14 +69,11 @@ export function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-3 pl-7 lg:flex xl:gap-4">
-          <Link href="/login" className="btn-ghost whitespace-nowrap text-ink hover:text-tomato-dark">
-            Log in
-          </Link>
           <Link
-            href="/signup"
+            href="/login"
             className="inline-flex items-center gap-2 whitespace-nowrap border-2 border-ink bg-forest px-4 py-2.5 font-sans text-sm font-bold text-paper shadow-[3px_3px_0_var(--ink)] transition-all hover:-translate-y-px hover:bg-forest-deep hover:shadow-[4px_4px_0_var(--ink)]"
           >
-            Sign up
+            Sign in
           </Link>
           <Link
             href="/book-a-demo#demo-form"
@@ -127,7 +124,7 @@ export function Navbar() {
                         )}
                       >
                         {item.label}
-                        <span className="label text-ink/40">{active ? "Here" : "→"}</span>
+                        <span className="label text-ink/65">{active ? "Here" : "→"}</span>
                       </Link>
                     </li>
                   )
@@ -141,23 +138,15 @@ export function Navbar() {
                   Book a free demo
                   <ArrowUpRight className="size-5" aria-hidden="true" />
                 </Link>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <Link
-                    href="/login"
-                    className="flex h-11 items-center justify-center border-2 border-ink bg-paper-light font-sans text-sm font-bold text-ink transition-colors hover:bg-paper-deep"
-                  >
-                    Log in
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className="flex h-11 items-center justify-center border-2 border-ink bg-forest font-sans text-sm font-bold text-paper transition-colors hover:bg-forest-deep"
-                  >
-                    Sign up
-                  </Link>
-                </div>
+                <Link
+                  href="/login"
+                  className="mt-3 flex h-11 items-center justify-center border-2 border-ink bg-forest font-sans text-sm font-bold text-paper transition-colors hover:bg-forest-deep"
+                >
+                  Sign in
+                </Link>
                 <a
                   href={`tel:${siteConfig.phoneLink}`}
-                  className="mt-4 flex items-center justify-center gap-2 py-2 font-mono text-xs uppercase tracking-widest text-ink/60"
+                  className="mt-4 flex items-center justify-center gap-2 py-2 font-mono text-xs uppercase tracking-widest text-ink/65"
                 >
                   <Phone className="size-3.5" aria-hidden="true" />
                   Or call {siteConfig.phoneDisplay}

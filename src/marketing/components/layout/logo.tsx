@@ -48,7 +48,7 @@ export function LogoMark({
 
 export function Logo({ variant = "dark", className }: { variant?: "dark" | "light"; className?: string }) {
   return (
-    <Link href="/" className={cn("group flex items-center gap-2.5", className)} aria-label={`${siteConfig.name} home`}>
+    <Link href="/" className={cn("group flex items-center gap-2.5", className)}>
       {siteConfig.logo ? (
         <Image src={siteConfig.logo} alt={siteConfig.name} width={160} height={44} className="h-10 w-auto" priority />
       ) : (

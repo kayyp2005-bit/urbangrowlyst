@@ -62,7 +62,7 @@ export default function LoyaltyProgramPage() {
         description="A digital stamp card that breaks the habit of visiting competitors and makes your business the easier choice. One QR code, no app, a reward they'll actually want."
         aside={
           <div className="mx-auto w-full max-w-[260px] rotate-[-2deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[7px_7px_0_var(--marigold)] lg:ml-auto">
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/45">The short version</p>
+            <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">The short version</p>
             <p className="mt-2 font-display text-[2.6rem] font-extrabold uppercase leading-none text-forest">0 apps</p>
             <p className="mt-1 font-sans text-sm leading-snug text-ink/70">for your customers to download.</p>
             <div className="mt-4 flex items-center gap-1.5 border-t border-ink/20 pt-3">
@@ -98,7 +98,7 @@ export default function LoyaltyProgramPage() {
                   <li key={text} className="flex items-center gap-3 border-b border-ink/20 py-3.5">
                     <Icon className="size-4 text-tomato" aria-hidden="true" />
                     <span className="text-sm text-ink/80">{text}</span>
-                    <span className="ml-auto font-mono text-[0.5rem] uppercase tracking-[0.1em] text-ink/35">Example</span>
+                    <span className="ml-auto font-mono text-[0.5rem] uppercase tracking-[0.1em] text-ink/65">Example</span>
                   </li>
                 ))}
               </ul>
@@ -141,7 +141,7 @@ export default function LoyaltyProgramPage() {
                   <span className="font-mono text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-marigold">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <Icon className="size-5 text-paper/45" aria-hidden="true" />
+                  <Icon className="size-5 text-paper/65" aria-hidden="true" />
                 </div>
                 <h3 className="font-display text-[1.6rem] font-extrabold uppercase leading-none text-paper">{title}</h3>
                 <p className="text-sm leading-relaxed text-paper/65">{text}</p>
@@ -157,10 +157,10 @@ export default function LoyaltyProgramPage() {
             <div className="border-2 border-ink bg-paper-light text-ink shadow-[9px_9px_0_var(--forest)]">
               <div className="flex items-center justify-between border-b-2 border-ink px-5 py-3">
                 <p className="font-display text-lg font-extrabold uppercase leading-none">Owner dashboard</p>
-                <span className="font-mono text-[0.5rem] uppercase tracking-[0.12em] text-ink/40">Example view</span>
+                <span className="font-mono text-[0.5rem] uppercase tracking-[0.12em] text-ink/65">Example view</span>
               </div>
               <div className="flex items-center justify-between border-b border-ink/15 px-5 py-2.5">
-                <p className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/45">Brew &amp; Bean · Bandra</p>
+                <p className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/65">Brew &amp; Bean · Bandra</p>
                 <p className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-forest">This month</p>
               </div>
               {dashboardRows.map(({ Icon, title, text }, i) => (
@@ -179,7 +179,7 @@ export default function LoyaltyProgramPage() {
                 </div>
               ))}
               <div className="border-t border-ink/15 px-5 py-3">
-                <p className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-ink/35">
+                <p className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-ink/65">
                   Your data · Your marketing · Opted-in customers only
                 </p>
               </div>

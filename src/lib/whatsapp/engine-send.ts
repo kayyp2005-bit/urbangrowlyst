@@ -26,6 +26,8 @@ export interface EngineContact extends ContactConsentLike {
 }
 
 export interface EngineRecipient {
+  /** Tenant scope — carried so follow-up writes can filter by account_id. */
+  accountId: string;
   contact: EngineContact;
   sendTarget: WaSendTarget;
 }
@@ -64,7 +66,7 @@ export async function resolveEngineRecipient(
       t('send.noWhatsAppAddress', { phone: contact.phone || t('send.none') })
     );
   }
-  return { contact, sendTarget };
+  return { accountId: args.accountId, contact, sendTarget };
 }
 
 /**
@@ -72,7 +74,7 @@ export async function resolveEngineRecipient(
  */
 export async function sendWithPhoneVariants(
   db: SupabaseClient,
-  { contact, sendTarget }: EngineRecipient,
+  { accountId, contact, sendTarget }: EngineRecipient,
   attempt: (phone: string) => Promise<string>
 ): Promise<string> {
   const sanitized = sendTarget.target;
@@ -100,7 +102,8 @@ export async function sendWithPhoneVariants(
     await db
       .from('contacts')
       .update({ phone: workingPhone })
-      .eq('id', contact.id);
+      .eq('id', contact.id)
+      .eq('account_id', accountId);
   }
 
   return waMessageId;

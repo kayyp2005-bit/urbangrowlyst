@@ -116,6 +116,18 @@ export interface AgencyResetPasswordResponse {
   password: string;
 }
 
+export interface AgencyCreateClientInput {
+  workspaceName: string;
+  ownerName: string;
+  ownerEmail: string;
+}
+
+export interface AgencyCreateClientResponse {
+  account: { id: string; name: string };
+  owner: { name: string; email: string };
+  password: string;
+}
+
 export interface AgencyMeResponse {
   isAgencyAdmin: boolean;
 }

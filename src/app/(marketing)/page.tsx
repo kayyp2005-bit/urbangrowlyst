@@ -90,10 +90,10 @@ export default function HomePage() {
                 className="shadow-[4px_4px_0_var(--marigold)] hover:shadow-[5px_5px_0_var(--marigold)]"
               />
               <Link
-                href="/signup"
+                href="/login"
                 className="group inline-flex items-center justify-center gap-2.5 border-2 border-ink bg-marigold px-6 py-4 font-sans text-base font-bold leading-none text-ink shadow-[4px_4px_0_var(--paper-light)] transition-all duration-150 hover:-translate-y-px hover:bg-paper-light hover:shadow-[5px_5px_0_var(--paper-light)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_var(--paper-light)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-marigold/40 sm:text-lg"
               >
-                Sign up
+                Sign in
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
               <Link
@@ -137,11 +137,11 @@ export default function HomePage() {
             </div>
 
             <div className="-rotate-[2deg] border-2 border-ink bg-paper-light p-4 text-ink shadow-[6px_6px_0_rgba(0,0,0,0.35)] lg:mr-6">
-              <div className="flex items-center justify-between border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/45">
+              <div className="flex items-center justify-between border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/65">
                 <span>Example review</span>
                 <span>Google</span>
               </div>
-              <div className="mt-3 flex gap-0.5" aria-label="5 stars">
+              <div className="mt-3 flex gap-0.5" role="img" aria-label="5 stars">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star key={i} className="size-4 fill-marigold text-marigold" aria-hidden="true" />
                 ))}
@@ -149,7 +149,7 @@ export default function HomePage() {
               <p className="mt-2 text-sm leading-relaxed text-ink/80">
                 &ldquo;Best cappuccino in Bandra. Cosy, quick and the staff remember your order.&rdquo;
               </p>
-              <div className="mt-3 flex items-center justify-between font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/45">
+              <div className="mt-3 flex items-center justify-between font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">
                 <span>Example · 2 days ago</span>
                 <span className="flex items-center gap-1 border border-forest px-1.5 py-0.5 text-forest">
                   <Check className="size-3" aria-hidden="true" />
@@ -164,7 +164,7 @@ export default function HomePage() {
               </span>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/45">Digital stamp card</p>
+                  <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">Digital stamp card</p>
                   <p className="mt-1 font-display text-3xl font-extrabold uppercase leading-none">Brew &amp; Bean</p>
                   <p className="mt-1 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-tomato">
                     Bandra West · Est. 2019
@@ -191,7 +191,7 @@ export default function HomePage() {
               </div>
               <div className="mt-4 flex items-end justify-between gap-3 border-t border-ink/20 pt-3">
                 <p className="text-sm font-semibold">One more coffee, then one on us.</p>
-                <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/45">Visit 4 times · 5th free</p>
+                <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">Visit 4 times · 5th free</p>
               </div>
             </div>
           </div>
@@ -225,7 +225,7 @@ export default function HomePage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-5 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-ink/55">{tool.price}</p>
+                  <p className="mt-5 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-ink/65">{tool.price}</p>
                   <Link
                     href={tool.href}
                     className="mt-auto inline-flex items-center gap-2 pt-6 font-sans text-sm font-bold text-ink transition-colors hover:text-tomato-dark"

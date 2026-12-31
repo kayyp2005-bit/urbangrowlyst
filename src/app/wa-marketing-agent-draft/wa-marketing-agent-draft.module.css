@@ -1,0 +1,99 @@
+/* Hero artifacts settle like paper dropped on the counter. Transform + opacity only. */
+
+.slip {
+  animation: slip 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tag {
+  animation: tag 460ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.reply {
+  animation: reply 560ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
+.menu {
+  animation: menu 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes menu {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slip {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) rotate(3deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(1.1deg);
+  }
+}
+
+@keyframes tag {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.86) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-2deg);
+  }
+}
+
+@keyframes reply {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(2.2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-1.3deg);
+  }
+}
+
+/* Scroll reveal. Base state is visible (server HTML / no JS); only sections
+   armed by MarketingReveal start hidden. */
+.reveal {
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slip,
+  .tag,
+  .reply,
+  .menu {
+    animation: none;
+  }
+  .reveal,
+  .reveal[data-reveal="hidden"] {
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+  .slip {
+    transform: rotate(1.1deg);
+  }
+  .tag {
+    transform: rotate(-2deg);
+  }
+  .reply {
+    transform: rotate(-1.3deg);
+  }
+}

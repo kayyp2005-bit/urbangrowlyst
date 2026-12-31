@@ -1287,5 +1287,23 @@ describe("wait_for_reply", () => {
         vi.useRealTimers();
       }
     });
+
+    it("only reads allowlisted contact columns in contact_field conditions", async () => {
+      h.state.owned = { id: "c1", company: "Acme", internal_note: "Acme" } as { id: string };
+      const branchSteps = (operand: string) => [
+        step("cond", "condition", 0, { subject: "contact_field", operand, value: "Acme" }),
+        step("yes1", "send_message", 0, say("yes"), { id: "cond", branch: "yes" }),
+        step("no1", "send_message", 0, say("no"), { id: "cond", branch: "no" }),
+      ];
+
+      h.state.steps = branchSteps("company");
+      await trigger("hi");
+      // Arbitrary columns are not valid condition operands, even when they
+      // hold the comparison value.
+      h.state.steps = branchSteps("internal_note");
+      await trigger("hi");
+
+      expect(sentTexts()).toEqual(["yes", "no"]);
+    });
   });
 });

@@ -10,8 +10,14 @@
  *   https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/components
  */
 
+import { extractTemplateVariables, isNamedVariable } from './template-validators';
 import type { TemplatePayload } from './template-validators';
 import type { TemplateButton } from '@/types';
+
+export interface MetaNamedParamExample {
+  param_name: string;
+  example: string;
+}
 
 export interface MetaComponent {
   type: 'HEADER' | 'BODY' | 'FOOTER' | 'BUTTONS';
@@ -20,9 +26,11 @@ export interface MetaComponent {
   buttons?: MetaButtonPayload[];
   example?: {
     header_text?: string[];
+    header_text_named_params?: MetaNamedParamExample[];
     header_url?: string[];
     header_handle?: string[];
     body_text?: string[][];
+    body_text_named_params?: MetaNamedParamExample[];
   };
 }
 
@@ -40,13 +48,25 @@ function buildHeaderComponent(payload: TemplatePayload): MetaComponent | null {
 
   if (header_type === 'text') {
     const headerSample = payload.sample_values?.header;
+    const headerVars = extractTemplateVariables(header_content ?? '');
     const component: MetaComponent = {
       type: 'HEADER',
       format: 'TEXT',
       text: header_content,
     };
     if (headerSample && headerSample.length > 0) {
-      component.example = { header_text: headerSample };
+      if (headerVars.length > 0 && headerVars.every(isNamedVariable)) {
+        // Named parameters are paired with examples by param_name, in
+        // the same sorted order the UI collects sample values.
+        component.example = {
+          header_text_named_params: headerVars.map((paramName, i) => ({
+            param_name: paramName,
+            example: headerSample[i] ?? '',
+          })),
+        };
+      } else {
+        component.example = { header_text: headerSample };
+      }
     }
     return component;
   }
@@ -73,10 +93,22 @@ function buildBodyComponent(payload: TemplatePayload): MetaComponent {
   };
   const bodySample = payload.sample_values?.body;
   if (bodySample && bodySample.length > 0) {
-    // Meta expects body_text as a 2D array — outer is "examples",
-    // inner is the values for each variable. We submit a single
-    // example row.
-    component.example = { body_text: [bodySample] };
+    const bodyVars = extractTemplateVariables(payload.body_text);
+    if (bodyVars.length > 0 && bodyVars.every(isNamedVariable)) {
+      // Named parameter templates use body_text_named_params, with each
+      // example bound to its param_name (sorted order, matching samples).
+      component.example = {
+        body_text_named_params: bodyVars.map((paramName, i) => ({
+          param_name: paramName,
+          example: bodySample[i] ?? '',
+        })),
+      };
+    } else {
+      // Meta expects body_text as a 2D array — outer is "examples",
+      // inner is the values for each variable. We submit a single
+      // example row.
+      component.example = { body_text: [bodySample] };
+    }
   }
   return component;
 }
@@ -118,6 +150,8 @@ export interface MetaTemplateSubmitPayload {
   name: string;
   category: 'MARKETING' | 'UTILITY' | 'AUTHENTICATION';
   language: string;
+  /** Only sent for named-variable templates; Meta defaults to positional. */
+  parameter_format?: 'named';
   components: MetaComponent[];
 }
 
@@ -146,10 +180,22 @@ export function buildMetaTemplatePayload(
   const buttons = buildButtonsComponent(payload);
   if (buttons) components.push(buttons);
 
-  return {
+  const hasNamedVariables = [
+    ...extractTemplateVariables(payload.body_text),
+    ...(payload.header_type === 'text'
+      ? extractTemplateVariables(payload.header_content ?? '')
+      : []),
+    ...(payload.buttons ?? [])
+      .filter((b) => b.type === 'URL')
+      .flatMap((b) => extractTemplateVariables(b.url ?? '')),
+  ].some(isNamedVariable);
+
+  const result: MetaTemplateSubmitPayload = {
     name: payload.name,
     category: CATEGORY_TO_META[payload.category],
     language: payload.language,
     components,
   };
+  if (hasNamedVariables) result.parameter_format = 'named';
+  return result;
 }

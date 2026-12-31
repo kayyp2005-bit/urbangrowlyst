@@ -87,6 +87,15 @@ export async function GET() {
     if (!session.ok) return session.response
     const { supabase, user } = session
 
+    // This GET performs two live Meta calls (verify number + subscribed
+    // apps). Rate-limit per user so any signed-in member (viewers can
+    // read it) cannot hammer Meta's API or our credentials.
+    const limit = checkRateLimit(
+      `whatsapp-config-get:${user.id}`,
+      RATE_LIMITS.whatsappHealth
+    )
+    if (!limit.success) return rateLimitResponse(limit)
+
     const accountId = await resolveProfileAccountId(supabase, user.id)
     if (!accountId) {
       return NextResponse.json(

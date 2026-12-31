@@ -1,6 +1,14 @@
-// GET /api/agency/accounts — every workspace with owner, billing and
-// usage. Agency-admin only. Runs the overdue sweep first so the listed
-// stored status matches what enforcement will do.
+// GET  /api/agency/accounts — every workspace with owner, billing and
+//                            usage. Agency-admin only.
+// POST /api/agency/accounts — create a client workspace + owner login.
+//
+// GET runs the overdue sweep first so the listed stored status matches
+// what enforcement will do.
+//
+// POST relies on the on_auth_user_created trigger (handle_new_user) to
+// insert the account + owner profile for the new auth user, then renames
+// the account to the workspace name. The temporary password is returned
+// once and never stored or logged.
 
 import { NextResponse } from 'next/server';
 
@@ -12,12 +20,22 @@ import {
   sweepOverdueAccounts,
   type BillingRow,
 } from '@/lib/agency/billing';
+import { generateTempPassword } from '@/lib/agency/password';
+import {
+  validateCreateClientInput,
+} from '@/lib/agency/validate';
 import type {
   AgencyAccountSummary,
   AgencyAccountUsage,
   AgencyAccountsResponse,
+  AgencyCreateClientResponse,
 } from '@/lib/agency/types';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
+import {
+  checkRateLimit,
+  rateLimitResponse,
+  RATE_LIMITS,
+} from '@/lib/rate-limit';
 
 interface AccountRow {
   id: string;
@@ -141,6 +159,132 @@ export async function GET() {
       generatedAt: now.toISOString(),
     };
     return NextResponse.json(payload);
+  } catch (err) {
+    return toErrorResponse(err);
+  }
+}
+
+function isDuplicateEmailError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const { code, message } = error as { code?: unknown; message?: unknown };
+  if (code === 'email_exists' || code === 'user_already_exists') return true;
+  return (
+    typeof message === 'string' &&
+    /already (?:been )?registered|already exists/i.test(message)
+  );
+}
+
+export async function POST(request: Request) {
+  try {
+    const ctx = await requireAgencyAdmin();
+    const limit = checkRateLimit(
+      `agency-create:${ctx.user.id}`,
+      RATE_LIMITS.adminAction,
+    );
+    if (!limit.success) return rateLimitResponse(limit);
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      body = null;
+    }
+    const parsed = validateCreateClientInput(body);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
+    }
+    const input = parsed.value;
+
+    const admin = supabaseAdmin();
+    const password = generateTempPassword();
+    const { data: created, error: createErr } = await admin.auth.admin.createUser({
+      email: input.ownerEmail,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: input.ownerName },
+    });
+    if (createErr) {
+      if (isDuplicateEmailError(createErr)) {
+        return NextResponse.json(
+          { error: 'A login with this email already exists' },
+          { status: 409 },
+        );
+      }
+      console.error('[agency] client auth creation failed:', createErr);
+      return NextResponse.json(
+        { error: 'Failed to create the client workspace' },
+        { status: 500 },
+      );
+    }
+    const userId = created?.user?.id;
+    if (!userId) {
+      console.error('[agency] client auth creation returned no user');
+      return NextResponse.json(
+        { error: 'Failed to create the client workspace' },
+        { status: 500 },
+      );
+    }
+
+    const cleanup = async (accountId?: string | null) => {
+      if (accountId) {
+        try {
+          await admin.from('accounts').delete().eq('id', accountId);
+        } catch (err) {
+          console.error('[agency] client cleanup (account) failed:', err);
+        }
+      }
+      try {
+        await admin.auth.admin.deleteUser(userId);
+      } catch (err) {
+        console.error('[agency] client cleanup (auth user) failed:', err);
+      }
+    };
+
+    // The trigger creates the account + owner profile; if it failed we
+    // must not leave an orphaned login behind.
+    const { data: profile, error: profileErr } = await admin
+      .from('profiles')
+      .select('account_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    const accountId =
+      (profile as { account_id?: string | null } | null)?.account_id ?? null;
+    if (profileErr || !accountId) {
+      console.error(
+        '[agency] new client bootstrap failed:',
+        profileErr ?? 'missing profile/account',
+      );
+      await cleanup();
+      return NextResponse.json(
+        { error: 'Failed to create the client workspace' },
+        { status: 500 },
+      );
+    }
+
+    const { data: renamed, error: renameErr } = await admin
+      .from('accounts')
+      .update({ name: input.workspaceName })
+      .eq('id', accountId)
+      .select('id, name')
+      .maybeSingle();
+    if (renameErr || !renamed) {
+      console.error(
+        '[agency] client workspace rename failed:',
+        renameErr ?? 'no row updated',
+      );
+      await cleanup(accountId);
+      return NextResponse.json(
+        { error: 'Failed to create the client workspace' },
+        { status: 500 },
+      );
+    }
+
+    const payload: AgencyCreateClientResponse = {
+      account: { id: accountId, name: input.workspaceName },
+      owner: { name: input.ownerName, email: input.ownerEmail },
+      password,
+    };
+    return NextResponse.json(payload, { status: 201 });
   } catch (err) {
     return toErrorResponse(err);
   }

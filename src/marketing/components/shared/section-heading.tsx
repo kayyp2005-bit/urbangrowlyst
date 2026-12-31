@@ -131,7 +131,7 @@ export function SectionRule({ label, className }: { label?: string; className?: 
   return (
     <div className={cn("flex items-center gap-4", className)}>
       <span className="h-px flex-1 bg-ink/20" aria-hidden="true" />
-      {label && <span className="label text-ink/45">{label}</span>}
+      {label && <span className="label text-ink/65">{label}</span>}
       <span className="h-px flex-1 bg-ink/20" aria-hidden="true" />
     </div>
   )

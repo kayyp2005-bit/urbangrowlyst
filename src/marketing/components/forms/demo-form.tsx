@@ -44,7 +44,7 @@ function validate(values: DemoRequest, variant: Variant): Errors {
 
 const fieldClass = (hasError: boolean) =>
   cn(
-    "h-12 w-full rounded-none border-2 bg-paper px-3.5 text-base text-ink outline-none transition placeholder:text-ink/35 focus:border-forest focus:ring-2 focus:ring-forest/20",
+    "h-12 w-full rounded-none border-2 bg-paper px-3.5 text-base text-ink outline-none transition placeholder:text-ink/65 focus:border-forest focus:ring-2 focus:ring-forest/20",
     hasError ? "border-destructive" : "border-ink/30",
   )
 
@@ -61,7 +61,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-ink/55">
+      <label htmlFor={id} className="font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-ink/65">
         {label}
       </label>
       {children}

@@ -75,10 +75,18 @@ export function evaluateSendingHealth(
     };
   }
   if (snapshot.health_quality === 'RED') {
+    // An expired timed pause (rate limit / failure streak) leaves its old
+    // reason in the row — surface the actual RED-quality cause instead of
+    // that stale text.
+    const reason =
+      snapshot.sending_pause_code === 'quality_red' &&
+      snapshot.sending_pause_reason
+        ? snapshot.sending_pause_reason
+        : QUALITY_RED_REASON;
     return {
       allowed: false,
       code: SEND_PAUSED_CODE,
-      reason: snapshot.sending_pause_reason || QUALITY_RED_REASON,
+      reason,
     };
   }
   return { allowed: true };
@@ -105,11 +113,11 @@ export function isRateLimitError(err: unknown): boolean {
     const text = [e.message, e.details]
       .filter((v): v is string => typeof v === 'string')
       .join(' ');
-    return /rate.?limit|too many (requests|messages)|messaging limit|spam/i.test(
+    return /rate.?limit|too many (requests|messages)|messaging limit/i.test(
       text
     );
   }
-  return /rate.?limit|too many (requests|messages)|messaging limit|spam|\b429\b/i.test(
+  return /rate.?limit|too many (requests|messages)|messaging limit|\b429\b/i.test(
     String(err)
   );
 }

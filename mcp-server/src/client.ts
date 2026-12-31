@@ -98,6 +98,23 @@ export class UrbanGrowlystClient {
       throw new UrbanGrowlystApiError(res.status, code, message);
     }
 
+    // A 2xx with an empty / non-JSON body or a non-envelope JSON value would
+    // otherwise blow up as a bare TypeError below. Surface it as a typed API
+    // error the MCP tools can render.
+    if (
+      payload === null ||
+      typeof payload !== 'object' ||
+      Array.isArray(payload) ||
+      !('data' in payload)
+    ) {
+      const detail = text ? `: ${text.slice(0, 200)}` : ' (empty body)';
+      throw new UrbanGrowlystApiError(
+        res.status,
+        'invalid_response',
+        `UrbanGrowlyst returned an unexpected ${res.status} response${detail}`,
+      );
+    }
+
     const envelope = payload as { data: T; meta?: { next_cursor: string | null } };
     return { data: envelope.data, meta: envelope.meta };
   }

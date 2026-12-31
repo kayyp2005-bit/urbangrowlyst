@@ -3,20 +3,34 @@ import type { FakeTables } from '@/lib/flows/fake-db.test-helper';
 
 const h = vi.hoisted(() => ({
   tables: {} as Record<string, Record<string, unknown>[]>,
+  failingTables: new Set<string>(),
   session: { ok: false } as
     | { ok: true; user: { id: string; email: string } }
     | { ok: false },
   rpc: vi.fn<(name: string, args: unknown) => Promise<{ data: unknown; error: unknown }>>(
     async () => ({ data: [], error: null }),
   ),
+  createUser: vi.fn<
+    (attrs: {
+      email: string;
+      password: string;
+      email_confirm?: boolean;
+      user_metadata?: Record<string, unknown>;
+    }) => Promise<{
+      data: { user: { id: string; email?: string | null } } | null;
+      error: { message: string; code?: string; status?: number } | null;
+    }>
+  >(),
+  deleteUser: vi.fn<(id: string) => Promise<{ data: unknown; error: null }>>(),
 }));
 
 vi.mock('@/lib/flows/admin-client', async () => {
   const { createFakeDb } = await import('@/lib/flows/fake-db.test-helper');
   return {
     supabaseAdmin: () => ({
-      ...createFakeDb(h.tables as FakeTables),
+      ...createFakeDb(h.tables as FakeTables, h.failingTables),
       rpc: (name: string, args: unknown) => h.rpc(name, args),
+      auth: { admin: { createUser: h.createUser, deleteUser: h.deleteUser } },
     }),
   };
 });
@@ -25,7 +39,9 @@ vi.mock('@/lib/auth/session-user', () => ({
   getSessionUser: async () => h.session,
 }));
 
-import { GET } from './route';
+import { __resetRateLimitForTests } from '@/lib/rate-limit';
+
+import { GET, POST } from './route';
 
 const DAY = 24 * 60 * 60 * 1000;
 const ADMIN_EMAIL = 'admin@urbangrowlyst.local';
@@ -121,9 +137,36 @@ function seed() {
 }
 
 beforeEach(() => {
+  __resetRateLimitForTests();
   process.env.AGENCY_ADMIN_EMAILS = ADMIN_EMAIL;
   h.session = ADMIN_SESSION;
+  h.failingTables = new Set();
   seed();
+
+  // Default auth mock mirrors the on_auth_user_created trigger: it inserts
+  // the account + owner profile for the freshly created user.
+  h.createUser.mockReset();
+  h.deleteUser.mockReset();
+  h.deleteUser.mockResolvedValue({ data: {}, error: null });
+  h.createUser.mockImplementation(async (attrs) => {
+    const id = 'user-new';
+    const fullName = (attrs.user_metadata?.full_name as string | undefined) ?? '';
+    h.tables.accounts.push({
+      id: 'acc-new',
+      name: fullName,
+      owner_user_id: id,
+      created_at: '2026-12-31T00:00:00.000Z',
+      default_currency: 'INR',
+    });
+    h.tables.profiles.push({
+      user_id: id,
+      full_name: fullName,
+      email: attrs.email,
+      account_id: 'acc-new',
+      account_role: 'owner',
+    });
+    return { data: { user: { id, email: attrs.email } }, error: null };
+  });
 });
 
 afterEach(() => {
@@ -263,5 +306,139 @@ describe('GET /api/agency/accounts', () => {
       conversations: 0,
       messages30d: 0,
     });
+  });
+});
+
+describe('POST /api/agency/accounts', () => {
+  const validBody = {
+    workspaceName: '  Sugar & Crumb  ',
+    ownerName: 'Meera Kapoor',
+    ownerEmail: 'Owner@Example.COM',
+  };
+
+  function post(body: unknown) {
+    return POST(
+      new Request('http://t/api/agency/accounts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  it('rejects signed-out callers, client owners, and an unset allowlist', async () => {
+    h.session = { ok: false };
+    expect((await post(validBody)).status).toBe(401);
+
+    h.session = CLIENT_SESSION;
+    expect((await post(validBody)).status).toBe(403);
+
+    h.session = ADMIN_SESSION;
+    delete process.env.AGENCY_ADMIN_EMAILS;
+    expect((await post(validBody)).status).toBe(403);
+
+    expect(h.createUser).not.toHaveBeenCalled();
+  });
+
+  it('rejects malformed or invalid bodies before creating an auth user', async () => {
+    const badJson = await POST(
+      new Request('http://t/api/agency/accounts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{not json',
+      }),
+    );
+    expect(badJson.status).toBe(400);
+
+    for (const body of [
+      null,
+      {},
+      { ...validBody, ownerEmail: 'nope' },
+      { ...validBody, workspaceName: '   ' },
+    ]) {
+      const res = await post(body);
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toBeTruthy();
+    }
+    expect(h.createUser).not.toHaveBeenCalled();
+    expect(h.tables.accounts).toHaveLength(3);
+  });
+
+  it('returns 409 for a duplicate email and adds no workspace rows', async () => {
+    h.createUser.mockResolvedValueOnce({
+      data: null,
+      error: {
+        code: 'email_exists',
+        message: 'A user with this email address has already been registered',
+      },
+    });
+    const res = await post(validBody);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: 'A login with this email already exists',
+    });
+    expect(h.tables.accounts).toHaveLength(3);
+    expect(h.tables.profiles).toHaveLength(2);
+  });
+
+  it('creates the auth user, renames the triggered account, and returns the password once', async () => {
+    const res = await post(validBody);
+    expect(res.status).toBe(201);
+    const body = await res.json();
+
+    expect(h.createUser).toHaveBeenCalledTimes(1);
+    const attrs = h.createUser.mock.calls[0][0];
+    expect(attrs.email).toBe('owner@example.com');
+    expect(attrs.email_confirm).toBe(true);
+    expect(attrs.user_metadata).toEqual({ full_name: 'Meera Kapoor' });
+    expect(attrs.password).toMatch(/^Ug![A-Za-z0-9_-]{12}9$/);
+
+    expect(body).toEqual({
+      account: { id: 'acc-new', name: 'Sugar & Crumb' },
+      owner: { name: 'Meera Kapoor', email: 'owner@example.com' },
+      password: attrs.password,
+    });
+    expect(
+      h.tables.accounts.find((row) => row.id === 'acc-new')?.name,
+    ).toBe('Sugar & Crumb');
+    expect(h.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('removes the auth user when the trigger did not create a profile/account', async () => {
+    h.createUser.mockImplementationOnce(async (attrs) => ({
+      data: { user: { id: 'user-orphan', email: attrs.email } },
+      error: null,
+    }));
+    const res = await post(validBody);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({
+      error: 'Failed to create the client workspace',
+    });
+    expect(h.deleteUser).toHaveBeenCalledWith('user-orphan');
+  });
+
+  it('cleans up and returns 500 when the workspace rename fails', async () => {
+    h.createUser.mockImplementationOnce(async (attrs) => {
+      h.tables.accounts.push({
+        id: 'acc-new',
+        name: 'Meera Kapoor',
+        owner_user_id: 'user-new',
+      });
+      h.tables.profiles.push({
+        user_id: 'user-new',
+        full_name: 'Meera Kapoor',
+        email: attrs.email,
+        account_id: 'acc-new',
+        account_role: 'owner',
+      });
+      h.failingTables.add('accounts');
+      return { data: { user: { id: 'user-new', email: attrs.email } }, error: null };
+    });
+    const res = await post(validBody);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({
+      error: 'Failed to create the client workspace',
+    });
+    expect(h.deleteUser).toHaveBeenCalledWith('user-new');
   });
 });

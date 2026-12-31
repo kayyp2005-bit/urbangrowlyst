@@ -39,7 +39,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.31.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.6"
   },
   "devDependencies": {
@@ -50,7 +50,8 @@
     "proxy-addr": "^2.0.8",
     "ip-address": "^10.7.4",
     "fast-uri": "^3.1.9",
-    "hono": "^4.13.16",
+    "hono": "^4.13.28",
+    "express-rate-limit": "^8.7.6",
     "@hono/node-server": "^2.1.11",
     "body-parser": "^2.4.0",
     "cross-spawn": "^7.1.2",

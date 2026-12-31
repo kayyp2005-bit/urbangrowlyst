@@ -36,7 +36,14 @@ export const TEMPLATE_LIMITS = {
   maxCopyCodeButtons: 1,
   /** Meta: lowercase a-z, digits, underscore. Up to 512 chars. */
   nameRegex: /^[a-z0-9_]{1,512}$/,
+  /** Meta named parameter: lowercase letters and underscores only. */
+  namedVariableRegex: /^[a-z_]+$/,
 } as const;
+
+/** Any `{{...}}` token, including malformed placeholders like `{{first-name}}`. */
+const PLACEHOLDER_PATTERN = /\{\{([^{}]*)\}\}/g;
+/** Positional parameter: 1-based integer, no leading zero. */
+const POSITIONAL_VARIABLE_REGEX = /^[1-9]\d*$/;
 
 export interface TemplatePayload {
   name: string;
@@ -101,6 +108,46 @@ export function isNamedVariable(key: string): boolean {
 }
 
 /**
+ * Every placeholder key in `text` (positional or named), de-duplicated.
+ * Rejects placeholders that Meta cannot parse (uppercase, digits mixed into
+ * named variables, hyphens, spaces) instead of silently treating them as
+ * static text and failing at submission.
+ */
+function collectAllVariables(text: string): string[] {
+  const keys = new Set<string>();
+  for (const m of text.matchAll(PLACEHOLDER_PATTERN)) {
+    const key = m[1];
+    if (
+      !POSITIONAL_VARIABLE_REGEX.test(key) &&
+      !TEMPLATE_LIMITS.namedVariableRegex.test(key)
+    ) {
+      throw new Error(
+        t('invalidVariableName', {
+          variable: m[0],
+          positional: '{{1}}',
+          named: '{{first_name}}',
+        }),
+      );
+    }
+    keys.add(key);
+  }
+  return [...keys];
+}
+
+/**
+ * Meta templates use ONE parameter format — named (`{{customer_name}}`)
+ * or positional (`{{1}}`). Mixing them in a template is rejected by Meta,
+ * so catch it here with a field-level error.
+ */
+function assertConsistentVariableFormat(keys: string[]): void {
+  const hasPositional = keys.some((k) => !isNamedVariable(k));
+  const hasNamed = keys.some((k) => isNamedVariable(k));
+  if (hasPositional && hasNamed) {
+    throw new Error(t('mixedParameterFormats'));
+  }
+}
+
+/**
  * Meta requires contiguous, 1-indexed variables. `{{1}} {{3}}` is
  * invalid — it must be `{{1}} {{2}}`.
  */
@@ -124,6 +171,13 @@ export function validateBody(bodyText: string): number[] {
       t('bodyTooLong', { max: TEMPLATE_LIMITS.bodyMaxLength, got: bodyText.length }),
     );
   }
+  const keys = collectAllVariables(bodyText);
+  assertConsistentVariableFormat(keys);
+  if (keys.some((k) => isNamedVariable(k))) {
+    // Named-variable bodies are counted via extractTemplateVariables;
+    // positional contiguity does not apply to them.
+    return [];
+  }
   const indices = extractVariableIndices(bodyText);
   assertBodyContiguous(indices);
   return indices;
@@ -136,7 +190,7 @@ export function validateFooter(footerText: string | undefined): void {
       t('footerTooLong', { max: TEMPLATE_LIMITS.footerMaxLength, got: footerText.length }),
     );
   }
-  if (extractVariableIndices(footerText).length > 0) {
+  if (collectAllVariables(footerText).length > 0) {
     throw new Error(t('footerNoVariables', { placeholder: '{{N}}' }));
   }
 }
@@ -167,16 +221,22 @@ export function validateHeader(
         }),
       );
     }
-    const indices = extractVariableIndices(header_content);
-    if (indices.length > 1) {
+    const keys = collectAllVariables(header_content);
+    assertConsistentVariableFormat(keys);
+    const variables = extractTemplateVariables(header_content);
+    if (variables.length > 1) {
       throw new Error(
-        t('headerTooManyVariables', { count: indices.length }),
+        t('headerTooManyVariables', { count: variables.length }),
       );
     }
-    if (indices.length === 1 && indices[0] !== 1) {
+    if (
+      variables.length === 1 &&
+      !isNamedVariable(variables[0]) &&
+      variables[0] !== '1'
+    ) {
       throw new Error(t('headerVariableMustBeFirst', { var: '{{1}}' }));
     }
-    return { variableCount: indices.length };
+    return { variableCount: variables.length };
   }
 
   // image / video / document need either a public URL or a Resumable
@@ -279,6 +339,21 @@ export function validateButtons(buttons: TemplateButton[] | undefined): void {
         } catch {
           throw new Error(t('urlButtonInvalidUrl', { n: i + 1 }));
         }
+        // Meta's named URL-button send params need parameter_name on the
+        // button component, which our submit and send payloads don't map.
+        // Reject named placeholders here with a field-level error rather
+        // than letting Meta reject the template at submission.
+        const urlKeys = collectAllVariables(b.url);
+        const namedUrlKey = urlKeys.find((k) => isNamedVariable(k));
+        if (namedUrlKey) {
+          throw new Error(
+            t('urlButtonNamedVariableUnsupported', {
+              n: i + 1,
+              variable: `{{${namedUrlKey}}}`,
+              positional: '{{1}}',
+            }),
+          );
+        }
         const urlVars = extractVariableIndices(b.url);
         if (urlVars.length > 1) {
           throw new Error(
@@ -365,13 +440,26 @@ export function validateTemplatePayload(payload: TemplatePayload): {
   if (!payload.language?.trim()) {
     throw new Error(t('languageRequired'));
   }
-  const bodyVars = validateBody(payload.body_text);
+  validateBody(payload.body_text);
   validateFooter(payload.footer_text);
   const headerResult = validateHeader(payload);
   validateButtons(payload.buttons);
-  validateSampleValues(payload, bodyVars.length, headerResult.variableCount);
+  // One parameter format per template: body named + header or URL-button
+  // positional (or vice versa) is rejected by Meta.
+  const templateKeys = [
+    ...collectAllVariables(payload.body_text),
+    ...(payload.header_type === 'text'
+      ? collectAllVariables(payload.header_content ?? '')
+      : []),
+    ...(payload.buttons ?? [])
+      .filter((b) => b.type === 'URL')
+      .flatMap((b) => collectAllVariables(b.url ?? '')),
+  ];
+  assertConsistentVariableFormat(templateKeys);
+  const bodyVarCount = extractTemplateVariables(payload.body_text).length;
+  validateSampleValues(payload, bodyVarCount, headerResult.variableCount);
   return {
-    bodyVarCount: bodyVars.length,
+    bodyVarCount,
     headerVarCount: headerResult.variableCount,
   };
 }

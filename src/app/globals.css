@@ -593,7 +593,9 @@ html[data-mode="dark"] .crm-scope.grain::after {
   --ink: #1c1913;
   --forest: #17402f;
   --forest-deep: #0e2b20;
-  --tomato: #d5482b;
+  /* One step darker than the printed #d5482b so small tomato text and
+   * paper-light button labels clear 4.5:1 on every paper surface. */
+  --tomato: #b0331c;
   --tomato-dark: #ab331d;
   --marigold: #e8ac3a;
   --mint: #d9e4d5;
@@ -637,6 +639,17 @@ html[data-mode="dark"] .crm-scope.grain::after {
   --font-display: var(--font-shoulders), "Arial Narrow", ui-sans-serif, sans-serif;
   font-family: var(--font-sans);
   font-feature-settings: "kern" 1;
+}
+
+/* Draft previews: body and small text run 10% larger so the pages are easier to
+ * read in review; display headings keep their designed sizes. Main site is not
+ * affected because only the draft layouts add .draft-type. */
+.marketing-site.draft-type {
+  --text-xs: 0.825rem; /* 12px -> 13.2px */
+  --text-sm: 0.9625rem; /* 14px -> 15.4px */
+  --text-base: 1.1rem; /* 16px -> 17.6px */
+  --text-lg: 1.2375rem; /* 18px -> 19.8px */
+  font-size: 1.1rem;
 }
 
 /* Must beat Tailwind's .font-mono, which wacrm's @theme inline compiles
@@ -778,6 +791,19 @@ html[data-mode="dark"] .crm-scope.grain::after {
     &:hover {
       gap: 0.85rem;
     }
+  }
+
+  .marketing-site.draft-type .label,
+  .marketing-site.draft-type .stamp {
+    font-size: 0.75625rem; /* 11px -> 12.1px */
+  }
+
+  .marketing-site.draft-type .btn-primary {
+    font-size: 1.1rem; /* 16px -> 17.6px */
+  }
+
+  .marketing-site.draft-type .btn-ghost {
+    font-size: 0.825rem; /* 12px -> 13.2px */
   }
 
   .marketing-site .paper-card {

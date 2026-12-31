@@ -1,0 +1,7 @@
+# WACRM
+
+- What it is: AI WhatsApp automation and CRM for businesses, sold as a two-step system: a Google Business Profile (GBP) agent that brings in leads from the business's Google profile, and a WhatsApp CRM (WACRM) that captures, manages and follows up on those leads over WhatsApp with AI replies and automations.
+- Who it is for: local SMBs in Mumbai, India (salons, gyms, clinics, cafés and other brick-and-mortar businesses that have a Google Business Profile and handle customer enquiries on WhatsApp).
+- What it sells, at what price: a self-serve SaaS subscription, monthly only, planned at around ₹2,000–4,999 per client per month. The exact price is to be set with the pricing skill.
+- Where and how: Mumbai, India. Online, self-serve SaaS: the business signs up, connects its Google Business Profile and its WhatsApp Business number, and uses the web app. Customers find it online.
+- Budget and constraints: bootstrapped, low starting budget. Both products already exist: WACRM (a Next.js + Supabase WhatsApp CRM with shared inbox, contacts, pipelines, broadcasts, no-code automations, AI reply assistant with knowledge base, dashboard, team accounts, agency console, public API and MCP server) and GBP Agent (a Python tool that prepares Google posts, review replies, photo plans, review request messages, profile scores and monthly reports, with an approval queue and a live Google Business Profile API mode).

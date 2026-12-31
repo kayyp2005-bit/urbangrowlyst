@@ -11,7 +11,11 @@ import {
   type BillingMethod,
   type BillingStatus,
 } from './billing';
-import type { AgencyBillingPatch, AgencyPaymentInput } from './types';
+import type {
+  AgencyBillingPatch,
+  AgencyCreateClientInput,
+  AgencyPaymentInput,
+} from './types';
 
 export type ValidationResult<T> =
   | { ok: true; value: T }
@@ -231,3 +235,62 @@ export function validatePaymentInput(
 
 /** Accepts either a full payment body or `{ input: ... }`-free shape. */
 export type { AgencyPaymentInput };
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function readRequiredName(
+  value: unknown,
+  field: string,
+  maxLength: number,
+): ValidationResult<string> {
+  if (typeof value !== 'string') {
+    return { ok: false, error: `${field} is required` };
+  }
+  const trimmed = value.trim();
+  if (trimmed === '') {
+    return { ok: false, error: `${field} is required` };
+  }
+  if (trimmed.length > maxLength) {
+    return { ok: false, error: `${field} must be at most ${maxLength} characters` };
+  }
+  return { ok: true, value: trimmed };
+}
+
+/**
+ * Validate a POST body for creating a client workspace + owner login.
+ * Names are trimmed and the email is lowercased before use.
+ */
+export function validateCreateClientInput(
+  body: unknown,
+): ValidationResult<AgencyCreateClientInput> {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { ok: false, error: 'Request body must be a JSON object' };
+  }
+  const raw = body as Record<string, unknown>;
+
+  const workspaceRes = readRequiredName(raw.workspaceName, 'workspaceName', 80);
+  if (!workspaceRes.ok) return workspaceRes;
+
+  const ownerRes = readRequiredName(raw.ownerName, 'ownerName', 80);
+  if (!ownerRes.ok) return ownerRes;
+
+  if (typeof raw.ownerEmail !== 'string' || raw.ownerEmail.trim() === '') {
+    return { ok: false, error: 'ownerEmail is required' };
+  }
+  const email = raw.ownerEmail.trim().toLowerCase();
+  if (email.length > 254) {
+    return { ok: false, error: 'ownerEmail must be at most 254 characters' };
+  }
+  if (!EMAIL_RE.test(email)) {
+    return { ok: false, error: 'ownerEmail must be a valid email address' };
+  }
+
+  return {
+    ok: true,
+    value: {
+      workspaceName: workspaceRes.value,
+      ownerName: ownerRes.value,
+      ownerEmail: email,
+    },
+  };
+}

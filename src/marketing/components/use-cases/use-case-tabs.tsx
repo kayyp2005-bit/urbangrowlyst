@@ -17,7 +17,7 @@ export function UseCaseTabs() {
             <TabsTrigger
               key={u.id}
               value={u.id}
-              className="gap-2 rounded-none border-r border-ink/20 px-4 py-3 font-mono text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-ink/55 last:border-r-0 hover:text-ink data-[state=active]:bg-forest data-[state=active]:text-paper data-active:bg-forest data-active:text-paper"
+              className="gap-2 rounded-none border-r border-ink/20 px-4 py-3 font-mono text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-ink/65 last:border-r-0 hover:text-ink data-[state=active]:bg-forest data-[state=active]:text-paper data-active:bg-forest data-active:text-paper"
             >
               <Icon className="size-3.5" aria-hidden="true" />
               {u.label}
@@ -37,9 +37,9 @@ export function UseCaseTabs() {
             <article className="relative flex flex-col gap-5 border-2 border-ink bg-forest p-6 text-paper shadow-[7px_7px_0_var(--ink)] sm:p-8">
               <div className="flex items-center justify-between gap-3 border-b border-paper/20 pb-3">
                 <span className="label text-marigold">Example loyalty card</span>
-                <span className="label text-paper/40">Tool 02</span>
+                <span className="label text-paper/65">Tool 02</span>
               </div>
-              <p className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-paper/55">{u.business}</p>
+              <p className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-paper/65">{u.business}</p>
               <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] sm:text-5xl">{u.offer}</h2>
               <div className="mt-auto grid grid-cols-5 gap-2 pt-5 sm:max-w-xs" aria-hidden="true">
                 {Array.from({ length: u.stamps }).map((_, i) => (
@@ -59,7 +59,7 @@ export function UseCaseTabs() {
                   </div>
                 ))}
               </div>
-              <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-paper/40">
+              <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-paper/65">
                 Illustrative offer · {u.stamps} visits
               </p>
             </article>
@@ -67,9 +67,9 @@ export function UseCaseTabs() {
             <article className="relative flex flex-col gap-5 border-2 border-ink bg-paper-light p-6 shadow-[7px_7px_0_var(--tomato)] sm:p-8">
               <div className="flex items-center justify-between gap-3 border-b border-ink/20 pb-3">
                 <span className="label text-tomato">Example review</span>
-                <span className="label text-ink/40">Tool 01</span>
+                <span className="label text-ink/65">Tool 01</span>
               </div>
-              <div className="flex gap-0.5" aria-label="5 stars">
+              <div className="flex gap-0.5" role="img" aria-label="5 stars">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <Star key={i} className="size-5 fill-marigold text-marigold" aria-hidden="true" />
                 ))}
@@ -85,7 +85,7 @@ export function UseCaseTabs() {
                   </span>
                 ))}
               </div>
-              <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/40">
+              <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">
                 Illustrative review · Google
               </p>
             </article>

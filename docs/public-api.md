@@ -285,7 +285,10 @@ Invalid phone numbers — including any without a leading `+` and country
 code — are dropped and counted as `rejected`; if none are valid the
 request fails with `400 bad_request`. Recipients that resolve to a
 contact already listed earlier in the same request are messaged once and
-counted as `duplicates`. Response (202):
+counted as `duplicates`. Recipients whose contact has not opted in (or is
+marked do-not-contact) are not messaged and are counted as
+`skipped_no_consent`; if none of the recipients have consented the request
+fails with `400 consent_required`. Response (202):
 
 ```json
 {
@@ -295,7 +298,8 @@ counted as `duplicates`. Response (202):
     "total_recipients": 2,
     "accepted": 2,
     "rejected": 0,
-    "duplicates": 0
+    "duplicates": 0,
+    "skipped_no_consent": 0
   }
 }
 ```

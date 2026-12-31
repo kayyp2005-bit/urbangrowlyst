@@ -143,4 +143,59 @@ describe('parseContactCsv', () => {
       expect(result.rows[0].optInStatus, header).toBe('opted_in');
     }
   });
+
+  it('preserves escaped double quotes inside quoted fields', () => {
+    const csv = `phone,name,company
++15551234567,Alice,"Acme ""Ltd"""`;
+
+    const { rows } = parseContactCsv(csv);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].company).toBe('Acme "Ltd"');
+  });
+
+  it('keeps quoted fields containing newlines within one row', () => {
+    const csv = `phone,name,company
++15551234567,Alice,"Acme Ltd
+Unit 4, London"
++15559876543,Bob,Beta`;
+
+    const { rows } = parseContactCsv(csv);
+
+    expect(rows).toHaveLength(2);
+    expect(rows[0].company).toBe('Acme Ltd\nUnit 4, London');
+    expect(rows[1]).toEqual({
+      phone: '+15559876543',
+      name: 'Bob',
+      email: undefined,
+      company: 'Beta',
+      tagNames: [],
+    });
+  });
+
+  it("preserves apostrophes in names", () => {
+    const csv = `phone,name
++15551234567,O'Brien`;
+
+    expect(parseContactCsv(csv).rows[0].name).toBe("O'Brien");
+  });
+
+  it('strips matching outer single quotes from cells', () => {
+    const csv = `phone,name,company
+'+15551234567','Acme Ltd','O'Brien'
++15559876543,'Tis the Season,Plain Co`;
+
+    const { rows } = parseContactCsv(csv);
+
+    expect(rows[0]).toMatchObject({
+      phone: '+15551234567',
+      name: 'Acme Ltd',
+      company: "O'Brien",
+    });
+    expect(rows[1]).toMatchObject({
+      phone: '+15559876543',
+      name: "'Tis the Season",
+      company: 'Plain Co',
+    });
+  });
 });

@@ -131,7 +131,22 @@ export async function POST(request: Request) {
 
   if (effectiveSteps && effectiveSteps.length > 0) {
     const err = await insertSteps(automation.id, effectiveSteps)
-    if (err) return NextResponse.json({ error: err }, { status: 500 })
+    if (err) {
+      // Roll back the parent row so a failed step write does not leave an
+      // orphaned (and, if is_active was set, live) automation behind.
+      const { error: rollbackErr } = await admin
+        .from('automations')
+        .delete()
+        .eq('id', automation.id)
+        .eq('account_id', accountId)
+      if (rollbackErr) {
+        console.error(
+          '[automations] failed to roll back automation after step insert error:',
+          rollbackErr.message,
+        )
+      }
+      return NextResponse.json({ error: err }, { status: 500 })
+    }
   }
 
   return NextResponse.json({ automation }, { status: 201 })

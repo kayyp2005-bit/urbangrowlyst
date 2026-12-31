@@ -56,6 +56,25 @@ describe('evaluateSendingHealth', () => {
       reason: QUALITY_RED_REASON,
     });
   });
+
+  it('reports the RED-quality reason once a timed pause has expired', () => {
+    const gate = evaluateSendingHealth(
+      {
+        health_state: 'connected',
+        health_quality: 'RED',
+        sending_paused_at: '2026-12-25T10:00:00.000Z',
+        sending_paused_until: '2026-12-25T11:00:00.000Z',
+        sending_pause_code: 'rate_limit',
+        sending_pause_reason: 'rate limited',
+      },
+      now
+    );
+    expect(gate).toEqual({
+      allowed: false,
+      code: 'sending_paused',
+      reason: QUALITY_RED_REASON,
+    });
+  });
 });
 
 describe('isRateLimitError', () => {
@@ -71,6 +90,18 @@ describe('isRateLimitError', () => {
     expect(isRateLimitError({ code: 132000, message: 'Number of parameters does not match' })).toBe(false);
     expect(isRateLimitError(new Error('Invalid parameter'))).toBe(false);
     expect(isRateLimitError(null)).toBe(false);
+  });
+
+  it('does not treat a content spam rejection as a rate limit', () => {
+    expect(
+      isRateLimitError({ code: 100, message: 'Message content was flagged as spam' })
+    ).toBe(false);
+    expect(isRateLimitError(new Error('Spam content rejected'))).toBe(false);
+  });
+
+  it('still recognises spam rate-limit errors', () => {
+    expect(isRateLimitError({ code: 131048, message: 'Spam rate limit hit' })).toBe(true);
+    expect(isRateLimitError(new Error('(#131048) Spam rate limit hit'))).toBe(true);
   });
 });
 

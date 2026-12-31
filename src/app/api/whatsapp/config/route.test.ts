@@ -122,7 +122,7 @@ const meta = vi.hoisted(() => ({
 vi.mock('@/lib/whatsapp/meta-api', () => meta)
 
 import { DELETE, GET, POST } from './route'
-import { __resetRateLimitForTests } from '@/lib/rate-limit'
+import { __resetRateLimitForTests, RATE_LIMITS } from '@/lib/rate-limit'
 
 function saveConfig(overrides: Record<string, unknown> = {}) {
   return POST(
@@ -302,5 +302,21 @@ describe('GET /api/whatsapp/config', () => {
     expect(body.connected).toBe(true)
     expect(JSON.stringify(body)).not.toContain('plaintext-token')
     expect(JSON.stringify(body)).not.toContain('enc-token')
+  })
+
+  it('rate-limits live Meta verification per user before any Meta call', async () => {
+    callerRole = 'viewer'
+    storedConfig = STORED_CONFIG
+
+    for (let i = 0; i < RATE_LIMITS.whatsappHealth.limit; i++) {
+      const res = await GET()
+      expect(res.status).toBe(200)
+    }
+    const callsBefore = meta.verifyPhoneNumber.mock.calls.length
+
+    const blocked = await GET()
+
+    expect(blocked.status).toBe(429)
+    expect(meta.verifyPhoneNumber.mock.calls.length).toBe(callsBefore)
   })
 })
