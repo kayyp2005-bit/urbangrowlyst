@@ -22,7 +22,9 @@ test.describe("public marketing site", () => {
     await expect(page).toHaveTitle("Urban Growlyst | Turn Google searches into loyal customers");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/searching/i);
     await expect(page.getByRole("link", { name: "Book a Free Demo" }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign up" }).first()).toBeVisible();
+    const signIn = page.getByRole("link", { name: "Sign in" }).first();
+    await expect(signIn).toBeVisible();
+    await expect(signIn).toHaveAttribute("href", "/login");
     expect(pageErrors).toEqual([]);
   });
 

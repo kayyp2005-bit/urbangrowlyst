@@ -25,8 +25,14 @@ test.describe("authentication and route protection", () => {
     await expect(page.getByRole("link", { name: /forgot password/i })).toBeVisible();
   });
 
-  test("signup page renders the account form", async ({ page }) => {
-    const response = await page.goto("/signup");
+  test("visiting /signup without an invite goes to the sign-in page", async ({ page }) => {
+    await page.goto("/signup");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/welcome back/i);
+  });
+
+  test("invited teammates get the account form on /signup", async ({ page }) => {
+    const response = await page.goto("/signup?invite=e2e-invite");
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/create account/i);
     await expect(page.locator("#fullName")).toBeVisible();
@@ -45,12 +51,13 @@ test.describe("authentication and route protection", () => {
     await expect(page.getByRole("link", { name: /back to sign in/i })).toBeVisible();
   });
 
-  test("login and signup pages cross-link", async ({ page }) => {
+  test("login and forgot-password pages cross-link", async ({ page }) => {
     await page.goto("/login");
-    await page.getByRole("link", { name: /create account/i }).click();
-    await expect(page).toHaveURL(/\/signup$/);
+    await expect(page.getByRole("link", { name: /create account/i })).toHaveCount(0);
+    await page.getByRole("link", { name: /forgot password/i }).click();
+    await expect(page).toHaveURL(/\/forgot-password$/);
 
-    await page.getByRole("link", { name: /^sign in$/i }).click();
+    await page.getByRole("link", { name: /back to sign in/i }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
 
