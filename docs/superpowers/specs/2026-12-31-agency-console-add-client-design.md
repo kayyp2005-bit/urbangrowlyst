@@ -19,7 +19,7 @@ The Agency Console can manage existing workspaces, but new clients only appear a
 
 - No email invitation flow, no signup or login changes.
 - No plan, fee or payment fields in the add form.
-- No hard-delete client flow.
+- ~~No hard-delete client flow.~~ Superseded on 2026-12-31: a **Delete client** flow (danger zone on the workspace detail page, backed by `DELETE /api/agency/accounts/[id]`) now removes the workspace and its member logins together, while refusing to delete the caller's own or another agency administrator's workspace.
 - No database migration (the existing `handle_new_user` trigger creates the account and owner profile).
 
 ## Approaches considered

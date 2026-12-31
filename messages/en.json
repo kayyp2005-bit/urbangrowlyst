@@ -3210,6 +3210,18 @@
       "copied": "Copied",
       "openWorkspace": "Open workspace",
       "done": "Done"
+    },
+    "deleteClient": {
+      "title": "Danger zone",
+      "description": "Permanently delete this workspace, all of its data, and the logins of everyone in it. This cannot be undone.",
+      "button": "Delete client",
+      "confirmTitle": "Delete {workspace}?",
+      "confirmBody": "This permanently removes the workspace, its contacts, conversations, campaigns, automations and billing history, and deletes every member's login, including the owner's. This cannot be undone.",
+      "confirm": "Delete client",
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "failed": "Could not delete the client. Please try again.",
+      "success": "Client deleted"
     }
   },
   "Billing": {

@@ -8,6 +8,7 @@ type RpcFn = (
 
 const h = vi.hoisted(() => ({
   tables: {} as Record<string, Record<string, unknown>[]>,
+  failingTables: new Set<string>(),
   session: { ok: false } as
     | { ok: true; user: { id: string; email: string } }
     | { ok: false },
@@ -18,15 +19,21 @@ const h = vi.hoisted(() => ({
     data: { user: { id, email: 'auth-fallback@sugarandcrumb.demo' } },
     error: null,
   })),
+  deleteUser: vi.fn<
+    (id: string) => Promise<{
+      data: unknown;
+      error: { message: string; status?: number } | null;
+    }>
+  >(async () => ({ data: {}, error: null })),
 }));
 
 vi.mock('@/lib/flows/admin-client', async () => {
   const { createFakeDb } = await import('@/lib/flows/fake-db.test-helper');
   return {
     supabaseAdmin: () => ({
-      ...createFakeDb(h.tables as FakeTables),
+      ...createFakeDb(h.tables as FakeTables, h.failingTables),
       rpc: (name: string, args: Record<string, unknown>) => h.rpc(name, args),
-      auth: { admin: { getUserById: h.getUserById } },
+      auth: { admin: { getUserById: h.getUserById, deleteUser: h.deleteUser } },
     }),
   };
 });
@@ -35,7 +42,9 @@ vi.mock('@/lib/auth/session-user', () => ({
   getSessionUser: async () => h.session,
 }));
 
-import { GET, PATCH } from './route';
+import { __resetRateLimitForTests } from '@/lib/rate-limit';
+
+import { DELETE, GET, PATCH } from './route';
 
 const DAY = 24 * 60 * 60 * 1000;
 const DEMO_ID = 'b1a9e636-660d-4119-9bd2-bf7a729d7431';
@@ -156,6 +165,13 @@ function patch(id: string, body: unknown) {
   );
 }
 
+function del(id: string) {
+  return DELETE(
+    new Request(`http://t/api/agency/accounts/${id}`, { method: 'DELETE' }),
+    { params: Promise.resolve({ id }) },
+  );
+}
+
 function storedBilling() {
   return h.tables.account_billing.find((r) => r.account_id === DEMO_ID);
 }
@@ -164,6 +180,10 @@ beforeEach(() => {
   process.env.AGENCY_ADMIN_EMAILS = ADMIN_EMAIL;
   h.session = ADMIN_SESSION;
   h.getUserById.mockClear();
+  h.deleteUser.mockReset();
+  h.deleteUser.mockResolvedValue({ data: {}, error: null });
+  h.failingTables.clear();
+  __resetRateLimitForTests();
   seed();
 });
 
@@ -512,5 +532,124 @@ describe('PATCH /api/agency/accounts/[id]', () => {
       blocked: true,
       isOverdue: true,
     });
+  });
+});
+
+describe('DELETE /api/agency/accounts/[id]', () => {
+  it('rejects signed-out callers (401) and client owners (403) without deleting', async () => {
+    h.session = { ok: false };
+    expect((await del(DEMO_ID)).status).toBe(401);
+
+    h.session = CLIENT_SESSION;
+    expect((await del(DEMO_ID)).status).toBe(403);
+    expect(h.tables.accounts?.some((a) => a.id === DEMO_ID)).toBe(true);
+    expect(h.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 for malformed or unknown workspace ids', async () => {
+    expect((await del('not-a-uuid')).status).toBe(404);
+    expect((await del(UNKNOWN_ID)).status).toBe(404);
+    expect(h.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('deletes the workspace and every member login, owner included', async () => {
+    const res = await del(DEMO_ID);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ ok: true, loginsDeleted: 2 });
+
+    // The real database cascades every account-owned table from accounts;
+    // the fake DB only removes the account row itself.
+    expect(h.tables.accounts?.some((a) => a.id === DEMO_ID)).toBe(false);
+    expect(h.tables.accounts?.some((a) => a.id === UNKNOWN_ID)).toBe(false);
+
+    expect(h.deleteUser).toHaveBeenCalledTimes(2);
+    expect(h.deleteUser).toHaveBeenCalledWith(OWNER_ID);
+    expect(h.deleteUser).toHaveBeenCalledWith(STAFF_ID);
+  });
+
+  it('refuses to delete a workspace the caller is a member of', async () => {
+    process.env.AGENCY_ADMIN_EMAILS = `${ADMIN_EMAIL},owner@sugarandcrumb.demo`;
+    h.session = {
+      ok: true,
+      user: { id: OWNER_ID, email: 'owner@sugarandcrumb.demo' },
+    };
+    const res = await del(DEMO_ID);
+    expect(res.status).toBe(409);
+    await expect(res.json()).resolves.toMatchObject({
+      error: expect.stringMatching(/member/i),
+    });
+    expect(h.tables.accounts?.some((a) => a.id === DEMO_ID)).toBe(true);
+    expect(h.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('refuses to delete a workspace owned by another agency administrator', async () => {
+    process.env.AGENCY_ADMIN_EMAILS = `${ADMIN_EMAIL},owner@sugarandcrumb.demo`;
+    const res = await del(DEMO_ID);
+    expect(res.status).toBe(409);
+    await expect(res.json()).resolves.toMatchObject({
+      error: expect.stringMatching(/agency administrator/i),
+    });
+    expect(h.tables.accounts?.some((a) => a.id === DEMO_ID)).toBe(true);
+    expect(h.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('checks the auth user email when a member profile has no email', async () => {
+    process.env.AGENCY_ADMIN_EMAILS = `${ADMIN_EMAIL},owner@sugarandcrumb.demo`;
+    h.tables.profiles = (h.tables.profiles ?? []).map((p) =>
+      p.user_id === OWNER_ID ? { ...p, email: null } : p,
+    );
+    h.getUserById.mockResolvedValueOnce({
+      data: { user: { id: OWNER_ID, email: 'owner@sugarandcrumb.demo' } },
+      error: null,
+    });
+    const res = await del(DEMO_ID);
+    expect(res.status).toBe(409);
+    expect(h.getUserById).toHaveBeenCalledWith(OWNER_ID);
+    expect(h.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('deletes nothing when the member lookup fails', async () => {
+    h.failingTables.add('profiles');
+    const res = await del(DEMO_ID);
+    expect(res.status).toBe(500);
+    await expect(res.json()).resolves.toMatchObject({
+      error: 'Failed to delete the client workspace',
+    });
+    expect(h.tables.accounts?.some((a) => a.id === DEMO_ID)).toBe(true);
+    expect(h.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it('reports leftover logins when an auth user cannot be removed after the workspace is gone', async () => {
+    h.deleteUser.mockImplementation(async (id: string) =>
+      id === STAFF_ID
+        ? { data: null, error: { message: 'Auth service unavailable' } }
+        : { data: {}, error: null },
+    );
+    const res = await del(DEMO_ID);
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.workspaceDeleted).toBe(true);
+    expect(body.error).toMatch(/logins could not be removed/i);
+    expect(h.tables.accounts?.some((a) => a.id === DEMO_ID)).toBe(false);
+    expect(h.deleteUser).toHaveBeenCalledWith(OWNER_ID);
+    expect(h.deleteUser).toHaveBeenCalledWith(STAFF_ID);
+  });
+
+  it('treats an auth user that is already gone as deleted', async () => {
+    h.deleteUser.mockImplementationOnce(async () => ({
+      data: null,
+      error: { message: 'User not found', status: 404 },
+    }));
+    const res = await del(DEMO_ID);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ ok: true, loginsDeleted: 2 });
+  });
+
+  it('rate limits repeated delete attempts per admin', async () => {
+    for (let i = 0; i < 30; i++) {
+      expect((await del('not-a-uuid')).status).toBe(404);
+    }
+    expect((await del('not-a-uuid')).status).toBe(429);
+    expect(h.deleteUser).not.toHaveBeenCalled();
   });
 });

@@ -3210,6 +3210,18 @@
       "copied": "Copiado",
       "openWorkspace": "Abrir espacio de trabajo",
       "done": "Hecho"
+    },
+    "deleteClient": {
+      "title": "Zona de riesgo",
+      "description": "Elimina de forma permanente este espacio de trabajo, todos sus datos y los accesos de todas las personas que forman parte de él. Esta acción no se puede deshacer.",
+      "button": "Eliminar cliente",
+      "confirmTitle": "¿Eliminar {workspace}?",
+      "confirmBody": "Esto elimina de forma permanente el espacio de trabajo, sus contactos, conversaciones, campañas, automatizaciones y el historial de facturación, además de borrar el acceso de todos los miembros, incluido el del propietario. No se puede deshacer.",
+      "confirm": "Eliminar cliente",
+      "cancel": "Cancelar",
+      "deleting": "Eliminando…",
+      "failed": "No se pudo eliminar el cliente. Inténtalo de nuevo.",
+      "success": "Cliente eliminado"
     }
   },
   "Billing": {

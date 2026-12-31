@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils';
 import { AgencyStatusBadge } from '@/components/agency/agency-status-badge';
 import { formatBillingDate } from '@/components/agency/agency-format';
 import { BillingSettingsCard } from '@/components/agency/billing-settings-card';
+import { DeleteClientCard } from '@/components/agency/delete-client-card';
 import { PaymentCard } from '@/components/agency/payment-card';
 import { PaymentHistoryCard } from '@/components/agency/payment-history-card';
 import { PasswordResetCard } from '@/components/agency/password-reset-card';
@@ -378,6 +379,8 @@ export default function AgencyAccountPage() {
           </CardContent>
         </Card>
       </div>
+
+      <DeleteClientCard accountId={account.id} workspaceName={account.name} />
     </div>
   );
 }

@@ -128,6 +128,11 @@ export interface AgencyCreateClientResponse {
   password: string;
 }
 
+export interface AgencyDeleteClientResponse {
+  ok: true;
+  loginsDeleted: number;
+}
+
 export interface AgencyMeResponse {
   isAgencyAdmin: boolean;
 }
