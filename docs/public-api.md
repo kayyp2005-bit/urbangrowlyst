@@ -87,12 +87,11 @@ Requests are limited **per key**: **120 requests per minute**. On a
 - `Retry-After` — seconds until the window resets
 - `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`
 
-> The limiter is in-memory and **per process**. A single-instance
-> deploy (the common case for a self-hosted fork) is fine as-is. If
-> you scale to multiple instances, swap the limiter for a shared
-> store (Redis/Upstash) — see the note at the top of
-> `src/lib/rate-limit.ts`. The limit is otherwise unenforced across
-> instances.
+> The limiter uses a shared Postgres counter (`check_rate_limit`,
+> migration 078) so the budget holds across every server instance.
+> Identifiers are SHA-256 hashed before they are stored. If Supabase is
+> not configured or the database call fails, it falls back to an
+> in-process counter, which only enforces the limit per instance.
 
 ## Endpoints
 

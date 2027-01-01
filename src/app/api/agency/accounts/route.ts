@@ -177,7 +177,7 @@ function isDuplicateEmailError(error: unknown): boolean {
 export async function POST(request: Request) {
   try {
     const ctx = await requireAgencyAdmin();
-    const limit = checkRateLimit(
+    const limit = await checkRateLimit(
       `agency-create:${ctx.user.id}`,
       RATE_LIMITS.adminAction,
     );

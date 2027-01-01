@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   try {
     const { supabase, accountId, userId } = await requireRole('admin')
 
-    const limit = checkRateLimit(`ai-config:${userId}`, RATE_LIMITS.adminAction)
+    const limit = await checkRateLimit(`ai-config:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
 
     // Suspended workspaces cannot use AI (saving may validate keys against

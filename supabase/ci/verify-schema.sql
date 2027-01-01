@@ -237,6 +237,23 @@ BEGIN
     RAISE EXCEPTION 'normalize_storage_media_urls triggers are missing — migration 069 did not apply';
   END IF;
 
+  IF to_regclass('public.rate_limit_buckets') IS NULL THEN
+    RAISE EXCEPTION 'public.rate_limit_buckets is missing - migration 078 did not apply';
+  END IF;
+  IF to_regprocedure('public.check_rate_limit(text,integer,integer)') IS NULL THEN
+    RAISE EXCEPTION 'public.check_rate_limit(text,integer,integer) is missing - migration 078 did not apply';
+  END IF;
+  IF NOT (
+    SELECT relrowsecurity FROM pg_class
+    WHERE oid = 'public.rate_limit_buckets'::regclass
+  ) THEN
+    RAISE EXCEPTION 'rate_limit_buckets does not have RLS enabled - migration 078 did not apply';
+  END IF;
+  IF has_table_privilege('anon', 'public.rate_limit_buckets', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.rate_limit_buckets', 'SELECT') THEN
+    RAISE EXCEPTION 'anon/authenticated can read rate_limit_buckets - migration 078 did not apply';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;

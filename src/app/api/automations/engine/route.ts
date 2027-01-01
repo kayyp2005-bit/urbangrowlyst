@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     return toErrorResponse(err)
   }
 
-  const limit = checkRateLimit(`automation-trigger:${userId}`, RATE_LIMITS.automationTrigger)
+  const limit = await checkRateLimit(`automation-trigger:${userId}`, RATE_LIMITS.automationTrigger)
   if (!limit.success) return rateLimitResponse(limit)
 
   // Suspended workspaces keep their automations but cannot fire them.

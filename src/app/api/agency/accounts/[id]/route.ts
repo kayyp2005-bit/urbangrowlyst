@@ -347,7 +347,7 @@ export async function DELETE(
 ) {
   try {
     const ctx = await requireAgencyAdmin();
-    const limit = checkRateLimit(
+    const limit = await checkRateLimit(
       `agency-delete:${ctx.user.id}`,
       RATE_LIMITS.adminAction,
     );

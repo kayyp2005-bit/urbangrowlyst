@@ -20,7 +20,7 @@ const t = getT('Api')
 export async function POST() {
   try {
     const { supabase, accountId, userId } = await requireRole('admin')
-    const limit = checkRateLimit(`ai-kb-reindex:${userId}`, RATE_LIMITS.adminAction)
+    const limit = await checkRateLimit(`ai-kb-reindex:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
 
     // Suspended workspaces cannot use AI (reindex calls the embeddings API).

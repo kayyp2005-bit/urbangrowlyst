@@ -24,7 +24,7 @@ export async function POST(
 ) {
   try {
     const ctx = await requireAgencyAdmin();
-    const limit = checkRateLimit(
+    const limit = await checkRateLimit(
       `agency-reset:${ctx.user.id}`,
       RATE_LIMITS.adminAction,
     );

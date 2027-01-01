@@ -90,7 +90,7 @@ export async function GET() {
     // This GET performs two live Meta calls (verify number + subscribed
     // apps). Rate-limit per user so any signed-in member (viewers can
     // read it) cannot hammer Meta's API or our credentials.
-    const limit = checkRateLimit(
+    const limit = await checkRateLimit(
       `whatsapp-config-get:${user.id}`,
       RATE_LIMITS.whatsappHealth
     )
@@ -236,7 +236,7 @@ export async function POST(request: Request) {
   try {
     const { supabase, accountId, userId } = await requireRole('admin')
 
-    const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
+    const limit = await checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
 
     const body = await request.json()
