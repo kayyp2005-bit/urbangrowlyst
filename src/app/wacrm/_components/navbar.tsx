@@ -22,6 +22,10 @@ const NAV = [
 export function WacrmNavbar() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const isActive = (href: string) =>
+    pathname === href ||
+    (href === "/wacrm/whatsapp-marketing-agent" &&
+      pathname.startsWith("/whatsapp-marketing-agent"))
 
   useEffect(() => {
     if (!open) return
@@ -66,7 +70,7 @@ export function WacrmNavbar() {
 
         <ul className="hidden items-stretch gap-3 xl:flex">
           {NAV.map((item) => {
-            const active = pathname === item.href
+            const active = isActive(item.href)
             return (
               <li key={item.href} className="flex">
                 <Link
@@ -134,7 +138,7 @@ export function WacrmNavbar() {
           <div className="flex min-h-full flex-col">
             <ul className="flex flex-col px-5 pt-4">
               {NAV.map((item) => {
-                const active = pathname === item.href
+                const active = isActive(item.href)
                 return (
                   <li key={item.href} className="border-b border-ink/15">
                     <Link

@@ -297,6 +297,14 @@ describe("WACRM multi-page routes", () => {
     expect(html).not.toContain(">Top<")
   })
 
+  it("highlights WhatsApp Marketing Agent on the standalone product pages", () => {
+    nav.pathname = "/whatsapp-marketing-agent/example"
+    const html = renderToStaticMarkup(<WacrmNavbar />)
+    const active = [...html.matchAll(/<a\b[^>]*aria-current="page"[^>]*>/g)].map((match) => match[0])
+    expect(active).toHaveLength(1)
+    expect(active[0]).toContain('href="/wacrm/whatsapp-marketing-agent"')
+  })
+
   it("shows a Sign in button in the compact header next to the menu toggle", () => {
     const html = renderToStaticMarkup(<WacrmNavbar />)
     const compactHeader = /<div class="flex items-center xl:hidden">([\s\S]*?)<\/div>/.exec(html)?.[1] ?? ""

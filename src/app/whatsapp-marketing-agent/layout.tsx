@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { siteConfig } from "@/marketing/config/site"
 import { MarketingFooter } from "./_components/marketing-footer"
-import { MarketingNavbar } from "./_components/marketing-navbar"
+import { WacrmNavbar } from "@/app/wacrm/_components/navbar"
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -31,7 +31,7 @@ export default function WhatsAppMarketingAgentLayout({ children }: Readonly<{ ch
       >
         Skip to content
       </a>
-      <MarketingNavbar />
+      <WacrmNavbar />
       <main id="main" className="overflow-x-clip">
         {children}
       </main>

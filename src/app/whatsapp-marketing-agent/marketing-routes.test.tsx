@@ -16,8 +16,9 @@ import ExamplePage, { metadata as exampleMetadata } from "@/app/whatsapp-marketi
 import HowItWorksPage, { metadata as howItWorksMetadata } from "@/app/whatsapp-marketing-agent/how-it-works/page"
 import PricingPage, { metadata as pricingMetadata } from "@/app/whatsapp-marketing-agent/pricing/page"
 import FaqPage, { metadata as faqMetadata } from "@/app/whatsapp-marketing-agent/faq/page"
-import { metadata as layoutMetadata } from "@/app/whatsapp-marketing-agent/layout"
-import { MarketingNavbar } from "@/app/whatsapp-marketing-agent/_components/marketing-navbar"
+import WhatsAppMarketingAgentLayout, {
+  metadata as layoutMetadata,
+} from "@/app/whatsapp-marketing-agent/layout"
 import { MarketingFooter } from "@/app/whatsapp-marketing-agent/_components/marketing-footer"
 import { MarketingBrand } from "@/app/whatsapp-marketing-agent/_components/marketing-brand"
 
@@ -40,6 +41,16 @@ const PAGE_URLS = [
   "/whatsapp-marketing-agent/how-it-works",
   "/whatsapp-marketing-agent/pricing",
   "/whatsapp-marketing-agent/faq",
+]
+
+const WACRM_MENU_URLS = [
+  "/wacrm",
+  "/wacrm/gbp-agent",
+  "/wacrm/wa-agent",
+  "/wacrm/whatsapp-marketing-agent",
+  "/wacrm/how-it-works",
+  "/wacrm/pricing",
+  "/wacrm/faq",
 ]
 
 const FORBIDDEN_ANCHORS = [
@@ -87,6 +98,7 @@ describe("WhatsApp Marketing Agent multi-page routes", () => {
       expect(existsSync(join(PRODUCT_DIR, file)), `missing ${file}`).toBe(true)
     }
     expect(existsSync(join(ROOT, "src/app/wa-marketing-agent-draft"))).toBe(false)
+    expect(existsSync(join(PRODUCT_DIR, "_components", "marketing-navbar.tsx"))).toBe(false)
   })
 
   it("is indexable and uses final metadata on every page", () => {
@@ -213,30 +225,43 @@ describe("WhatsApp Marketing Agent multi-page routes", () => {
     expect(typeof faqMetadata.description).toBe("string")
   })
 
-  it("gives the navbar real page links and marks only the current page", () => {
+  it("uses the shared WACRM menu in the header on every page", () => {
     nav.pathname = "/whatsapp-marketing-agent/example"
-    const html = renderToStaticMarkup(<MarketingNavbar />)
-    for (const url of PAGE_URLS) {
-      expect(html).toContain(`href="${url}"`)
+    const html = renderToStaticMarkup(
+      <WhatsAppMarketingAgentLayout>
+        <div />
+      </WhatsAppMarketingAgentLayout>,
+    )
+    const header = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? ""
+    for (const url of WACRM_MENU_URLS) {
+      expect(header).toContain(`href="${url}"`)
     }
-    expect(html).toContain('href="/wacrm"')
-    expect(html).toContain("GBP Agent + WhatsApp Agent")
-    expect(html).not.toContain('href="#')
-    const active = [...html.matchAll(/<a\b[^>]*aria-current="page"[^>]*>/g)].map((match) => match[0])
+    expect(header).not.toContain("wa-mobile-menu")
+    expect(header).not.toContain(">Where it fits</a>")
+    expect(header).not.toContain(">Example</a>")
+    expect(header).not.toContain('href="#')
+    const active = [...header.matchAll(/<a\b[^>]*aria-current="page"[^>]*>/g)].map(
+      (match) => match[0],
+    )
     expect(active).toHaveLength(1)
-    expect(active[0]).toContain('href="/whatsapp-marketing-agent/example"')
-    expect(html).not.toContain(">Top<")
+    expect(active[0]).toContain('href="/wacrm/whatsapp-marketing-agent"')
+    expect(header).not.toContain(">Top<")
   })
 
   it("shows a Sign in button in the compact header next to the menu toggle", () => {
-    const html = renderToStaticMarkup(<MarketingNavbar />)
-    const compactHeader = /<div class="flex items-center lg:hidden">([\s\S]*?)<\/div>/.exec(html)?.[1] ?? ""
+    const html = renderToStaticMarkup(
+      <WhatsAppMarketingAgentLayout>
+        <div />
+      </WhatsAppMarketingAgentLayout>,
+    )
+    const header = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? ""
+    const compactHeader = /<div class="flex items-center xl:hidden">([\s\S]*?)<\/div>/.exec(header)?.[1] ?? ""
     expect(compactHeader).toContain('href="/login"')
     expect(compactHeader).toContain(">Sign in</a>")
     expect(compactHeader.indexOf('href="/login"')).toBeLessThan(
-      compactHeader.indexOf('aria-controls="wa-mobile-menu"'),
+      compactHeader.indexOf('aria-controls="wacrm-mobile-menu"'),
     )
-    expect(html.match(/href="\/login"/g)).toHaveLength(2)
+    expect(header.match(/href="\/login"/g)).toHaveLength(2)
   })
 
   it("gives the footer real page links and no hash section links", () => {
