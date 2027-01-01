@@ -40,22 +40,22 @@ export default function BookDemoPage() {
         description="Fill in the form and we'll call you within 24 hours to find a time. We'll show you both tools working for a business like yours, then you can decide."
         aside={
           <div className="mx-auto w-full max-w-[270px] rotate-[2deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[7px_7px_0_var(--marigold)] lg:ml-auto">
-            <p className="border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">
+            <p className="border-b border-ink/20 pb-2 font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink/65">
               What happens next
             </p>
             <ol className="mt-1">
               {next.map((step, i) => (
                 <li key={step.title} className="flex gap-3 border-b border-ink/10 py-2 last:border-b-0">
-                  <span className="mt-0.5 font-mono text-[0.58rem] font-semibold text-tomato">
+                  <span className="mt-0.5 font-mono text-[0.696rem] font-semibold text-tomato">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="font-sans text-[0.82rem] leading-snug text-ink/80">{step.title}</span>
+                  <span className="font-sans text-[0.984rem] leading-snug text-ink/80">{step.title}</span>
                 </li>
               ))}
             </ol>
             <a
               href={`tel:${siteConfig.phoneLink}`}
-              className="mt-3 inline-flex items-center gap-2 border-t border-ink/20 pt-3 font-mono text-[0.58rem] uppercase tracking-[0.08em] text-forest transition-colors hover:text-tomato-dark"
+              className="mt-3 inline-flex items-center gap-2 border-t border-ink/20 pt-3 font-mono text-[0.696rem] uppercase tracking-[0.08em] text-forest transition-colors hover:text-tomato-dark"
             >
               <Phone className="size-3.5" aria-hidden="true" />
               Or call {siteConfig.phoneDisplay}
@@ -63,7 +63,7 @@ export default function BookDemoPage() {
           </div>
         }
       >
-        <span className="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-paper/65">
+        <span className="inline-flex items-center gap-2 font-mono text-[0.816rem] uppercase tracking-[0.1em] text-paper/65">
           <Clock className="size-3.5 text-marigold" aria-hidden="true" />
           Takes less than a minute
         </span>
@@ -113,7 +113,7 @@ export default function BookDemoPage() {
             <div className="border-2 border-ink bg-paper-light shadow-[8px_8px_0_var(--forest)]">
               <div className="flex items-center justify-between gap-4 border-b-2 border-ink px-5 py-3.5 sm:px-7">
                 <p className="font-display text-2xl font-extrabold uppercase leading-none text-ink">Booking slip</p>
-                <span className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/65">We call you</span>
+                <span className="font-mono text-[0.66rem] uppercase tracking-[0.12em] text-ink/65">We call you</span>
               </div>
               <div className="p-5 sm:p-7">
                 <DemoForm variant="full" />
@@ -128,7 +128,7 @@ export default function BookDemoPage() {
           {next.map((step, i) => (
             <Reveal key={step.title} delay={i * 0.06}>
               <div className="flex h-full flex-col gap-2 border-t border-paper/25 pt-4">
-                <span className="font-mono text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-marigold">
+                <span className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-marigold">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="font-display text-xl font-extrabold uppercase leading-none text-paper">{step.title}</h3>

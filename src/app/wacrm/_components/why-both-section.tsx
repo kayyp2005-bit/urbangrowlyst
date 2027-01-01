@@ -46,7 +46,7 @@ export function WhyBothSection() {
             </div>
             <ol>
               <li className="grid gap-3 border-b border-ink/20 px-5 py-5 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:items-start sm:gap-5 sm:px-6">
-                <span className="font-mono text-[0.682rem] font-semibold uppercase leading-relaxed tracking-[0.12em] text-ink/70">
+                <span className="font-mono text-[0.744rem] font-semibold uppercase leading-relaxed tracking-[0.12em] text-ink/70">
                   Only WhatsApp automation
                 </span>
                 <div>
@@ -58,13 +58,13 @@ export function WhyBothSection() {
                     Google, there are few new customers to message.
                   </p>
                 </div>
-                <span className="inline-flex w-fit items-center gap-1.5 border border-ink/25 px-2 py-1 font-mono text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-ink/70">
+                <span className="inline-flex w-fit items-center gap-1.5 border border-ink/25 px-2 py-1 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-ink/70">
                   <Inbox className="size-3.5" aria-hidden="true" />
                   Quiet
                 </span>
               </li>
               <li className="grid gap-3 border-b-2 border-ink px-5 py-5 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:items-start sm:gap-5 sm:px-6">
-                <span className="font-mono text-[0.682rem] font-semibold uppercase leading-relaxed tracking-[0.12em] text-ink/70">
+                <span className="font-mono text-[0.744rem] font-semibold uppercase leading-relaxed tracking-[0.12em] text-ink/70">
                   Only Google ranking
                 </span>
                 <div>
@@ -76,13 +76,13 @@ export function WhyBothSection() {
                     the road instead.
                   </p>
                 </div>
-                <span className="inline-flex w-fit items-center gap-1.5 border border-tomato px-2 py-1 font-mono text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-tomato">
+                <span className="inline-flex w-fit items-center gap-1.5 border border-tomato px-2 py-1 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-tomato">
                   <ArrowDownRight className="size-3.5" aria-hidden="true" />
                   Leaks
                 </span>
               </li>
               <li className="grid gap-3 bg-forest px-5 py-5 text-paper sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:items-start sm:gap-5 sm:px-6">
-                <span className="font-mono text-[0.682rem] font-semibold uppercase leading-relaxed tracking-[0.12em] text-marigold">
+                <span className="font-mono text-[0.744rem] font-semibold uppercase leading-relaxed tracking-[0.12em] text-marigold">
                   GBP Agent + WhatsApp Agent
                 </span>
                 <div>
@@ -94,7 +94,7 @@ export function WhyBothSection() {
                     the middle.
                   </p>
                 </div>
-                <span className="inline-flex w-fit -rotate-2 items-center gap-1.5 border-2 border-marigold px-2.5 py-1 font-mono text-[0.704rem] font-semibold uppercase tracking-[0.12em] text-marigold">
+                <span className="inline-flex w-fit -rotate-2 items-center gap-1.5 border-2 border-marigold px-2.5 py-1 font-mono text-[0.768rem] font-semibold uppercase tracking-[0.12em] text-marigold">
                   <CalendarCheck className="size-3.5" aria-hidden="true" />
                   Booked
                 </span>

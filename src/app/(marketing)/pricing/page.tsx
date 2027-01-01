@@ -110,10 +110,10 @@ export default function PricingPage() {
         description="Pay once for your AI review page, and add the loyalty programme for six or twelve months. No quote needed, no retainer. Prices are per branch, in rupees."
         aside={
           <div className="mx-auto w-full max-w-[260px] rotate-[2deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[7px_7px_0_var(--marigold)] lg:ml-auto">
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">The whole list</p>
+            <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink/65">The whole list</p>
             <p className="mt-2 font-display text-[2.6rem] font-extrabold uppercase leading-none text-forest">₹0</p>
             <p className="mt-1 font-sans text-sm leading-snug text-ink/70">for a quote or a sales call.</p>
-            <p className="mt-4 border-t border-ink/20 pt-3 font-mono text-[0.52rem] uppercase leading-relaxed tracking-[0.1em] text-ink/65">
+            <p className="mt-4 border-t border-ink/20 pt-3 font-mono text-[0.624rem] uppercase leading-relaxed tracking-[0.1em] text-ink/65">
               Two tools · One counter
             </p>
           </div>
@@ -159,13 +159,13 @@ export default function PricingPage() {
                 <p className="mt-3 font-display text-[clamp(4.5rem,9vw,7rem)] font-extrabold leading-none">
                   {rupees(reviewPagePrice)}
                 </p>
-                <p className="mt-2 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-paper/65">
+                <p className="mt-2 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-paper/65">
                   First branch · pay once
                 </p>
               </div>
               <div className="flex flex-col gap-3">
                 <ContactLink dark />
-                <p className="font-mono text-[0.55rem] uppercase leading-relaxed tracking-[0.1em] text-paper/65">
+                <p className="font-mono text-[0.66rem] uppercase leading-relaxed tracking-[0.1em] text-paper/65">
                   Set up by us · Live the same day
                 </p>
               </div>
@@ -197,11 +197,11 @@ export default function PricingPage() {
                 <div>
                   <p className="label text-forest">6 months</p>
                   <p className="mt-3 font-display text-[3.5rem] font-extrabold leading-none">{rupees(loyalty6Price)}</p>
-                  <p className="mt-1 font-mono text-[0.58rem] uppercase tracking-[0.1em] text-ink/65">
+                  <p className="mt-1 font-mono text-[0.696rem] uppercase tracking-[0.1em] text-ink/65">
                     {perMonth(loyalty6Price, 6)}
                   </p>
                 </div>
-                <span className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">Per branch</span>
+                <span className="font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink/65">Per branch</span>
               </div>
               <div className="mt-6">
                 <FeatureList items={loyaltyFeatures} />
@@ -217,14 +217,14 @@ export default function PricingPage() {
                 <div>
                   <p className="label text-marigold">12 months</p>
                   <p className="mt-3 font-display text-[3.5rem] font-extrabold leading-none">{rupees(loyalty12Price)}</p>
-                  <p className="mt-1 font-mono text-[0.58rem] uppercase tracking-[0.1em] text-paper/65">
+                  <p className="mt-1 font-mono text-[0.696rem] uppercase tracking-[0.1em] text-paper/65">
                     {perMonth(loyalty12Price, 12)}
                   </p>
                 </div>
-                <span className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-paper/65">Per branch</span>
+                <span className="font-mono text-[0.66rem] uppercase tracking-[0.1em] text-paper/65">Per branch</span>
               </div>
               {savings > 0 && (
-                <p className="mt-4 w-fit border border-paper/25 px-2.5 py-1.5 font-mono text-[0.55rem] uppercase tracking-[0.08em] text-marigold">
+                <p className="mt-4 w-fit border border-paper/25 px-2.5 py-1.5 font-mono text-[0.66rem] uppercase tracking-[0.08em] text-marigold">
                   Save {rupees(savings)} vs two 6-month plans
                 </p>
               )}
@@ -236,7 +236,7 @@ export default function PricingPage() {
               </div>
             </Reveal>
           </div>
-          <p className="mt-6 text-center font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">
+          <p className="mt-6 text-center font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink/65">
             Prices are exclusive of GST, where applicable.
           </p>
         </Container>
@@ -255,7 +255,7 @@ export default function PricingPage() {
                   (i === branchSteps.length - 1 ? " md:pr-0" : "")
                 }
               >
-                <span className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-tomato">
+                <span className="font-mono text-[0.744rem] font-semibold uppercase tracking-[0.16em] text-tomato">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="font-display text-2xl font-extrabold uppercase leading-none">{s.title}</h3>

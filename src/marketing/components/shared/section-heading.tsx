@@ -67,7 +67,7 @@ export function SectionHeading({
       {description && (
         <p
           className={cn(
-            "max-w-xl text-pretty text-[1.05rem] leading-relaxed",
+            "max-w-xl text-pretty text-[1.26rem] leading-relaxed",
             dark ? "text-paper/72" : "text-muted-foreground",
           )}
         >

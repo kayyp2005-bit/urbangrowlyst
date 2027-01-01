@@ -118,7 +118,7 @@ export function Footer() {
             </ul>
             <Link
               href="/book-a-demo"
-              className="mt-6 inline-flex items-center gap-1.5 border-b border-marigold pb-1 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-marigold hover:text-paper"
+              className="mt-6 inline-flex items-center gap-1.5 border-b border-marigold pb-1 font-mono text-[0.84rem] uppercase tracking-[0.12em] text-marigold hover:text-paper"
             >
               Book a demo
               <ArrowUpRight className="size-3.5" aria-hidden="true" />

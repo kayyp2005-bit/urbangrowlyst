@@ -68,7 +68,7 @@ export function Logo({ variant = "dark", className }: { variant?: "dark" | "ligh
             </span>
             <span
               className={cn(
-                "mt-1 font-mono text-[0.52rem] font-semibold uppercase tracking-[0.3em]",
+                "mt-1 font-mono text-[0.624rem] font-semibold uppercase tracking-[0.3em]",
                 variant === "light" ? "text-marigold" : "text-tomato",
               )}
             >

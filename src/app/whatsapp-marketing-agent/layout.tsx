@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function WhatsAppMarketingAgentLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div id="top" className="marketing-site product-type grain min-h-screen bg-paper text-ink">
+    <div id="top" className="marketing-site grain min-h-screen bg-paper text-ink">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:border-2 focus:border-ink focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"

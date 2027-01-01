@@ -19,7 +19,7 @@ export function WacrmMarketingArt() {
         )}
       >
         <Megaphone className="size-3.5 shrink-0" aria-hidden="true" />
-        <span className="font-mono text-[0.638rem] font-semibold uppercase tracking-[0.1em] sm:text-[0.66rem]">
+        <span className="font-mono text-[0.696rem] font-semibold uppercase tracking-[0.1em] sm:text-[0.72rem]">
           WhatsApp Marketing Agent · drafted
         </span>
       </div>
@@ -32,7 +32,7 @@ export function WacrmMarketingArt() {
         )}
       >
         <div className="flex items-center justify-between gap-3 border-b-2 border-ink px-4 py-3 sm:px-5">
-          <span className="flex items-center gap-1.5 font-mono text-[0.638rem] font-semibold uppercase tracking-[0.12em] text-tomato">
+          <span className="flex items-center gap-1.5 font-mono text-[0.696rem] font-semibold uppercase tracking-[0.12em] text-tomato">
             <Megaphone className="size-3.5 shrink-0" aria-hidden="true" />
             Campaign slip · Example
           </span>
@@ -40,7 +40,7 @@ export function WacrmMarketingArt() {
         </div>
 
         <div className="px-4 py-4 sm:px-5 sm:py-5">
-          <p className="font-mono text-[0.638rem] uppercase tracking-[0.13em] text-ink/65">Holiday Trails Travels</p>
+          <p className="font-mono text-[0.696rem] uppercase tracking-[0.13em] text-ink/65">Holiday Trails Travels</p>
           <h3 className="mt-1.5 font-display text-[1.7rem] font-extrabold uppercase leading-[0.92] text-ink">
             Long weekend escape
           </h3>
@@ -51,7 +51,7 @@ export function WacrmMarketingArt() {
                 key={row.label}
                 className="grid grid-cols-[4.6rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-ink/10 py-2"
               >
-                <dt className="font-mono text-[0.616rem] font-semibold uppercase tracking-[0.11em] text-ink/65">
+                <dt className="font-mono text-[0.672rem] font-semibold uppercase tracking-[0.11em] text-ink/65">
                   {row.label}
                 </dt>
                 <dd className="text-sm font-semibold leading-snug text-ink">{row.value}</dd>
@@ -59,24 +59,24 @@ export function WacrmMarketingArt() {
             ))}
           </dl>
 
-          <p className="mt-4 font-mono text-[0.616rem] font-semibold uppercase tracking-[0.12em] text-ink/65">
+          <p className="mt-4 font-mono text-[0.672rem] font-semibold uppercase tracking-[0.12em] text-ink/65">
             Message preview
           </p>
           <p className="mt-2 bg-forest px-3.5 py-3 text-sm leading-snug text-paper">
             Hi Arjun, been a while! This long weekend, a 3-night hill-station escape is ₹12,999 per person at Holiday
             Trails Travels. Reply YES and we&apos;ll hold your seats.
-            <span className="mt-1.5 block text-right font-mono text-[0.605rem] tracking-[0.04em] text-paper/75">
+            <span className="mt-1.5 block text-right font-mono text-[0.66rem] tracking-[0.04em] text-paper/75">
               10:01 am
             </span>
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t-2 border-ink px-4 py-3 sm:px-5">
-          <span className="flex items-center gap-1.5 font-mono text-[0.616rem] font-semibold uppercase tracking-[0.1em] text-ink/70">
+          <span className="flex items-center gap-1.5 font-mono text-[0.672rem] font-semibold uppercase tracking-[0.1em] text-ink/70">
             <Check className="size-3.5 shrink-0 text-forest" aria-hidden="true" />
             Approved by you · 10:01 am
           </span>
-          <span className="flex items-center gap-1.5 font-mono text-[0.616rem] font-semibold uppercase tracking-[0.1em] text-forest">
+          <span className="flex items-center gap-1.5 font-mono text-[0.672rem] font-semibold uppercase tracking-[0.1em] text-forest">
             <CheckCheck className="size-3.5 shrink-0" aria-hidden="true" />
             Sent to 128
           </span>
@@ -91,28 +91,28 @@ export function WacrmMarketingArt() {
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="flex items-center gap-1.5 font-mono text-[0.638rem] font-semibold uppercase tracking-[0.12em] text-tomato">
+          <span className="flex items-center gap-1.5 font-mono text-[0.696rem] font-semibold uppercase tracking-[0.12em] text-tomato">
             <MessageCircle className="size-3.5 shrink-0" aria-hidden="true" />
             Reply · Example
           </span>
-          <span className="font-mono text-[0.616rem] font-semibold uppercase tracking-[0.12em] text-ink/65">
+          <span className="font-mono text-[0.672rem] font-semibold uppercase tracking-[0.12em] text-ink/65">
             10:14 am
           </span>
         </div>
 
         <p className="mt-3 max-w-[92%] border-2 border-ink/15 bg-paper-light px-3.5 py-2.5 text-sm leading-snug text-ink">
           Yes please! 2 adults, leaving Friday?
-          <span className="mt-1 block text-right font-mono text-[0.605rem] tracking-[0.04em] text-ink/65">
+          <span className="mt-1 block text-right font-mono text-[0.66rem] tracking-[0.04em] text-ink/65">
             Arjun · 10:14 am
           </span>
         </p>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-ink/15 pt-2.5">
-          <span className="flex items-center gap-1.5 font-mono text-[0.616rem] font-semibold uppercase tracking-[0.1em] text-forest">
+          <span className="flex items-center gap-1.5 font-mono text-[0.672rem] font-semibold uppercase tracking-[0.1em] text-forest">
             <Inbox className="size-3.5 shrink-0" aria-hidden="true" />
             Landed in your WACRM inbox
           </span>
-          <span className="font-mono text-[0.616rem] font-semibold uppercase tracking-[0.1em] text-ink/65">
+          <span className="font-mono text-[0.672rem] font-semibold uppercase tracking-[0.1em] text-ink/65">
             Handed over
           </span>
         </div>

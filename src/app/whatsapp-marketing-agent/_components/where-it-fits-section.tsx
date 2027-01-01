@@ -97,7 +97,7 @@ export function WhereItFitsSection() {
                       </span>
                       <span
                         className={cn(
-                          "font-mono text-[0.682rem] font-semibold uppercase tracking-[0.14em]",
+                          "font-mono text-[0.744rem] font-semibold uppercase tracking-[0.14em]",
                           role.current ? "text-tomato" : "text-paper/65",
                         )}
                       >
@@ -115,7 +115,7 @@ export function WhereItFitsSection() {
                         {role.name}
                       </h2>
                       {role.current && (
-                        <span className="inline-flex items-center border-2 border-ink bg-marigold px-2 py-0.5 font-mono text-[0.572rem] font-semibold uppercase tracking-[0.12em] text-ink">
+                        <span className="inline-flex items-center border-2 border-ink bg-marigold px-2 py-0.5 font-mono text-[0.624rem] font-semibold uppercase tracking-[0.12em] text-ink">
                           This agent
                         </span>
                       )}
@@ -139,7 +139,7 @@ export function WhereItFitsSection() {
                     <Link
                       href={role.href}
                       className={cn(
-                        "mt-5 inline-flex w-fit items-center gap-1.5 border-b-2 pb-1 font-mono text-[0.682rem] font-semibold uppercase tracking-[0.1em] transition-colors",
+                        "mt-5 inline-flex w-fit items-center gap-1.5 border-b-2 pb-1 font-mono text-[0.744rem] font-semibold uppercase tracking-[0.1em] transition-colors",
                         role.current
                           ? "border-forest/40 text-forest hover:border-tomato hover:text-tomato"
                           : "border-marigold/60 text-marigold hover:border-paper hover:text-paper",

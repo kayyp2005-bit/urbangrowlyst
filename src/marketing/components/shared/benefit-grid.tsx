@@ -23,7 +23,7 @@ export function BenefitGrid({
             }
           >
             <div className="flex items-center justify-between gap-3">
-              <span className={"font-mono text-[0.6rem] font-semibold uppercase tracking-[0.16em] " + (dark ? "text-marigold" : "text-tomato")}>
+              <span className={"font-mono text-[0.72rem] font-semibold uppercase tracking-[0.16em] " + (dark ? "text-marigold" : "text-tomato")}>
                 {String(i + 1).padStart(2, "0")}
               </span>
               <Icon className={"size-5 " + (dark ? "text-paper/65" : "text-forest/70")} aria-hidden="true" />

@@ -32,8 +32,8 @@ export default function UseCasesPage() {
         aside={
           <div className="mx-auto w-full max-w-[270px] rotate-[2deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[7px_7px_0_var(--marigold)] lg:ml-auto">
             <div className="flex items-center justify-between border-b border-ink/20 pb-2">
-              <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">On the menu</p>
-              <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-tomato">05</p>
+              <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink/65">On the menu</p>
+              <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-tomato">05</p>
             </div>
             <ol className="mt-2">
               {useCases.map((u, i) => (
@@ -41,12 +41,12 @@ export default function UseCasesPage() {
                   key={u.id}
                   className="flex items-baseline justify-between gap-3 border-b border-ink/10 py-1.5 last:border-b-0"
                 >
-                  <span className="font-mono text-[0.55rem] text-ink/65">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-mono text-[0.66rem] text-ink/65">{String(i + 1).padStart(2, "0")}</span>
                   <span className="flex-1 font-sans text-sm font-semibold text-ink/85">{u.label}</span>
                 </li>
               ))}
             </ol>
-            <p className="mt-3 border-t border-ink/20 pt-2 font-mono text-[0.5rem] uppercase leading-relaxed tracking-[0.08em] text-ink/65">
+            <p className="mt-3 border-t border-ink/20 pt-2 font-mono text-[0.6rem] uppercase leading-relaxed tracking-[0.08em] text-ink/65">
               Example offers and reviews, not customer results.
             </p>
           </div>

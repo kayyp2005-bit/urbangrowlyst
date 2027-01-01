@@ -70,10 +70,10 @@ export function Navbar() {
 
       <nav aria-label="Main" className="mx-auto flex max-w-[1180px] items-stretch px-5 sm:px-8">
         <div className="flex flex-1 items-center py-2.5">
-          <Logo />
+          <Logo className="shrink-0" />
         </div>
 
-        <ul className="hidden items-stretch gap-4 lg:flex xl:gap-7">
+        <ul className="hidden items-stretch gap-4 xl:flex">
           {mainNav.map((item) => {
             const active = pathname === item.href
             return (
@@ -82,7 +82,7 @@ export function Navbar() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "label flex items-center border-b-[3px] pt-1 transition-colors",
+                    "label flex items-center whitespace-nowrap border-b-[3px] pt-1 tracking-[0.06em] transition-colors",
                     active
                       ? "border-tomato text-ink"
                       : "border-transparent text-ink/65 hover:border-ink/20 hover:text-ink",
@@ -100,7 +100,7 @@ export function Navbar() {
               aria-expanded={productsOpen}
               aria-controls="products-menu"
               className={cn(
-                "label flex items-center gap-1 border-b-[3px] pt-1 transition-colors",
+                "label flex items-center gap-1 whitespace-nowrap border-b-[3px] pt-1 tracking-[0.06em] transition-colors",
                 productsActive || productsOpen
                   ? "border-tomato text-ink"
                   : "border-transparent text-ink/65 hover:border-ink/20 hover:text-ink",
@@ -141,7 +141,7 @@ export function Navbar() {
           </li>
         </ul>
 
-        <div className="hidden items-center gap-3 pl-7 lg:flex xl:gap-4">
+        <div className="hidden items-center gap-3 pl-4 xl:flex">
           <Link
             href="/login"
             className="inline-flex items-center gap-2 whitespace-nowrap border-2 border-ink bg-forest px-4 py-2.5 font-sans text-sm font-bold text-paper shadow-[3px_3px_0_var(--ink)] transition-all hover:-translate-y-px hover:bg-forest-deep hover:shadow-[4px_4px_0_var(--ink)]"
@@ -150,14 +150,14 @@ export function Navbar() {
           </Link>
           <Link
             href="/book-a-demo#demo-form"
-            className="group inline-flex items-center gap-2 border-2 border-ink bg-tomato px-4 py-2.5 font-sans text-sm font-bold text-paper-light shadow-[3px_3px_0_var(--ink)] transition-all hover:-translate-y-px hover:bg-tomato-dark hover:shadow-[4px_4px_0_var(--ink)]"
+            className="group inline-flex items-center gap-2 whitespace-nowrap border-2 border-ink bg-tomato px-4 py-2.5 font-sans text-sm font-bold text-paper-light shadow-[3px_3px_0_var(--ink)] transition-all hover:-translate-y-px hover:bg-tomato-dark hover:shadow-[4px_4px_0_var(--ink)]"
           >
             Book a demo
             <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="flex items-center lg:hidden">
+        <div className="flex items-center xl:hidden">
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -180,7 +180,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-x-0 bottom-0 top-[65px] z-50 overflow-y-auto border-t border-ink/15 bg-paper lg:hidden"
+            className="absolute inset-x-0 top-[calc(100%_+_2px)] z-50 h-[calc(100dvh-100%_-_2px)] overflow-y-auto border-t border-ink/15 bg-paper xl:hidden"
           >
             <div className="flex min-h-full flex-col">
               <ul className="flex flex-col px-5 pt-4">

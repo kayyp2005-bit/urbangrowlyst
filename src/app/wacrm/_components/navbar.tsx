@@ -65,10 +65,10 @@ export function WacrmNavbar() {
 
       <nav aria-label="Main" className="mx-auto flex max-w-[1180px] items-stretch px-5 sm:px-8">
         <div className="flex flex-1 items-center py-2.5">
-          <WacrmBrand />
+          <WacrmBrand className="shrink-0" />
         </div>
 
-        <ul className="hidden items-stretch gap-3 xl:flex">
+        <ul className="hidden items-stretch gap-2 xl:flex">
           {NAV.map((item) => {
             const active = isActive(item.href)
             return (
@@ -77,7 +77,7 @@ export function WacrmNavbar() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "label flex items-center rounded-sm border-b-[3px] pt-1 tracking-[0.08em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tomato/50",
+                    "label flex items-center whitespace-nowrap rounded-sm border-b-[3px] pt-1 tracking-[0.04em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tomato/50",
                     active
                       ? "border-tomato text-ink"
                       : "border-transparent text-ink/70 hover:border-ink/20 hover:text-ink",
@@ -90,7 +90,7 @@ export function WacrmNavbar() {
           })}
         </ul>
 
-        <div className="hidden items-center gap-3 pl-4 xl:flex">
+        <div className="hidden items-center gap-2.5 pl-3 xl:flex">
           <Link
             href="/login"
             className="btn-ghost whitespace-nowrap rounded-sm text-ink hover:text-tomato-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tomato/50"

@@ -61,7 +61,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-ink/65">
+      <label htmlFor={id} className="font-mono text-[0.72rem] font-medium uppercase tracking-[0.12em] text-ink/65">
         {label}
       </label>
       {children}
@@ -185,7 +185,7 @@ export function DemoForm({ variant = "full", className }: { variant?: Variant; c
             <button
               type="button"
               onClick={() => setStatus("idle")}
-              className="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-tomato-dark underline underline-offset-4"
+              className="font-mono text-[0.744rem] uppercase tracking-[0.1em] text-tomato-dark underline underline-offset-4"
             >
               Submit another request
             </button>

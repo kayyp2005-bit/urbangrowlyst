@@ -28,11 +28,11 @@ export default function MarketingNotFound() {
 
         <div className="relative mx-auto w-full max-w-[360px] rotate-[2deg] border-2 border-ink bg-paper-light shadow-[9px_9px_0_var(--forest)]">
           <div className="flex items-center justify-between border-b-2 border-ink bg-forest px-5 py-3 text-paper">
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-paper/70">Urban Growlyst</p>
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-marigold">Sheet 404</p>
+            <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-paper/70">Urban Growlyst</p>
+            <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-marigold">Sheet 404</p>
           </div>
           <div className="flex flex-col items-center gap-4 px-6 py-10 text-center">
-            <span className="stamp rotate-[-4deg] border-tomato px-4 py-2 text-[0.8rem] text-tomato">No such page</span>
+            <span className="stamp rotate-[-4deg] border-tomato px-4 py-2 text-[0.96rem] text-tomato">No such page</span>
             <Scissors className="size-8 text-ink/65" aria-hidden="true" />
             <p className="font-display text-3xl font-extrabold uppercase leading-none text-ink">
               Nothing on this shelf.
@@ -43,10 +43,10 @@ export default function MarketingNotFound() {
           </div>
           <div className="mx-5 border-t border-dashed border-ink/30" aria-hidden="true" />
           <div className="grid grid-cols-2 text-center">
-            <Link href="/" className="border-r border-ink/15 px-3 py-4 font-mono text-[0.58rem] uppercase tracking-[0.1em] text-ink/70 transition-colors hover:bg-paper hover:text-tomato-dark">
+            <Link href="/" className="border-r border-ink/15 px-3 py-4 font-mono text-[0.696rem] uppercase tracking-[0.1em] text-ink/70 transition-colors hover:bg-paper hover:text-tomato-dark">
               The shop
             </Link>
-            <Link href="/pricing" className="px-3 py-4 font-mono text-[0.58rem] uppercase tracking-[0.1em] text-ink/70 transition-colors hover:bg-paper hover:text-tomato-dark">
+            <Link href="/pricing" className="px-3 py-4 font-mono text-[0.696rem] uppercase tracking-[0.1em] text-ink/70 transition-colors hover:bg-paper hover:text-tomato-dark">
               Price list
             </Link>
           </div>

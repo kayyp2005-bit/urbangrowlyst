@@ -80,7 +80,7 @@ export function HowItWorksSection() {
                   </h2>
                   <span
                     className={cn(
-                      "mt-3 inline-flex w-fit items-center border-2 border-ink px-2.5 py-1 font-mono text-[0.66rem] font-semibold uppercase tracking-[0.12em]",
+                      "mt-3 inline-flex w-fit items-center border-2 border-ink px-2.5 py-1 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.12em]",
                       step.chipClass,
                     )}
                   >

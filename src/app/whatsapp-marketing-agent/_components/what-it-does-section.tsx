@@ -80,7 +80,7 @@ export function WhatItDoesSection() {
                       <span className="flex size-11 shrink-0 items-center justify-center border-2 border-ink bg-paper-light text-tomato">
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
-                      <span className="font-mono text-[0.682rem] font-semibold uppercase tracking-[0.14em] text-ink/65">
+                      <span className="font-mono text-[0.744rem] font-semibold uppercase tracking-[0.14em] text-ink/65">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                     </div>

@@ -2,8 +2,8 @@ import { CheckCheck } from "lucide-react"
 
 const bubbleIn = "max-w-[88%] self-start border-2 border-ink/15 bg-paper-light px-3.5 py-2.5 text-sm leading-snug text-ink"
 const bubbleOut = "max-w-[90%] self-end bg-forest px-3.5 py-2.5 text-sm leading-snug text-paper"
-const timeIn = "mt-1.5 block text-right font-mono text-[0.605rem] tracking-[0.04em] text-ink/70"
-const timeOut = "mt-1.5 block text-right font-mono text-[0.605rem] tracking-[0.04em] text-paper/75"
+const timeIn = "mt-1.5 block text-right font-mono text-[0.66rem] tracking-[0.04em] text-ink/70"
+const timeOut = "mt-1.5 block text-right font-mono text-[0.66rem] tracking-[0.04em] text-paper/75"
 
 const leadRows = [
   { label: "Lead", value: "Riya" },
@@ -24,7 +24,7 @@ export function WacrmWaArt() {
             </span>
             <div className="min-w-0">
               <p className="font-display text-xl font-extrabold uppercase leading-[0.95]">Iron &amp; Oak Gym</p>
-              <p className="mt-1 font-mono text-[0.638rem] uppercase tracking-[0.13em] text-ink/70">
+              <p className="mt-1 font-mono text-[0.696rem] uppercase tracking-[0.13em] text-ink/70">
                 WhatsApp · Example chat
               </p>
             </div>
@@ -55,10 +55,10 @@ export function WacrmWaArt() {
         {/* What lands in WACRM */}
         <div className="border-t-2 border-ink bg-paper-light px-4 py-4 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-            <span className="font-mono text-[0.66rem] font-semibold uppercase tracking-[0.13em] text-tomato">
+            <span className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.13em] text-tomato">
               Saved to your WACRM inbox
             </span>
-            <span className="flex items-center gap-1.5 font-mono text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-forest">
+            <span className="flex items-center gap-1.5 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-forest">
               <CheckCheck className="size-3.5" aria-hidden="true" />
               Booked
             </span>
@@ -69,7 +69,7 @@ export function WacrmWaArt() {
                 key={row.label}
                 className="flex items-baseline justify-between gap-3 border-b border-ink/10 pb-1.5"
               >
-                <dt className="font-mono text-[0.638rem] uppercase tracking-[0.1em] text-ink/65">{row.label}</dt>
+                <dt className="font-mono text-[0.696rem] uppercase tracking-[0.1em] text-ink/65">{row.label}</dt>
                 <dd className="text-sm font-semibold text-ink">{row.value}</dd>
               </div>
             ))}

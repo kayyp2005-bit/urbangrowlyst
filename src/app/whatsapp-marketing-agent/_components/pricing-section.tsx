@@ -144,7 +144,7 @@ export function PricingSection() {
                   </dl>
                   <p
                     className={cn(
-                      "mt-3 font-mono text-[0.682rem] uppercase tracking-[0.12em]",
+                      "mt-3 font-mono text-[0.744rem] uppercase tracking-[0.12em]",
                       featured ? "text-paper/70" : "text-ink/60",
                     )}
                   >
@@ -278,7 +278,7 @@ export function PricingSection() {
           </Link>
         </p>
 
-        <p className="mt-4 text-center font-mono text-[0.682rem] uppercase leading-relaxed tracking-[0.1em] text-ink/70">
+        <p className="mt-4 text-center font-mono text-[0.744rem] uppercase leading-relaxed tracking-[0.1em] text-ink/70">
           Prices shown for the full term · per shop · exclusive of GST. WhatsApp message charges, if any, are extra.
         </p>
       </Container>

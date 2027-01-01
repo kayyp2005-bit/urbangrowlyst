@@ -49,20 +49,20 @@ export default function FaqPage() {
         description="Everything you need to know about Urban Growlyst, in plain words. If something is still unclear, call us and ask."
         aside={
           <div className="mx-auto w-full max-w-[260px] rotate-[-2deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[7px_7px_0_var(--marigold)] lg:ml-auto">
-            <p className="border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">
+            <p className="border-b border-ink/20 pb-2 font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink/65">
               The short version
             </p>
             <dl className="mt-1">
               {quickFacts.map((f) => (
                 <div key={f.label} className="flex items-baseline justify-between gap-4 border-b border-ink/10 py-1.5">
                   <dt className="font-sans text-sm text-ink/70">{f.label}</dt>
-                  <dd className="font-mono text-[0.65rem] font-semibold uppercase tracking-[0.06em] text-forest">
+                  <dd className="font-mono text-[0.78rem] font-semibold uppercase tracking-[0.06em] text-forest">
                     {f.value}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-3 font-mono text-[0.5rem] uppercase leading-relaxed tracking-[0.08em] text-ink/65">
+            <p className="mt-3 font-mono text-[0.6rem] uppercase leading-relaxed tracking-[0.08em] text-ink/65">
               Prices per branch, exclusive of GST.
             </p>
           </div>
@@ -88,7 +88,7 @@ export default function FaqPage() {
                 >
                   <AccordionTrigger className="group items-center gap-5 py-5 text-left hover:no-underline focus-visible:ring-2 focus-visible:ring-tomato/40">
                     <span className="flex flex-1 items-baseline gap-4">
-                      <span className="font-mono text-[0.62rem] font-semibold tracking-[0.1em] text-tomato">
+                      <span className="font-mono text-[0.744rem] font-semibold tracking-[0.1em] text-tomato">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="font-display text-xl font-extrabold uppercase leading-tight text-ink sm:text-2xl">
@@ -96,7 +96,7 @@ export default function FaqPage() {
                       </span>
                     </span>
                   </AccordionTrigger>
-                  <AccordionContent className="pb-6 pl-10 text-[0.98rem] leading-relaxed text-muted-foreground">
+                  <AccordionContent className="pb-6 pl-10 text-[1.176rem] leading-relaxed text-muted-foreground">
                     {f.a}
                   </AccordionContent>
                 </AccordionItem>
@@ -127,14 +127,14 @@ export default function FaqPage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 border border-ink/30 px-4 py-2.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-ink/70 transition-colors hover:border-ink hover:text-ink"
+                  className="inline-flex items-center gap-2.5 border border-ink/30 px-4 py-2.5 font-mono text-[0.744rem] uppercase tracking-[0.1em] text-ink/70 transition-colors hover:border-ink hover:text-ink"
                 >
                   WhatsApp us
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </a>
                 <a
                   href={`mailto:${siteConfig.email}`}
-                  className="inline-flex items-center gap-2.5 px-1 py-1 font-mono text-[0.6rem] lowercase tracking-[0.04em] text-ink/65 transition-colors hover:text-tomato-dark"
+                  className="inline-flex items-center gap-2.5 px-1 py-1 font-mono text-[0.72rem] lowercase tracking-[0.04em] text-ink/65 transition-colors hover:text-tomato-dark"
                 >
                   <Mail className="size-3.5" aria-hidden="true" />
                   {siteConfig.email}

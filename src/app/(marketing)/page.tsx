@@ -67,7 +67,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b-2 border-ink bg-forest text-paper" style={dots}>
         <Container className="grid items-center gap-14 py-14 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:py-24">
           <div>
-            <p className="inline-block -rotate-[1.5deg] border-2 border-marigold px-3 py-1.5 font-mono text-[0.68rem] font-bold uppercase tracking-[0.12em] text-marigold sm:text-xs">
+            <p className="inline-block -rotate-[1.5deg] border-2 border-marigold px-3 py-1.5 font-mono text-[0.816rem] font-bold uppercase tracking-[0.12em] text-marigold sm:text-xs">
               From Google search to loyal customer.
             </p>
             <h1 className="mt-7 font-display text-[clamp(3.2rem,9.5vw,7.4rem)] font-extrabold uppercase leading-[0.9] text-paper">
@@ -120,7 +120,7 @@ export default function HomePage() {
                   <Search className="size-4" aria-hidden="true" />
                   best café near me
                 </span>
-                <span className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-tomato">Example search</span>
+                <span className="font-mono text-[0.66rem] uppercase tracking-[0.12em] text-tomato">Example search</span>
               </div>
               <div className="mt-3 flex items-center justify-between gap-3">
                 <div>
@@ -130,14 +130,14 @@ export default function HomePage() {
                     4.9 · 412 reviews · Bandra
                   </p>
                 </div>
-                <span className="border border-forest px-2 py-1 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-forest">
+                <span className="border border-forest px-2 py-1 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-forest">
                   Open
                 </span>
               </div>
             </div>
 
             <div className="-rotate-[2deg] border-2 border-ink bg-paper-light p-4 text-ink shadow-[6px_6px_0_rgba(0,0,0,0.35)] lg:mr-6">
-              <div className="flex items-center justify-between border-b border-ink/20 pb-2 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/65">
+              <div className="flex items-center justify-between border-b border-ink/20 pb-2 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-ink/65">
                 <span>Example review</span>
                 <span>Google</span>
               </div>
@@ -149,7 +149,7 @@ export default function HomePage() {
               <p className="mt-2 text-sm leading-relaxed text-ink/80">
                 &ldquo;Best cappuccino in Bandra. Cosy, quick and the staff remember your order.&rdquo;
               </p>
-              <div className="mt-3 flex items-center justify-between font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">
+              <div className="mt-3 flex items-center justify-between font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink/65">
                 <span>Example · 2 days ago</span>
                 <span className="flex items-center gap-1 border border-forest px-1.5 py-0.5 text-forest">
                   <Check className="size-3" aria-hidden="true" />
@@ -159,14 +159,14 @@ export default function HomePage() {
             </div>
 
             <div className="relative rotate-[1deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[6px_6px_0_rgba(0,0,0,0.35)] lg:ml-4">
-              <span className="absolute -top-3 right-4 rotate-[4deg] border border-tomato bg-paper-light px-2 py-0.5 font-mono text-[0.55rem] font-bold uppercase tracking-[0.12em] text-tomato">
+              <span className="absolute -top-3 right-4 rotate-[4deg] border border-tomato bg-paper-light px-2 py-0.5 font-mono text-[0.66rem] font-bold uppercase tracking-[0.12em] text-tomato">
                 Example
               </span>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">Digital stamp card</p>
+                  <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink/65">Digital stamp card</p>
                   <p className="mt-1 font-display text-3xl font-extrabold uppercase leading-none">Brew &amp; Bean</p>
-                  <p className="mt-1 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-tomato">
+                  <p className="mt-1 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-tomato">
                     Bandra West · Est. 2019
                   </p>
                 </div>
@@ -191,7 +191,7 @@ export default function HomePage() {
               </div>
               <div className="mt-4 flex items-end justify-between gap-3 border-t border-ink/20 pt-3">
                 <p className="text-sm font-semibold">One more coffee, then one on us.</p>
-                <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">Visit 4 times · 5th free</p>
+                <p className="font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink/65">Visit 4 times · 5th free</p>
               </div>
             </div>
           </div>
@@ -215,7 +215,7 @@ export default function HomePage() {
             {tools.map((tool, i) => (
               <Reveal key={tool.title} delay={i * 0.08}>
                 <div className={`flex h-full flex-col border-2 border-ink bg-paper-light p-6 sm:p-8 ${tool.shadow}`}>
-                  <p className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-tomato">{tool.tag}</p>
+                  <p className="font-mono text-[0.744rem] font-semibold uppercase tracking-[0.16em] text-tomato">{tool.tag}</p>
                   <h3 className="mt-3 font-display text-4xl font-extrabold uppercase leading-none text-ink">{tool.title}</h3>
                   <ul className="mt-6 border-t border-ink/20">
                     {tool.points.map((point) => (
@@ -225,7 +225,7 @@ export default function HomePage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-5 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-ink/65">{tool.price}</p>
+                  <p className="mt-5 font-mono text-[0.816rem] uppercase tracking-[0.1em] text-ink/65">{tool.price}</p>
                   <Link
                     href={tool.href}
                     className="mt-auto inline-flex items-center gap-2 pt-6 font-sans text-sm font-bold text-ink transition-colors hover:text-tomato-dark"
@@ -261,7 +261,7 @@ export default function HomePage() {
             {steps.map((step, i) => (
               <Reveal key={step.title} delay={i * 0.06}>
                 <div className="flex h-full flex-col gap-2 border-t border-paper/25 pt-4">
-                  <span className="font-mono text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-marigold">
+                  <span className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-marigold">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="font-display text-2xl font-extrabold uppercase leading-none text-paper">{step.title}</h3>

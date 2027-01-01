@@ -57,13 +57,13 @@ export function ReviewDemo() {
   return (
     <div className="mx-auto w-full max-w-sm">
       <div className="relative border-2 border-ink bg-paper-light p-5 text-ink shadow-[9px_9px_0_var(--forest)]">
-        <span className="absolute -left-2 -top-3 rotate-[-4deg] border-2 border-tomato bg-paper-light px-2 py-0.5 font-mono text-[0.5rem] font-semibold uppercase tracking-[0.12em] text-tomato">
+        <span className="absolute -left-2 -top-3 rotate-[-4deg] border-2 border-tomato bg-paper-light px-2 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-tomato">
           Example slip
         </span>
 
         <div className="flex items-center justify-between border-b-2 border-ink pb-2.5">
-          <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">Customer&apos;s phone</p>
-          <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">
+          <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink/65">Customer&apos;s phone</p>
+          <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink/65">
             Step {step === "drafting" ? 3 : Math.max(current + 1, 1)} / 4
           </p>
         </div>
@@ -187,7 +187,7 @@ export function ReviewDemo() {
                   rows={7}
                   className="w-full resize-none border border-ink/30 bg-paper p-3 font-sans text-sm leading-relaxed text-ink outline-none focus:border-forest focus:ring-2 focus:ring-forest/20"
                 />
-                <p className="font-mono text-[0.55rem] uppercase leading-relaxed tracking-[0.08em] text-ink/65">
+                <p className="font-mono text-[0.66rem] uppercase leading-relaxed tracking-[0.08em] text-ink/65">
                   Useful words: café in Bandra · best cafés near Bandra
                 </p>
                 <button
@@ -213,7 +213,7 @@ export function ReviewDemo() {
                   initial={{ scale: 1.8, opacity: 0, rotate: -14 }}
                   animate={{ scale: 1, opacity: 1, rotate: -3 }}
                   transition={{ type: "spring", stiffness: 260, damping: 15 }}
-                  className="flex size-20 items-center justify-center border-4 border-forest text-center font-mono text-[0.6rem] font-bold uppercase leading-tight tracking-widest text-forest"
+                  className="flex size-20 items-center justify-center border-4 border-forest text-center font-mono text-[0.72rem] font-bold uppercase leading-tight tracking-widest text-forest"
                 >
                   Posted
                 </motion.div>
@@ -224,7 +224,7 @@ export function ReviewDemo() {
                 <button
                   type="button"
                   onClick={() => setStep("scan")}
-                  className="inline-flex items-center gap-1.5 border-b-2 border-ink pb-0.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] hover:text-tomato"
+                  className="inline-flex items-center gap-1.5 border-b-2 border-ink pb-0.5 font-mono text-[0.744rem] uppercase tracking-[0.1em] hover:text-tomato"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
                   Try again
@@ -235,8 +235,8 @@ export function ReviewDemo() {
         </div>
 
         <div className="mt-2 flex items-center justify-between border-t border-ink/15 pt-2">
-          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/65">Brew &amp; Bean · Bandra</span>
-          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/65">Google review</span>
+          <span className="font-mono text-[0.576rem] uppercase tracking-[0.12em] text-ink/65">Brew &amp; Bean · Bandra</span>
+          <span className="font-mono text-[0.576rem] uppercase tracking-[0.12em] text-ink/65">Google review</span>
         </div>
       </div>
     </div>
@@ -275,7 +275,7 @@ export function ReplyDemo() {
             </div>
           </div>
         </div>
-        <span className="font-mono text-[0.5rem] uppercase tracking-[0.12em] text-ink/65">Google review</span>
+        <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ink/65">Google review</span>
       </div>
 
       <p className="py-4 font-sans text-sm leading-relaxed text-ink/85">
@@ -291,7 +291,7 @@ export function ReplyDemo() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="inline-flex items-center gap-2 border border-ink/25 bg-paper px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink/65"
+              className="inline-flex items-center gap-2 border border-ink/25 bg-paper px-3 py-2 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-ink/65"
             >
               <span className="size-1.5 animate-pulse bg-tomato" aria-hidden="true" />
               New review received
@@ -304,7 +304,7 @@ export function ReplyDemo() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="inline-flex items-center gap-2 border border-ink/25 bg-paper px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink/65"
+              className="inline-flex items-center gap-2 border border-ink/25 bg-paper px-3 py-2 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-ink/65"
             >
               <Loader2 className="size-3.5 animate-spin text-tomato" aria-hidden="true" />
               Writing a reply…
@@ -314,7 +314,7 @@ export function ReplyDemo() {
           {stage === "posted" && (
             <motion.div key="posted" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-3">
               <div className="border-l-4 border-forest bg-paper p-4">
-                <p className="mb-1.5 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-forest">
+                <p className="mb-1.5 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-forest">
                   Reply from the owner
                 </p>
                 <p className="font-sans text-sm leading-relaxed text-ink/85">
@@ -323,7 +323,7 @@ export function ReplyDemo() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="inline-flex items-center gap-1.5 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-forest">
+                <p className="inline-flex items-center gap-1.5 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-forest">
                   <Check className="size-3.5" aria-hidden="true" /> Posted on Google
                 </p>
                 <button
@@ -332,7 +332,7 @@ export function ReplyDemo() {
                     setStage("waiting")
                     setRun((n) => n + 1)
                   }}
-                  className="inline-flex items-center gap-1.5 border-b border-ink/40 pb-0.5 font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65 hover:text-tomato"
+                  className="inline-flex items-center gap-1.5 border-b border-ink/40 pb-0.5 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink/65 hover:text-tomato"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
                   Watch again

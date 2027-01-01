@@ -26,7 +26,7 @@ export function WacrmCta() {
                 obligation.
               </p>
               <DemoButton variant="light" size="lg" label="Book a Free Demo" />
-              <p className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.748rem] uppercase tracking-[0.1em] text-paper-light">
+              <p className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[0.816rem] uppercase tracking-[0.1em] text-paper-light">
                 <a
                   href={`tel:${siteConfig.phoneLink}`}
                   className="inline-flex items-center gap-2 underline-offset-4 transition-opacity hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-paper-light"

@@ -23,7 +23,7 @@ export function Timeline() {
             )}
           >
             <p className="font-display text-xl font-extrabold uppercase leading-none">{g.label}</p>
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.12em] opacity-70">{g.sub}</p>
+            <p className="font-mono text-[0.66rem] uppercase tracking-[0.12em] opacity-70">{g.sub}</p>
           </div>
         ))}
       </div>
@@ -43,7 +43,7 @@ export function Timeline() {
             >
               <span
                 className={cn(
-                  "absolute -left-[1.05rem] top-0 flex size-8 items-center justify-center border-2 font-mono text-[0.65rem] font-semibold lg:static lg:ml-6 lg:mb-5 lg:size-10",
+                  "absolute -left-[1.05rem] top-0 flex size-8 items-center justify-center border-2 font-mono text-[0.78rem] font-semibold lg:static lg:ml-6 lg:mb-5 lg:size-10",
                   growth ? "border-forest bg-forest text-paper" : "border-tomato bg-tomato text-paper-light",
                 )}
               >
@@ -51,7 +51,7 @@ export function Timeline() {
               </span>
               <div className="flex flex-1 flex-col gap-2 pb-7 lg:px-6 lg:pb-0">
                 {showGroupLabel && (
-                  <span className="mb-1 font-mono text-[0.55rem] uppercase tracking-[0.12em] text-ink/65 lg:hidden">
+                  <span className="mb-1 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-ink/65 lg:hidden">
                     {growth ? "Tool 01 · Review tool" : "Tool 02 · Loyalty card"}
                   </span>
                 )}

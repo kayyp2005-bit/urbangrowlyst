@@ -18,7 +18,7 @@ export function LegalPage({
           <div className="border-t-2 border-ink">
             {sections.map((s, i) => (
               <div key={s.heading} className="grid gap-3 border-b border-ink/20 py-7 sm:grid-cols-[3rem_1fr] sm:gap-6">
-                <span className="font-mono text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-tomato">
+                <span className="font-mono text-[0.744rem] font-semibold uppercase tracking-[0.16em] text-tomato">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div className="flex flex-col gap-2">

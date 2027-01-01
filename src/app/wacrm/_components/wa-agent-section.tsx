@@ -39,7 +39,7 @@ export function WaAgentSection() {
         </WacrmReveal>
 
         <WacrmReveal delay={0.08} className="order-1 lg:order-2">
-          <p className="inline-flex w-fit -rotate-1 items-center gap-2 border-2 border-ink bg-marigold px-3 py-1.5 font-mono text-[0.715rem] font-semibold uppercase tracking-[0.14em] text-ink shadow-[3px_3px_0_rgba(0,0,0,0.35)]">
+          <p className="inline-flex w-fit -rotate-1 items-center gap-2 border-2 border-ink bg-marigold px-3 py-1.5 font-mono text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-ink shadow-[3px_3px_0_rgba(0,0,0,0.35)]">
             <MessageCircle className="size-3.5" aria-hidden="true" />
             Agent 02 · WhatsApp Agent
           </p>

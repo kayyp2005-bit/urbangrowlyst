@@ -40,7 +40,7 @@ export function GbpAgentSection() {
       <div className="pointer-events-none absolute inset-0 dot-grid opacity-40" aria-hidden="true" />
       <Container className="relative grid items-center gap-14 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16">
         <WacrmReveal>
-          <p className="inline-flex w-fit -rotate-1 items-center gap-2 border-2 border-ink bg-marigold px-3 py-1.5 font-mono text-[0.715rem] font-semibold uppercase tracking-[0.14em] text-ink shadow-[3px_3px_0_var(--ink)]">
+          <p className="inline-flex w-fit -rotate-1 items-center gap-2 border-2 border-ink bg-marigold px-3 py-1.5 font-mono text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-ink shadow-[3px_3px_0_var(--ink)]">
             <MapPin className="size-3.5" aria-hidden="true" />
             Agent 01 · GBP Agent
           </p>

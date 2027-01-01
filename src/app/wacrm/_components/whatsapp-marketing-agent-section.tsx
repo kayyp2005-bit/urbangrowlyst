@@ -61,7 +61,7 @@ export function WhatsAppMarketingAgentSection() {
         <div className="pointer-events-none absolute inset-0 ledger-dots opacity-[0.13]" aria-hidden="true" />
         <Container className="relative grid items-center gap-14 lg:grid-cols-[1.04fr_0.96fr] lg:gap-10">
           <WacrmReveal>
-            <p className="inline-flex w-fit -rotate-1 items-center gap-2 border-2 border-ink bg-marigold px-3 py-1.5 font-mono text-[0.715rem] font-semibold uppercase tracking-[0.14em] text-ink shadow-[3px_3px_0_rgba(0,0,0,0.35)]">
+            <p className="inline-flex w-fit -rotate-1 items-center gap-2 border-2 border-ink bg-marigold px-3 py-1.5 font-mono text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-ink shadow-[3px_3px_0_rgba(0,0,0,0.35)]">
               <Megaphone className="size-3.5" aria-hidden="true" />
               Agent 03 · WhatsApp Marketing Agent
             </p>
@@ -131,7 +131,7 @@ export function WhatsAppMarketingAgentSection() {
                         <span className="flex size-11 shrink-0 items-center justify-center border-2 border-ink bg-paper-light text-tomato">
                           <Icon className="size-5" aria-hidden="true" />
                         </span>
-                        <span className="font-mono text-[0.682rem] font-semibold uppercase tracking-[0.14em] text-ink/65">
+                        <span className="font-mono text-[0.744rem] font-semibold uppercase tracking-[0.14em] text-ink/65">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                       </div>

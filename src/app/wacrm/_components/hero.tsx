@@ -13,7 +13,7 @@ export function WacrmHero() {
       <div className="pointer-events-none absolute inset-0 ledger-dots opacity-[0.13]" aria-hidden="true" />
       <Container className="relative grid items-center gap-14 py-14 sm:py-20 lg:grid-cols-[1.06fr_0.94fr] lg:gap-10 lg:py-24">
         <div>
-          <p className="inline-block -rotate-[1.5deg] border-2 border-marigold px-3 py-1.5 font-mono text-[0.748rem] font-bold uppercase tracking-[0.12em] text-marigold sm:text-xs">
+          <p className="inline-block -rotate-[1.5deg] border-2 border-marigold px-3 py-1.5 font-mono text-[0.816rem] font-bold uppercase tracking-[0.12em] text-marigold sm:text-xs">
             Meet your three AI agents.
           </p>
           <h1

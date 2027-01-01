@@ -119,7 +119,7 @@ export function FaqSection() {
                 >
                   <AccordionTrigger className="group items-center gap-5 py-5 text-left hover:no-underline focus-visible:ring-2 focus-visible:ring-tomato/40">
                     <span className="flex flex-1 items-baseline gap-4">
-                      <span className="font-mono text-[0.682rem] font-semibold tracking-[0.1em] text-tomato">
+                      <span className="font-mono text-[0.744rem] font-semibold tracking-[0.1em] text-tomato">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="font-display text-xl font-extrabold uppercase leading-tight text-ink sm:text-2xl">
@@ -127,7 +127,7 @@ export function FaqSection() {
                       </span>
                     </span>
                   </AccordionTrigger>
-                  <AccordionContent className="pb-6 text-[1.078rem] leading-relaxed text-muted-foreground sm:pl-10">
+                  <AccordionContent className="pb-6 text-[1.176rem] leading-relaxed text-muted-foreground sm:pl-10">
                     {faq.a}
                   </AccordionContent>
                 </AccordionItem>

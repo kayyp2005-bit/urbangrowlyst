@@ -62,7 +62,7 @@ export default function AiReviewToolPage() {
         description="Our AI Google Business Profile tool helps happy customers post natural, SEO-friendly reviews in seconds, and writes professional replies to every review you get."
         aside={
           <div className="mx-auto w-full max-w-[260px] rotate-[2deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[7px_7px_0_var(--marigold)] lg:ml-auto">
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/65">At the counter</p>
+            <p className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-ink/65">At the counter</p>
             <p className="mt-2 font-display text-[2.6rem] font-extrabold uppercase leading-none text-forest">30 sec</p>
             <p className="mt-1 font-sans text-sm leading-snug text-ink/70">to scan, pick and post a review.</p>
             <div className="mt-4 flex gap-0.5 border-t border-ink/20 pt-3" aria-hidden="true">
@@ -88,7 +88,7 @@ export default function AiReviewToolPage() {
               <ol className="border-t border-ink/20">
                 {steps.map((s, i) => (
                   <li key={s} className="flex items-baseline gap-4 border-b border-ink/20 py-3.5">
-                    <span className="font-mono text-[0.62rem] font-semibold tracking-[0.1em] text-tomato">
+                    <span className="font-mono text-[0.744rem] font-semibold tracking-[0.1em] text-tomato">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="text-sm leading-relaxed text-ink/80">{s}</span>
@@ -127,7 +127,7 @@ export default function AiReviewToolPage() {
               description="Google rewards businesses that reply. Our AI writes a warm, professional answer to each review, good or bad, so no customer is left waiting."
             />
             <Reveal delay={0.08}>
-              <p className="w-fit border border-paper/25 px-3 py-2 font-mono text-[0.6rem] uppercase leading-relaxed tracking-[0.1em] text-paper/65">
+              <p className="w-fit border border-paper/25 px-3 py-2 font-mono text-[0.72rem] uppercase leading-relaxed tracking-[0.1em] text-paper/65">
                 You can read and edit every reply before it is posted.
               </p>
             </Reveal>
@@ -157,9 +157,9 @@ export default function AiReviewToolPage() {
               {commentPieces.map((piece, i) => (
                 <Reveal key={piece.label} delay={i * 0.05}>
                   <div className="grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 border-b border-ink/20 py-5">
-                    <span className="font-mono text-[0.6rem] text-ink/65">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-mono text-[0.72rem] text-ink/65">{String(i + 1).padStart(2, "0")}</span>
                     <p className="font-display text-xl font-extrabold uppercase leading-none text-ink">{piece.label}</p>
-                    <p className="font-mono text-[0.58rem] uppercase tracking-[0.08em] text-forest">{piece.example}</p>
+                    <p className="font-mono text-[0.696rem] uppercase tracking-[0.08em] text-forest">{piece.example}</p>
                   </div>
                 </Reveal>
               ))}

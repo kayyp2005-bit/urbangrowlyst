@@ -14,15 +14,15 @@ export function StampCardDemo() {
   return (
     <div className="mx-auto w-full max-w-sm">
       <div className="relative rotate-[-1.5deg] border-2 border-ink bg-paper-light p-5 text-ink shadow-[10px_10px_0_var(--forest)]">
-        <span className="absolute -right-2 -top-3 rotate-[4deg] border-2 border-tomato bg-paper-light px-2 py-0.5 font-mono text-[0.5rem] font-semibold uppercase tracking-[0.12em] text-tomato">
+        <span className="absolute -right-2 -top-3 rotate-[4deg] border-2 border-tomato bg-paper-light px-2 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-tomato">
           Example card
         </span>
 
         <div className="flex items-start justify-between gap-4 border-b-2 border-ink pb-3">
           <div>
-            <p className="font-mono text-[0.52rem] uppercase tracking-[0.16em] text-ink/65">Digital loyalty card</p>
+            <p className="font-mono text-[0.624rem] uppercase tracking-[0.16em] text-ink/65">Digital loyalty card</p>
             <p className="mt-1 font-display text-[1.85rem] font-extrabold uppercase leading-[0.85]">Brew &amp; Bean</p>
-            <p className="mt-1 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-tomato-dark">
+            <p className="mt-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-tomato-dark">
               Bandra West · Est. 2019
             </p>
           </div>
@@ -79,7 +79,7 @@ export function StampCardDemo() {
                   )}
                 </AnimatePresence>
                 {!filled && isReward && <Gift className="size-4 text-tomato/70" aria-hidden="true" />}
-                {!filled && !isReward && <span className="font-mono text-[0.55rem]">{i + 1}</span>}
+                {!filled && !isReward && <span className="font-mono text-[0.66rem]">{i + 1}</span>}
               </div>
             )
           })}
@@ -102,7 +102,7 @@ export function StampCardDemo() {
                 <button
                   type="button"
                   onClick={() => setStamps(0)}
-                  className="inline-flex items-center gap-1.5 border-b-2 border-ink pb-0.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-ink hover:text-tomato"
+                  className="inline-flex items-center gap-1.5 border-b-2 border-ink pb-0.5 font-mono text-[0.744rem] uppercase tracking-[0.1em] text-ink hover:text-tomato"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" /> Redeem &amp; start again
                 </button>
@@ -127,7 +127,7 @@ export function StampCardDemo() {
                   <Stamp className="size-4" aria-hidden="true" />
                   Add a visit stamp
                 </button>
-                <p className="text-center font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">
+                <p className="text-center font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink/65">
                   Tap to simulate a customer visit
                 </p>
               </motion.div>
@@ -136,7 +136,7 @@ export function StampCardDemo() {
         </div>
 
         <div className="mt-2 flex items-center justify-between border-t border-ink/15 pt-3">
-          <span className="font-mono text-[0.48rem] uppercase tracking-[0.12em] text-ink/65">Card no. 0042</span>
+          <span className="font-mono text-[0.576rem] uppercase tracking-[0.12em] text-ink/65">Card no. 0042</span>
           <div className="h-5 w-20 bg-[repeating-linear-gradient(90deg,var(--ink)_0,var(--ink)_1.5px,transparent_1.5px,transparent_4px)] opacity-60" aria-hidden="true" />
         </div>
       </div>

@@ -17,7 +17,7 @@ export function UseCaseTabs() {
             <TabsTrigger
               key={u.id}
               value={u.id}
-              className="gap-2 rounded-none border-r border-ink/20 px-4 py-3 font-mono text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-ink/65 last:border-r-0 hover:text-ink data-[state=active]:bg-forest data-[state=active]:text-paper data-active:bg-forest data-active:text-paper"
+              className="gap-2 rounded-none border-r border-ink/20 px-4 py-3 font-mono text-[0.744rem] font-semibold uppercase tracking-[0.1em] text-ink/65 last:border-r-0 hover:text-ink data-[state=active]:bg-forest data-[state=active]:text-paper data-active:bg-forest data-active:text-paper"
             >
               <Icon className="size-3.5" aria-hidden="true" />
               {u.label}
@@ -39,7 +39,7 @@ export function UseCaseTabs() {
                 <span className="label text-marigold">Example loyalty card</span>
                 <span className="label text-paper/65">Tool 02</span>
               </div>
-              <p className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-paper/65">{u.business}</p>
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-paper/65">{u.business}</p>
               <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] sm:text-5xl">{u.offer}</h2>
               <div className="mt-auto grid grid-cols-5 gap-2 pt-5 sm:max-w-xs" aria-hidden="true">
                 {Array.from({ length: u.stamps }).map((_, i) => (
@@ -59,7 +59,7 @@ export function UseCaseTabs() {
                   </div>
                 ))}
               </div>
-              <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-paper/65">
+              <p className="font-mono text-[0.66rem] uppercase tracking-[0.1em] text-paper/65">
                 Illustrative offer · {u.stamps} visits
               </p>
             </article>
@@ -74,18 +74,18 @@ export function UseCaseTabs() {
                   <Star key={i} className="size-5 fill-marigold text-marigold" aria-hidden="true" />
                 ))}
               </div>
-              <p className="font-sans text-[1.02rem] leading-relaxed text-ink/85">&ldquo;{u.review}&rdquo;</p>
+              <p className="font-sans text-[1.224rem] leading-relaxed text-ink/85">&ldquo;{u.review}&rdquo;</p>
               <div className="mt-auto flex flex-wrap gap-2 border-t border-ink/15 pt-4">
                 {u.keywords.map((k) => (
                   <span
                     key={k}
-                    className="border border-forest/40 bg-paper px-2.5 py-1 font-mono text-[0.55rem] uppercase tracking-[0.06em] text-forest"
+                    className="border border-forest/40 bg-paper px-2.5 py-1 font-mono text-[0.66rem] uppercase tracking-[0.06em] text-forest"
                   >
                     {k}
                   </span>
                 ))}
               </div>
-              <p className="font-mono text-[0.55rem] uppercase tracking-[0.1em] text-ink/65">
+              <p className="font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink/65">
                 Illustrative review · Google
               </p>
             </article>
