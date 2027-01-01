@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react"
-import { footerNav, legalNav, siteConfig, whatsappUrl } from "@/marketing/config/site"
+import { footerNav, legalNav, productNav, siteConfig, whatsappUrl } from "@/marketing/config/site"
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "./brand-icons"
 import { Logo } from "./logo"
 
@@ -50,6 +50,16 @@ export function Footer() {
             <h2 className="label text-marigold">The shop</h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-1">
               {footerNav.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-paper/80 transition-colors hover:text-paper">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <h2 className="label mt-6 text-marigold">Products</h2>
+            <ul className="mt-4 flex flex-col gap-2.5 text-sm">
+              {productNav.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="text-paper/80 transition-colors hover:text-paper">
                     {item.label}
@@ -120,12 +130,9 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="/login" className="font-mono uppercase tracking-[0.12em] text-marigold transition-colors hover:text-paper">
-              Sign in
-            </Link>
-            <p className="font-mono uppercase tracking-[0.12em]">Made in Mumbai</p>
-          </div>
+          <Link href="/login" className="font-mono uppercase tracking-[0.12em] text-marigold transition-colors hover:text-paper">
+            Sign in
+          </Link>
         </div>
       </div>
     </footer>

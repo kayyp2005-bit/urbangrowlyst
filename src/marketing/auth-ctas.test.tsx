@@ -31,6 +31,20 @@ describe("marketing auth entry points", () => {
     expect(html).not.toContain("Log in");
   });
 
+  it("does not show Made in Mumbai in the footer", () => {
+    const html = renderToStaticMarkup(<Footer />);
+    expect(html).not.toContain("Made in Mumbai");
+  });
+
+  it("links to WACRM and the WhatsApp Marketing Agent from the main navbar and footer", () => {
+    const nav = renderToStaticMarkup(<Navbar />);
+    expect(nav).toContain('href="/wacrm"');
+    expect(nav).toContain('href="/whatsapp-marketing-agent"');
+    const footer = renderToStaticMarkup(<Footer />);
+    expect(footer).toContain('href="/wacrm"');
+    expect(footer).toContain('href="/whatsapp-marketing-agent"');
+  });
+
   it("shows a Sign in button beside Book a Free Demo in the homepage hero", () => {
     const html = renderToStaticMarkup(<HomePage />);
     expect(html).toContain('href="/login"');

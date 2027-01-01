@@ -2,21 +2,24 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { ArrowUpRight, Menu, Phone, X } from "lucide-react"
-import { mainNav, siteConfig } from "@/marketing/config/site"
+import { ArrowUpRight, ChevronDown, Menu, Phone, X } from "lucide-react"
+import { mainNav, productNav, siteConfig } from "@/marketing/config/site"
 import { Logo } from "./logo"
 import { cn } from "@/marketing/lib/utils"
 
 export function Navbar() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const [productsOpen, setProductsOpen] = useState(false)
   const [lastPath, setLastPath] = useState(pathname)
+  const productsRef = useRef<HTMLLIElement>(null)
 
   if (pathname !== lastPath) {
     setLastPath(pathname)
     setOpen(false)
+    setProductsOpen(false)
   }
 
   useEffect(() => {
@@ -25,6 +28,30 @@ export function Navbar() {
       document.body.style.overflow = ""
     }
   }, [open])
+
+  useEffect(() => {
+    if (!productsOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (!productsRef.current?.contains(event.target as Node)) {
+        setProductsOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProductsOpen(false)
+    }
+    document.addEventListener("mousedown", onPointerDown)
+    document.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown)
+      document.removeEventListener("keydown", onKeyDown)
+    }
+  }, [productsOpen])
+
+  const productsActive =
+    pathname === "/wacrm" ||
+    pathname.startsWith("/wacrm/") ||
+    pathname === "/whatsapp-marketing-agent" ||
+    pathname.startsWith("/whatsapp-marketing-agent/")
 
   return (
     <header className="sticky top-0 z-50 border-b-2 border-ink bg-paper">
@@ -66,6 +93,52 @@ export function Navbar() {
               </li>
             )
           })}
+          <li ref={productsRef} className="relative flex">
+            <button
+              type="button"
+              onClick={() => setProductsOpen((value) => !value)}
+              aria-expanded={productsOpen}
+              aria-controls="products-menu"
+              className={cn(
+                "label flex items-center gap-1 border-b-[3px] pt-1 transition-colors",
+                productsActive || productsOpen
+                  ? "border-tomato text-ink"
+                  : "border-transparent text-ink/65 hover:border-ink/20 hover:text-ink",
+              )}
+            >
+              Products
+              <ChevronDown
+                className={cn("size-3.5 transition-transform", productsOpen && "rotate-180")}
+                aria-hidden="true"
+              />
+            </button>
+            <div
+              id="products-menu"
+              className={cn(
+                "absolute right-0 top-full z-50 w-80 pt-3 transition-all",
+                productsOpen ? "visible opacity-100" : "pointer-events-none invisible opacity-0",
+              )}
+            >
+              <div className="border-2 border-ink bg-paper p-2 shadow-[4px_4px_0_var(--ink)]">
+                {productNav.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setProductsOpen(false)}
+                    className="block border-b border-ink/10 px-3 py-2.5 last:border-b-0 hover:bg-forest/5"
+                  >
+                    <span className="flex items-center justify-between gap-3 font-sans text-sm font-bold text-ink">
+                      {item.label}
+                      <ArrowUpRight className="size-3.5 text-tomato" aria-hidden="true" />
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-ink/65">
+                      {item.description}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </li>
         </ul>
 
         <div className="hidden items-center gap-3 pl-7 lg:flex xl:gap-4">
@@ -130,6 +203,23 @@ export function Navbar() {
                   )
                 })}
               </ul>
+              <div className="border-b border-ink/15 px-5 py-4">
+                <p className="label text-ink/65">Products</p>
+                <ul className="mt-3 flex flex-col gap-4">
+                  {productNav.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        className="block font-display text-2xl font-extrabold uppercase leading-none text-ink"
+                      >
+                        {item.label}
+                      </Link>
+                      <p className="mt-1 font-sans text-xs text-ink/65">{item.description}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <div className="mt-auto px-5 py-6">
                 <Link
                   href="/book-a-demo#demo-form"

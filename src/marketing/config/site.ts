@@ -46,6 +46,19 @@ export const mainNav = [
   { label: "FAQ", href: "/faq" },
 ]
 
+export const productNav = [
+  {
+    label: "WACRM",
+    href: "/wacrm",
+    description: "Google and WhatsApp AI agents with a WhatsApp-first CRM.",
+  },
+  {
+    label: "WhatsApp Marketing Agent",
+    href: "/whatsapp-marketing-agent",
+    description: "WhatsApp campaigns that bring regulars back.",
+  },
+]
+
 export const footerNav = [
   { label: "Home", href: "/" },
   { label: "How it Works", href: "/how-it-works" },
