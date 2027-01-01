@@ -101,6 +101,18 @@ beforeEach(() => {
         error: { code: 'P0002', message: 'account_not_found' },
       };
     }
+    const now = new Date();
+    const storedEnd = row.period_end
+      ? new Date(row.period_end as string)
+      : null;
+    const base =
+      storedEnd && storedEnd.getTime() > now.getTime() ? storedEnd : now;
+    const periodStart =
+      (args.p_period_start as string | null) ?? base.toISOString();
+    const periodEnd =
+      (args.p_period_end as string | null) ??
+      addMonths(base, args.p_months as number).toISOString();
+    const paidAt = (args.p_paid_at as string | null) ?? now.toISOString();
     const id = 'pay-new';
     h.tables.billing_payments.push({
       id,
@@ -110,13 +122,13 @@ beforeEach(() => {
       method: args.p_method,
       reference: args.p_reference,
       notes: args.p_notes,
-      paid_at: args.p_paid_at,
-      period_start: args.p_period_start,
-      period_end: args.p_period_end,
+      paid_at: paidAt,
+      period_start: periodStart,
+      period_end: periodEnd,
       recorded_by: args.p_recorded_by,
     });
     row.status = 'active';
-    row.period_end = args.p_period_end;
+    row.period_end = periodEnd;
     row.suspended_at = null;
     row.suspended_reason = null;
     return { data: id, error: null };
@@ -205,8 +217,9 @@ describe('POST /api/agency/accounts/[id]/payments', () => {
       p_reference: 'UTR-123',
       p_notes: 'June installment',
       p_paid_at: '2026-12-01T23:59:59.999Z',
-      p_period_start: base,
-      p_period_end: expectedEnd,
+      p_period_start: null,
+      p_period_end: null,
+      p_months: 1,
       p_recorded_by: ADMIN_ID,
     });
 
@@ -216,6 +229,8 @@ describe('POST /api/agency/accounts/[id]/payments', () => {
       amount: 4999,
       method: 'upi',
       recorded_by: ADMIN_ID,
+      period_start: base,
+      period_end: expectedEnd,
     });
   });
 
@@ -241,17 +256,26 @@ describe('POST /api/agency/accounts/[id]/payments', () => {
     });
 
     const args = h.rpc.mock.calls[0][1];
-    const start = new Date(args.p_period_start as string).getTime();
+    expect(args.p_period_start).toBeNull();
+    expect(args.p_period_end).toBeNull();
+    expect(args.p_months).toBe(1);
+
+    const payment = h.tables.billing_payments[0];
+    const start = new Date(payment.period_start as string).getTime();
     expect(start).toBeGreaterThanOrEqual(before);
     expect(start).toBeLessThanOrEqual(after);
-    const expectedEnd = addMonths(new Date(args.p_period_start as string), 1);
-    expect(args.p_period_end).toBe(expectedEnd.toISOString());
+    const expectedEnd = addMonths(
+      new Date(payment.period_start as string),
+      1,
+    );
+    expect(payment.period_end).toBe(expectedEnd.toISOString());
     expect(body.billing.periodEnd).toBe(expectedEnd.toISOString());
     expect(h.tables.account_billing[0].status).toBe('active');
     expect(h.tables.account_billing[0].suspended_reason).toBeNull();
 
     // Paid-at defaults to "now" when omitted.
-    const paidAt = new Date(args.p_paid_at as string).getTime();
+    expect(args.p_paid_at).toBeNull();
+    const paidAt = new Date(payment.paid_at as string).getTime();
     expect(paidAt).toBeGreaterThanOrEqual(before);
     expect(paidAt).toBeLessThanOrEqual(after);
   });
@@ -265,7 +289,12 @@ describe('POST /api/agency/accounts/[id]/payments', () => {
       months: 3,
     });
     expect(res.status).toBe(201);
-    expect(h.rpc.mock.calls[0][1].p_period_end).toBe(
+    const args = h.rpc.mock.calls[0][1];
+    expect(args.p_months).toBe(3);
+    expect(args.p_period_start).toBeNull();
+    expect(args.p_period_end).toBeNull();
+    const body = await res.json();
+    expect(body.billing.periodEnd).toBe(
       addMonths(new Date(base), 3).toISOString(),
     );
   });
@@ -280,10 +309,13 @@ describe('POST /api/agency/accounts/[id]/payments', () => {
       periodEnd: '2099-03-31',
     });
     expect(res.status).toBe(201);
-    expect(h.rpc.mock.calls[0][1].p_period_end).toBe('2099-03-31T23:59:59.999Z');
-    expect(h.rpc.mock.calls[0][1].p_period_start).toBe(base);
+    const args = h.rpc.mock.calls[0][1];
+    expect(args.p_period_end).toBe('2099-03-31T23:59:59.999Z');
+    expect(args.p_period_start).toBeNull();
+    expect(args.p_months).toBe(12);
     const body = await res.json();
     expect(body.billing.periodEnd).toBe('2099-03-31T23:59:59.999Z');
+    expect(h.tables.billing_payments[0].period_start).toBe(base);
   });
 
   it('uses the billing row currency and rounds the amount', async () => {
@@ -297,23 +329,33 @@ describe('POST /api/agency/accounts/[id]/payments', () => {
 
   it('accepts a workspace with no billing row yet (defaults to INR, active)', async () => {
     h.tables.account_billing = [];
+    let createdEnd: string | null = null;
     h.rpc.mockImplementation(async (name, args) => {
       if (name !== 'record_billing_payment') return { data: null, error: null };
+      const end =
+        (args.p_period_end as string | null) ??
+        addMonths(new Date(), args.p_months as number).toISOString();
+      createdEnd = end;
       h.tables.account_billing.push({
         account_id: args.p_account_id,
         currency: 'INR',
         status: 'active',
-        period_end: args.p_period_end,
+        period_end: end,
         grace_days: 3,
       });
       return { data: 'pay-new', error: null };
     });
     const res = await post(DEMO_ID, { amount: 100, method: 'cash' });
     expect(res.status).toBe(201);
-    expect(h.rpc.mock.calls[0][1].p_currency).toBe('INR');
+    const args = h.rpc.mock.calls[0][1];
+    expect(args.p_currency).toBe('INR');
+    expect(args.p_period_start).toBeNull();
+    expect(args.p_period_end).toBeNull();
+    expect(args.p_months).toBe(1);
     const body = await res.json();
     expect(body.billing.status).toBe('active');
-    expect(body.billing.periodEnd).toBe(h.rpc.mock.calls[0][1].p_period_end);
+    expect(createdEnd).not.toBeNull();
+    expect(body.billing.periodEnd).toBe(createdEnd);
   });
 
   it('maps the account_not_found RPC error to 404', async () => {

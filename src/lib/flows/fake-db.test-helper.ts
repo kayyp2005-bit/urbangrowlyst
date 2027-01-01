@@ -68,6 +68,14 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
         filters.push((r) => values.includes(readColumn(r, column)));
         return builder;
       },
+      lte: (column: string, value: unknown) => {
+        filters.push((r) => {
+          const cell = readColumn(r, column);
+          if (cell === null || cell === undefined) return false;
+          return String(cell) <= String(value);
+        });
+        return builder;
+      },
       filter: (column: string, operator: string, value: unknown) => {
         if (operator === "eq") filters.push((r) => readColumn(r, column) === value);
         return builder;
@@ -75,6 +83,19 @@ export function createFakeDb(tables: FakeTables, failingTables: ReadonlySet<stri
       not: (column: string, operator: string, value: unknown) => {
         if (operator === "is" && value === null) {
           filters.push((r) => (readColumn(r, column) ?? null) !== null);
+        }
+        if (operator === "in") {
+          const values = Array.isArray(value)
+            ? value.map(String)
+            : typeof value === "string"
+              ? value
+                  .replace(/^\(/, "")
+                  .replace(/\)$/, "")
+                  .split(",")
+                  .map((part) => part.trim().replace(/^"|"$/g, ""))
+                  .filter(Boolean)
+              : [];
+          filters.push((r) => !values.includes(String(readColumn(r, column))));
         }
         return builder;
       },

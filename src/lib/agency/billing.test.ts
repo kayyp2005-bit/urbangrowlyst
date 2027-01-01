@@ -521,4 +521,60 @@ describe('sweepOverdueAccounts', () => {
     ) as unknown as SupabaseClient;
     expect(await sweepOverdueAccounts(client, NOW)).toBe(0);
   });
+
+  it('does not suspend a workspace that paid between the sweep read and update', async () => {
+    const pastEnd = iso(NOW.getTime() - 10 * DAY);
+    const futureEnd = iso(NOW.getTime() + 10 * DAY);
+    const staleRow = {
+      account_id: 'racing',
+      status: 'active',
+      period_end: pastEnd,
+      grace_days: 3,
+    };
+    const liveRow: Record<string, unknown> = { ...staleRow };
+    const filters: Array<(row: Record<string, unknown>) => boolean> = [];
+
+    const client = {
+      from: () => ({
+        select: () => ({
+          in: () => ({
+            not: async () => ({ data: [{ ...staleRow }], error: null }),
+          }),
+        }),
+        update: (patch: Record<string, unknown>) => {
+          // A payment commits after the sweep selected this row but before
+          // its conditional update runs.
+          liveRow.status = 'active';
+          liveRow.period_end = futureEnd;
+
+          const chain: Record<string, unknown> = {};
+          chain.eq = (column: string, value: unknown) => {
+            filters.push((row) => row[column] === value);
+            return chain;
+          };
+          chain.in = (column: string, values: unknown[]) => {
+            filters.push((row) => values.includes(row[column]));
+            return chain;
+          };
+          chain.select = () => chain;
+          chain.then = (resolve: (value: unknown) => unknown) => {
+            const matched = filters.every((filter) => filter(liveRow));
+            if (matched) Object.assign(liveRow, patch);
+            return Promise.resolve({
+              data: matched ? [{ account_id: liveRow.account_id }] : [],
+              error: null,
+            }).then(resolve);
+          };
+          return chain;
+        },
+      }),
+    } as unknown as SupabaseClient;
+
+    expect(await sweepOverdueAccounts(client, NOW)).toBe(0);
+    expect(liveRow).toMatchObject({
+      status: 'active',
+      period_end: futureEnd,
+    });
+    expect(liveRow.suspended_reason).toBeUndefined();
+  });
 });

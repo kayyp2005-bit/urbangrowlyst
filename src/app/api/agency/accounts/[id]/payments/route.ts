@@ -10,7 +10,6 @@ import { NextResponse } from 'next/server';
 import { toErrorResponse } from '@/lib/auth/account';
 import { requireAgencyAdmin } from '@/lib/agency/auth';
 import {
-  addMonths,
   evaluateBilling,
   serializeBilling,
   type BillingRow,
@@ -83,21 +82,15 @@ export async function POST(
     const now = new Date();
     const current = evaluateBilling((billingData as BillingRow | null) ?? null, now);
 
-    // Extend from the current paid-until date when it is still in the
-    // future (don't lose prepaid days); otherwise start from now.
-    const base =
-      current.periodEnd && current.periodEnd.getTime() > now.getTime()
-        ? current.periodEnd
-        : now;
-    const periodEnd = input.periodEnd ?? addMonths(base, input.months);
-    if (periodEnd.getTime() <= now.getTime()) {
+    // Explicit overrides are validated here; the default extension is
+    // computed inside record_billing_payment while the billing row is
+    // locked, so concurrent payments cannot both extend the same stale date.
+    if (input.periodEnd && input.periodEnd.getTime() <= now.getTime()) {
       return NextResponse.json(
         { error: 'periodEnd must be in the future' },
         { status: 400 },
       );
     }
-    const periodStart = input.periodStart ?? base;
-    const paidAt = input.paidAt ?? now;
 
     const { data: paymentId, error: rpcErr } = await admin.rpc(
       'record_billing_payment',
@@ -108,9 +101,12 @@ export async function POST(
         p_method: input.method,
         p_reference: input.reference,
         p_notes: input.notes,
-        p_paid_at: paidAt.toISOString(),
-        p_period_start: periodStart.toISOString(),
-        p_period_end: periodEnd.toISOString(),
+        p_paid_at: input.paidAt ? input.paidAt.toISOString() : null,
+        p_period_start: input.periodStart
+          ? input.periodStart.toISOString()
+          : null,
+        p_period_end: input.periodEnd ? input.periodEnd.toISOString() : null,
+        p_months: input.months,
         p_recorded_by: ctx.user.id,
       },
     );
@@ -118,6 +114,15 @@ export async function POST(
     if (rpcErr) {
       if (rpcErr.code === 'P0002' || /account_not_found/.test(rpcErr.message)) {
         return NextResponse.json({ error: 'Workspace not found' }, { status: 404 });
+      }
+      if (
+        rpcErr.code === '22023' &&
+        /period_end_must_be_future|months_out_of_range/.test(rpcErr.message)
+      ) {
+        return NextResponse.json(
+          { error: 'periodEnd must be in the future' },
+          { status: 400 },
+        );
       }
       console.error('[agency] record_billing_payment failed:', rpcErr);
       return NextResponse.json(

@@ -8,7 +8,11 @@ import {
   resumePendingExecution,
 } from '@/lib/automations/engine'
 import type { AutomationContext } from '@/lib/automations/engine'
-import { isAccountBlocked } from '@/lib/agency/billing'
+import {
+  evaluateBilling,
+  isAccountBlocked,
+  type BillingRow,
+} from '@/lib/agency/billing'
 
 /**
  * Drain due `automation_pending_executions` rows. Meant to be hit
@@ -43,11 +47,32 @@ export async function GET(request: Request) {
   const requeued = await requeueStalledExecutions()
 
   const admin = supabaseAdmin()
-  const { data: due, error } = await admin
+  const now = new Date()
+
+  // Parked executions for blocked workspaces must be excluded before
+  // LIMIT, otherwise they can fill the batch forever and starve paying
+  // clients. Fail open if the billing lookup itself fails. For a very
+  // large agency this belongs in a SQL function instead of a URL filter.
+  const { data: billingRows, error: billingError } = await admin
+    .from('account_billing')
+    .select('account_id, status, period_end, grace_days')
+  if (billingError) {
+    console.error('[automations/cron] billing lookup failed:', billingError)
+  }
+  const blockedIds = (billingRows ?? [])
+    .filter((row) => evaluateBilling(row as BillingRow, now).blocked)
+    .map((row) => row.account_id as string)
+
+  const basePending = admin
     .from('automation_pending_executions')
     .select('*')
     .eq('status', 'pending')
-    .lte('run_at', new Date().toISOString())
+    .lte('run_at', now.toISOString())
+  const pendingQuery =
+    blockedIds.length > 0
+      ? basePending.not('account_id', 'in', `(${blockedIds.join(',')})`)
+      : basePending
+  const { data: due, error } = await pendingQuery
     .order('run_at', { ascending: true })
     .limit(50)
 

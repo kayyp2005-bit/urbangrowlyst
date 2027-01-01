@@ -294,7 +294,7 @@ export async function sweepOverdueAccounts(
 
   let suspended = 0;
   for (const row of due) {
-    const { error: updateError } = await db
+    const { data: updated, error: updateError } = await db
       .from('account_billing')
       .update({
         status: 'suspended',
@@ -303,14 +303,18 @@ export async function sweepOverdueAccounts(
         updated_at: now.toISOString(),
       })
       .eq('account_id', row.account_id)
-      .in('status', ['trial', 'active']);
+      .in('status', ['trial', 'active'])
+      // If a payment landed after the read, period_end changed and this
+      // conditional update matches nothing instead of suspending a paid client.
+      .eq('period_end', row.period_end)
+      .select('account_id');
     if (updateError) {
       console.error(
         `[agency] failed to suspend account ${row.account_id}:`,
         updateError,
       );
     } else {
-      suspended += 1;
+      suspended += updated?.length ?? 0;
     }
   }
   return suspended;
